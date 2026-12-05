@@ -1,0 +1,33 @@
+name: Validate YKTPULSE Cinema
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check browser JavaScript syntax
+        run: node --check live-search.js
+      - name: Check catalogue builder syntax
+        run: python -m py_compile scripts.py
+      - name: Check required site files
+        run: |
+          test -s index.html
+          test -s live-search.js
+          test -s scripts.py
+          test -s data/catalog.json
+          python -c "import json; json.load(open('data/catalog.json', encoding='utf-8'))"
