@@ -2,14 +2,22 @@
 """Build YKTPULSE Cinema catalog from free public APIs (Russian Wikipedia + TVmaze)."""
 import datetime, html, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
-UA = 'YKTPULSE-Cinema/4.0 (public non-commercial catalogue; contact: github.com/yktpulse/yktpulse-cinema)'
+UA = 'YKTPULSE-Cinema/4.1 (public catalogue; https://github.com/yktpulse/yktpulse-cinema)'
+MIN_REQUEST_INTERVAL = 65  # public API may limit GitHub-hosted runners to about one request per minute
+_last_request_at = 0.0
 WIKI_API = 'https://ru.wikipedia.org/w/api.php'
 
 
-def get_json(url, timeout=35, attempts=5):
-    """Fetch JSON with conservative retries for temporary outages and rate limits."""
+def get_json(url, timeout=60, attempts=4):
+    """Fetch JSON slowly, with retries for public API outages and rate limits."""
+    global _last_request_at
     last_error = None
     for attempt in range(attempts):
+        wait_for = MIN_REQUEST_INTERVAL - (time.monotonic() - _last_request_at)
+        if wait_for > 0:
+            print(f'Пауза перед запросом к открытому источнику: {int(wait_for)} сек.', flush=True)
+            time.sleep(wait_for)
+        _last_request_at = time.monotonic()
         req = urllib.request.Request(url, headers={
             'User-Agent': UA,
             'Accept': 'application/json',
@@ -22,7 +30,7 @@ def get_json(url, timeout=35, attempts=5):
             # Respect Retry-After when a provider explicitly supplies it.
             retry_after = exc.headers.get('Retry-After')
             try:
-                delay = min(90, max(3, int(retry_after))) if retry_after else min(60, 4 * (attempt + 1))
+                delay = max(65, int(retry_after)) if retry_after else (70 if exc.code == 429 else min(60, 10 * (attempt + 1)))
             except ValueError:
                 delay = min(60, 4 * (attempt + 1))
             if exc.code not in (408, 425, 429, 500, 502, 503, 504):
@@ -31,7 +39,7 @@ def get_json(url, timeout=35, attempts=5):
             time.sleep(delay)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             last_error = exc
-            delay = min(45, 3 * (attempt + 1))
+            delay = min(60, 10 * (attempt + 1))
             print(f'Источник временно недоступен: {exc}; повтор через {delay} сек.', flush=True)
             time.sleep(delay)
     raise RuntimeError(f'Не удалось получить данные после {attempts} попыток: {last_error}')
@@ -68,7 +76,7 @@ def wikipedia_items(kind, queries, limit=180):
             }
             if len(found) >= limit:
                 break
-        time.sleep(1.2)  # Wikipedia asks clients to avoid burst traffic.
+        time.sleep(0.5)
         if len(found) >= limit:
             break
     return list(found.values())
@@ -99,7 +107,7 @@ def enrich_wikipedia(items):
             item['overview'] = re.sub(r'\s+', ' ', html.unescape(page.get('extract', ''))).strip()
             item['poster'] = (page.get('thumbnail') or {}).get('source', '')
             item['url'] = page.get('fullurl') or item['url']
-        time.sleep(1.1)
+        time.sleep(0.5)
     return items
 
 
@@ -127,7 +135,7 @@ def tvmaze():
                 'rating': (show.get('rating') or {}).get('average'),
                 'url': show.get('url') or 'https://www.tvmaze.com/',
             })
-        time.sleep(1.2)
+        time.sleep(0.5)
     return out[:120]
 
 
