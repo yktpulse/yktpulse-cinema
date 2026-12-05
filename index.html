@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d14"><title>YKTPULSE Cinema — каталог фильмов и сериалов</title>
-<meta name="description" content="Открывай фильмы и сериалы, изучай подборки и находи, что посмотреть. Бесплатный каталог YKTPULSE.">
+<meta name="description" content="Ищи фильмы и сериалы в открытых базах. Смотри фильмы с подтверждённой открытой лицензией во встроенном плеере YKTPULSE.">
 <style>
 :root{--bg:#090d14;--panel:#111a26;--panel2:#172333;--line:#26384d;--txt:#f4f7fb;--muted:#9baabd;--cyan:#5cddf5;--gold:#e8c878}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#17354a 0,transparent 42%),var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
@@ -19,13 +19,13 @@ footer{border-top:1px solid #ffffff12;color:var(--muted);padding:28px 4vw;text-a
 <body>
 <header><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Рекомендации</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a></nav><div class="spacer"></div><div class="search-wrap"><input id="search" class="search" placeholder="Поиск фильмов и сериалов…" aria-label="Поиск"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
 <main id="top">
-<section class="hero"><div class="hero-content"><div class="eyebrow">Кино. Сериалы. Твои открытия.</div><h1>Найди, что посмотреть сегодня</h1><p>Каталог YKTPULSE — открывай новые фильмы и сериалы, изучай рейтинги и находи интересные истории. Данные обновляются автоматически из бесплатных открытых источников.</p><div class="actions"><a class="btn primary" href="#recommendations">Смотреть подборку</a><a class="btn" href="#movies">Открыть каталог</a></div></div></section>
+<section class="hero"><div class="hero-content"><div class="eyebrow">Кино. Сериалы. Твои открытия.</div><h1>Найди, что посмотреть сегодня</h1><p>Ищи кино по названию в нескольких открытых базах. Для фильмов с подтверждённой открытой лицензией доступно воспроизведение прямо на YKTPULSE.</p><div class="actions"><a class="btn primary" href="#recommendations">Смотреть подборку</a><a class="btn" href="#movies">Открыть каталог</a></div></div></section>
 <div class="toolbar"><div class="chips"><button class="chip active" data-filter="all">Всё</button><button class="chip" data-filter="movie">Фильмы</button><button class="chip" data-filter="tv">Сериалы</button></div><div class="status" id="status">Загружаем бесплатный каталог…</div></div>
-<section class="section" id="recommendations"><div class="section-head"><div><h2>✨ Рекомендации</h2><div class="section-sub">Небольшая подборка фильмов и сериалов из открытых источников</div></div></div><div class="grid" id="recommendationsGrid"><div class="loading">Загружаем подборку…</div></div></section>
-<section class="section" id="movies"><div class="section-head"><div><h2>🎬 Фильмы</h2><div class="section-sub">Фильмы из Русской Википедии</div></div></div><div class="grid" id="moviesGrid"><div class="loading">Загружаем фильмы…</div></div></section>
-<section class="section" id="series"><div class="section-head"><div><h2>🍿 Сериалы</h2><div class="section-sub">Русская Википедия и TVmaze</div></div></div><div class="grid" id="seriesGrid"><div class="loading">Загружаем сериалы…</div></div></section>
-<p class="note">YKTPULSE Cinema — каталог для поиска и знакомства с кино. Сайт не размещает и не транслирует фильмы. Наличие легальных площадок для просмотра не гарантируется.</p>
-</main><footer>YKTPULSE · Твой гид по кино<br>Источники: Wikidata (CC0) и TVmaze (CC BY-SA). Проект не связан с этими организациями.</footer>
+<section class="section" id="recommendations"><div class="section-head"><div><h2>✨ Рекомендации</h2><div class="section-sub">Открывай новые фильмы и сериалы из нескольких открытых источников</div></div></div><div class="grid" id="recommendationsGrid"><div class="loading">Загружаем подборку…</div></div></section>
+<section class="section" id="movies"><div class="section-head"><div><h2>🎬 Фильмы</h2><div class="section-sub">Фильмы из каталога и открытого поиска</div></div></div><div class="grid" id="moviesGrid"><div class="loading">Загружаем фильмы…</div></div></section>
+<section class="section" id="series"><div class="section-head"><div><h2>🍿 Сериалы</h2><div class="section-sub">Каталог и внешний поиск</div></div></div><div class="grid" id="seriesGrid"><div class="loading">Загружаем сериалы…</div></div></section>
+<p class="note">YKTPULSE Cinema использует открытые метаданные. Встроенное воспроизведение доступно только для видео с подтверждённой открытой лицензией или официально разрешённого embed.</p>
+</main><footer>YKTPULSE · Твой гид по кино<br>Источники: Wikidata (CC0), TVmaze (CC BY-SA), Internet Archive. YKTPULSE не связан с этими организациями.</footer>
 <div class="modal" id="modal"><div class="dialog"><button class="close" id="close" aria-label="Закрыть">×</button><div id="detail"></div></div></div>
 <script>
 let catalog={movies:[],series:[],recommendations:[]},allItems=[],activeFilter='all';const $=s=>document.querySelector(s);
