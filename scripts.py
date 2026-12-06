@@ -35,26 +35,42 @@ def split_values(s):
     return [x for x in (s or "").split("|||") if x]
 
 def build_query(class_id, limit):
+    # Separate aggregates avoid a huge actor x director x genre join.
     return f'''
-    SELECT ?item ?title ?description ?date ?poster
-      (SAMPLE(?imdb) AS ?imdb_id)
-      (GROUP_CONCAT(DISTINCT ?directorLabel; separator="|||") AS ?directors)
-      (GROUP_CONCAT(DISTINCT ?actorLabel; separator="|||") AS ?actors)
-      (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|||") AS ?genres)
+    PREFIX wd: <http://www.wikidata.org/entity/>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX schema: <http://schema.org/>
+    SELECT ?item ?title ?description ?date ?poster ?imdb_id ?directors ?actors ?genres
     WHERE {{
-      ?item wdt:P31 wd:{class_id}; rdfs:label ?title.
-      FILTER(LANG(?title)="ru")
+      {{
+        SELECT ?item ?title WHERE {{
+          ?item wdt:P31 wd:{class_id}; rdfs:label ?title.
+          FILTER(LANG(?title)="ru")
+        }}
+        ORDER BY ?title
+        LIMIT {limit}
+      }}
       OPTIONAL {{ ?item schema:description ?description. FILTER(LANG(?description)="ru") }}
       OPTIONAL {{ ?item wdt:P577 ?date. }}
       OPTIONAL {{ ?item wdt:P18 ?poster. }}
-      OPTIONAL {{ ?item wdt:P345 ?imdb. }}
-      OPTIONAL {{ ?item wdt:P57 ?director. ?director rdfs:label ?directorLabel. FILTER(LANG(?directorLabel)="ru") }}
-      OPTIONAL {{ ?item wdt:P161 ?actor. ?actor rdfs:label ?actorLabel. FILTER(LANG(?actorLabel)="ru") }}
-      OPTIONAL {{ ?item wdt:P136 ?genre. ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel)="ru") }}
+      OPTIONAL {{ ?item wdt:P345 ?imdb_id. }}
+      OPTIONAL {{
+        SELECT ?item (GROUP_CONCAT(DISTINCT ?personLabel; separator="|||") AS ?directors)
+        WHERE {{ ?item wdt:P57 ?person. ?person rdfs:label ?personLabel. FILTER(LANG(?personLabel)="ru") }}
+        GROUP BY ?item
+      }}
+      OPTIONAL {{
+        SELECT ?item (GROUP_CONCAT(DISTINCT ?personLabel; separator="|||") AS ?actors)
+        WHERE {{ ?item wdt:P161 ?person. ?person rdfs:label ?personLabel. FILTER(LANG(?personLabel)="ru") }}
+        GROUP BY ?item
+      }}
+      OPTIONAL {{
+        SELECT ?item (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|||") AS ?genres)
+        WHERE {{ ?item wdt:P136 ?genre. ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel)="ru") }}
+        GROUP BY ?item
+      }}
     }}
-    GROUP BY ?item ?title ?description ?date ?poster
-    ORDER BY DESC(?date)
-    LIMIT {limit}
     '''
 
 def fetch_wikidata(class_id, kind, limit):
