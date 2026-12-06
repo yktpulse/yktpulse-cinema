@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline; retry-safe publish; keep fallback catalogue intact."""
-import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error\nfrom email.utils import parsedate_to_datetime
+import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error
+from email.utils import parsedate_to_datetime
 
 UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
 WIKI="https://ru.wikipedia.org/w/api.php"
