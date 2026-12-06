@@ -1,7 +1,7 @@
 {
   "name": "YKTPULSE Cinema",
   "short_name": "YKTPULSE",
-  "description": "Фильмы, сериалы, премьеры и киноновости",
+  "description": "Кино, сериалы, премьеры, рецензии и новости",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
