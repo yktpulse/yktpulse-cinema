@@ -18,7 +18,7 @@ main{max-width:1500px;margin:auto;padding:30px clamp(18px,4vw,58px) 70px}.welcom
 .modal{display:none}.modal.open{display:flex}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:800px){.navlinks{display:none}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.welcome{align-items:flex-start;flex-direction:column}.welcome-stat{text-align:left}.welcome-stat strong{display:inline;margin-right:6px}.search-wrap{width:min(52vw,360px)}}@media(max-width:560px){.news-grid{grid-template-columns:1fr}.nav{padding:11px 15px;gap:12px}.brand{font-size:18px;letter-spacing:2px}.search-wrap{width:min(58vw,260px)}.search{height:41px;font-size:12px;padding-left:38px}.search-icon{left:12px;top:8px}.welcome h1{font-size:34px}.welcome p{font-size:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.section{margin:29px 0 36px}.section-head h2{font-size:26px}.movie h3{font-size:13px}}
 .install-banner p,.tip-card p{margin:4px 0 0;color:var(--muted);font-size:12px}.install-banner button,.install-help button{border:1px solid var(--gold);border-radius:24px;padding:9px 14px;background:#713044;color:white;cursor:pointer;white-space:nowrap}.tips-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tip-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.tip-card b{font-size:13px}@media(max-width:760px){.tips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.install-guide{margin-top:64px;padding:26px;border:1px solid #493342;border-radius:18px;background:linear-gradient(130deg,#211720,#120e13)}.install-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.install-guide-grid article{padding:18px;border:1px solid #493342;border-radius:12px;background:#100b10}.install-guide-grid h3{margin:0 0 8px;color:var(--gold);font:500 24px Georgia,serif}.install-guide-grid ol{margin:0;padding-left:20px;color:#d4c7ce}.install-guide-grid li{padding:4px 0}@media(max-width:680px){.install-guide{padding:18px}.install-guide-grid{grid-template-columns:1fr}}
-.home-to-top{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;background:#211821ed;color:var(--gold);font-size:22px;box-shadow:0 6px 22px #0008;backdrop-filter:blur(12px)} .home-to-top[hidden]{display:none}.home-to-top{display:grid;place-items:center;cursor:pointer}.home-to-top:focus-visible{outline:2px solid var(--gold);outline-offset:3px}\n.poster-placeholder{font-size:0}.poster-placeholder:before{content:attr(data-placeholder);font-size:54px}.poster-placeholder[data-type="movie"]:before{content:"🎬"}.poster-placeholder[data-type="tv"]:before{content:"📺"}</style>
+.home-to-top{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;background:#211821ed;color:var(--gold);font-size:22px;box-shadow:0 6px 22px #0008;backdrop-filter:blur(12px)} .home-to-top[hidden]{display:none}.home-to-top{display:grid;place-items:center;cursor:pointer}.home-to-top:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.poster-placeholder{display:grid;place-content:center;justify-items:center;gap:12px;padding:12px;text-align:center;color:#e8d2a8;background:radial-gradient(circle at 50% 35%,#754153,#21151f 70%)}.poster-emoji{font-size:54px;line-height:1}.poster-placeholder small{font:500 13px/1.3 Inter,system-ui,sans-serif;color:#f7f0e9}</style>
 </head>
 <body>
 <header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Подборки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="extensions.html">Расширения</a></nav><div class="grow"></div><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" placeholder="Найти фильм или сериал…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
@@ -51,41 +51,16 @@ function updateSavedCounts(){const data=readSaved();document.querySelectorAll('[
 function renderSaved(list){const el=document.getElementById('savedGrid');if(!el)return;const a=readSaved()[list]||[];updateSavedCounts();el.innerHTML=a.length?a.map(x=>'<article class="movie saved-card" data-id="'+safe(x.id)+'" data-type="'+safe(x.type)+'"><button class="saved-remove" type="button" aria-label="Убрать '+safe(x.title)+' из списка">Убрать ×</button><div class="poster">'+(x.poster?'<img loading="lazy" src="'+safe(x.poster)+'" alt="">':'<div class="poster-placeholder" data-title="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'">'+safe(x.title)+'</div>')+'<span class="kind">'+(x.type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+'</span></div><h3>'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'')+'</div></article>').join(''):'<div class="empty">В этом списке пока пусто.</div>';el.querySelectorAll('.saved-card').forEach(n=>{n.addEventListener('click',()=>location.href='title.html?type='+n.dataset.type+'&id='+encodeURIComponent(n.dataset.id));n.querySelector('.saved-remove').addEventListener('click',e=>{e.stopPropagation();const data=readSaved();data[list]=data[list].filter(x=>!(String(x.id)===n.dataset.id&&x.type===n.dataset.type));writeSaved(data);renderSaved(list)})})}
 document.querySelectorAll('[data-save-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-save-tab]').forEach(x=>x.classList.toggle('active',x===b));renderSaved(b.dataset.saveTab)}));
 function card(x){const type=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ',score=x.rating?'<span class="rating">★ '+Number(x.rating).toFixed(1)+'</span>':'',posterUrl=String(x.poster||'').replace('/w500/','/w342/');const fallback='<div class="poster-placeholder" data-title="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'"><span aria-hidden="true">'+(x.media_type==='tv'?'📺':'🎬')+'</span></div>';const poster=x.poster?'<img loading="lazy" decoding="async" fetchpriority="low" src="'+safe(posterUrl)+'" alt="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'" data-title="'+safe(x.title)+'" onerror="this.replaceWith(makePosterFallback(this.dataset.type,this.dataset.title))">':fallback;return '<article class="movie" data-id="'+safe(x.id)+'" data-source="'+safe(x.source)+'" data-type="'+safe(x.media_type)+'"><div class="poster">'+poster+score+'<span class="kind">'+type+'</span></div><h3 title="'+safe(x.title)+'">'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'Год не указан')+'</div></article>'}
-const catalogViewState={};function render(id,items,limit=12){const el=document.getElementById(id),all=items||[],state=catalogViewState[id]||(catalogViewState[id]={visible:limit});state.visible=Math.min(state.visible,all.length);const list=all.slice(0,state.visible);el.innerHTML=list.length?list.map(card).join('')+(state.visible<all.length?'<button class="filter" type="button" data-catalog-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(all.length-state.visible)+')</button>':''):'<div class="empty">В этом разделе пока нет записей.</div>';repairPosterGrid(el,list);el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>{location.href='title.html?catalog='+encodeURIComponent(n.dataset.id)+'&source='+encodeURIComponent(n.dataset.source)});el.querySelector('[data-catalog-more]')?.addEventListener('click',()=>{state.visible=Math.min(state.visible+12,all.length);render(id,all,limit)})}
+const catalogViewState={};function render(id,items,limit=12){const el=document.getElementById(id),all=items||[],state=catalogViewState[id]||(catalogViewState[id]={visible:limit});state.visible=Math.min(state.visible,all.length);const list=all.slice(0,state.visible);el.innerHTML=list.length?list.map(card).join('')+(state.visible<all.length?'<button class="filter" type="button" data-catalog-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(all.length-state.visible)+')</button>':''):'<div class="empty">В этом разделе пока нет записей.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>{location.href='title.html?catalog='+encodeURIComponent(n.dataset.id)+'&source='+encodeURIComponent(n.dataset.source)});el.querySelector('[data-catalog-more]')?.addEventListener('click',()=>{state.visible=Math.min(state.visible+12,all.length);render(id,all,limit)})}
 const TMDB_API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
 const posterCache=new Map();let posterQueue=Promise.resolve();
-async function findPoster(title,type,yearHint=''){
- const key=[type,String(title).trim().toLocaleLowerCase('ru'),yearHint].join('|');
- if(posterCache.has(key))return posterCache.get(key);
- const task=async()=>{
-  try{
-   const p=new URLSearchParams({query:title,language:'ru-RU',include_adult:'false',page:'1'});
-   const d=await fetch(TMDB_API+'/search/'+(type==='tv'?'tv':'movie')+'?'+p,{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null);
-   const normalize=v=>String(v||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
-   const matches=(d?.results||[]).filter(x=>x.poster_path&&normalize(x.title||x.name)===normalize(title));
-   const chosen=(yearHint?matches.find(x=>String(x.release_date||x.first_air_date||'').startsWith(yearHint)):null)||matches[0];
-   return chosen?.poster_path?'https://image.tmdb.org/t/p/w342'+chosen.poster_path:'';
-  }catch(e){return ''}
- };
- const promise=task();posterCache.set(key,promise);return promise;
-}
-async function repairPosterGrid(el,items){
- const placeholders=[...el.querySelectorAll('.poster-placeholder[data-title]')];
- let cursor=0;
- const workers=Array.from({length:Math.min(3,placeholders.length)},async()=>{
-  while(cursor<placeholders.length){
-   const node=placeholders[cursor++];if(!node.isConnected)continue;
-   const url=await findPoster(node.dataset.title,node.dataset.type);
-   if(!url||!node.isConnected)continue;
-   const image=document.createElement('img');image.className='catalog-poster';image.loading='lazy';image.decoding='async';image.alt=node.dataset.title;image.src=url;
-   image.onerror=()=>image.replaceWith(makePosterFallback(node.dataset.type,node.dataset.title));
-   node.replaceWith(image);
-  }
- });
- await Promise.all(workers);
-}
 function makePosterFallback(type,title){
- const box=document.createElement('div');box.className='poster-placeholder';box.dataset.title=title;box.dataset.type=type;box.innerHTML='<span aria-hidden="true">'+(type==='tv'?'📺':'🎬')+'</span><small>'+safe(title)+'</small>';return box;
+ const box=document.createElement('div');
+ box.className='poster-placeholder';
+ box.dataset.title=title;
+ box.dataset.type=type;
+ box.innerHTML='<span class="poster-emoji" aria-hidden="true">'+(type==='tv'?'📺':'🎬')+'</span><small>'+safe(title)+'</small>';
+ return box;
 }
 
 let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='',newReleaseVisible=24;
