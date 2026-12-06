@@ -145,14 +145,14 @@ def main():
     movies = enrich_from_ru_wikipedia(movies)
     series = enrich_from_ru_wikipedia(series)
     tvmaze = tvmaze_series()
-    by_name = {x["title"].casefold():x for x in series}
-    for item in tvmaze:
-        match = by_name.get(item["title"].casefold())
+    by_imdb = {str(x.get("imdb_id")).strip():x for x in tvmaze if x.get("imdb_id")}
+    for item in series:
+        match = by_imdb.get(str(item.get("imdb_id")).strip())
         if match:
-            match["rating"] = item.get("rating")
-            if not match.get("poster"): match["poster"] = item.get("poster","")
-            if not match.get("overview"): match["overview"] = item.get("overview","")
-        else: series.append(item)
+            item["rating"] = match.get("rating")
+            if not item.get("poster"): item["poster"] = match.get("poster","")
+            if not item.get("overview"): item["overview"] = match.get("overview","")
+            item["tvmaze_id"] = match.get("id")
     movies = [x for x in movies if x.get("year") and (x.get("poster") or x.get("overview") or x.get("cast") or x.get("directors"))]
     series = [x for x in series if x.get("title") and x["title"].casefold() != "телесериал" and (x.get("poster") or x.get("overview") or x.get("cast"))]
     movies.sort(key=lambda x:(bool(x.get("poster")),bool(x.get("overview")),bool(x.get("cast"))), reverse=True)
