@@ -148,7 +148,7 @@ def enrich_imdb_ratings(items):
         with urllib.request.urlopen(req, timeout=120) as response:
             compressed = response.read()
         with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as stream:
-            reader = csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8"), delimiter="\\t")
+            reader = csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8"), delimiter="\t")
             ratings = {}
             for row in reader:
                 tid = row.get("tconst")
