@@ -2,6 +2,9 @@
 name: Update YKTPULSE cinema catalogue
 # Catalogue pipeline: Russian metadata, credits and public ratings
 
+concurrency:
+  group: yktpulse-cinema-content-updates
+  cancel-in-progress: false
 on:
   workflow_dispatch:
   schedule:
@@ -48,5 +51,6 @@ jobs:
             echo "Каталог не изменился — новый commit не нужен."
           else
             git commit -m "Update Russian cinema catalogue"
-            git push
+            git pull --rebase origin main
+          git push
           fi
