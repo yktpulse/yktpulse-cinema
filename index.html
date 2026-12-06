@@ -36,8 +36,9 @@ main{max-width:1500px;margin:auto;padding:30px clamp(18px,4vw,58px) 70px}.welcom
 let catalog={movies:[],series:[],recommendations:[]},allItems=[];
 const $=s=>document.querySelector(s),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SAVE_KEY='yktpulseCinemaListsV1';
-function readSaved(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{favorite:[],later:[],watched:[]}}catch(e){return {favorite:[],later:[],watched:[]}}}
-function writeSaved(d){localStorage.setItem(SAVE_KEY,JSON.stringify(d))}
+function normalizeSaved(raw){const source=raw&&typeof raw==='object'?raw:{};return Object.fromEntries(['favorite','later','watched'].map(key=>[key,Array.isArray(source[key])?source[key].filter(validSavedItem).slice(0,1000):[]]))}
+function readSaved(){try{return normalizeSaved(JSON.parse(localStorage.getItem(SAVE_KEY)))}catch(e){return normalizeSaved(null)}}
+function writeSaved(d){localStorage.setItem(SAVE_KEY,JSON.stringify(normalizeSaved(d)))}
 function validSavedItem(x){return x&&typeof x==='object'&&['movie','tv'].includes(x.type)&&x.id!=null&&typeof x.title==='string'&&x.title.length<300}
 document.getElementById('exportSaved')?.addEventListener('click',()=>{const blob=new Blob([JSON.stringify(readSaved(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yktpulse-cinema-lists.json';a.click();URL.revokeObjectURL(url)});
 document.getElementById('importSaved')?.addEventListener('click',()=>document.getElementById('savedFile').click());
