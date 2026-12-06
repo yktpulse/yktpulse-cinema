@@ -42,7 +42,7 @@ def build_query(class_id, limit):
       (GROUP_CONCAT(DISTINCT ?actorLabel; separator="|||") AS ?actors)
       (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|||") AS ?genres)
     WHERE {{
-      ?item wdt:P31/wdt:P279* wd:{class_id}; rdfs:label ?title.
+      ?item wdt:P31 wd:{class_id}; rdfs:label ?title.
       FILTER(LANG(?title)="ru")
       OPTIONAL {{ ?item schema:description ?description. FILTER(LANG(?description)="ru") }}
       OPTIONAL {{ ?item wdt:P577 ?date. }}
