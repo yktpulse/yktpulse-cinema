@@ -1,180 +1,154 @@
 #!/usr/bin/env python3
-"""Build YKTPULSE Cinema catalog from free public APIs (Russian Wikipedia + TVmaze)."""
-import datetime, html, json, os, re, time, urllib.error, urllib.parse, urllib.request
+"""Build a Russian-first film/TV catalogue from Wikidata and TVmaze."""
+import datetime, html, json, os, re, time, urllib.parse, urllib.request, urllib.error
 
-UA = 'YKTPULSE-Cinema/4.1 (public catalogue; https://github.com/yktpulse/yktpulse-cinema)'
-MIN_REQUEST_INTERVAL = 65  # public API may limit GitHub-hosted runners to about one request per minute
-_last_request_at = 0.0
-WIKI_API = 'https://ru.wikipedia.org/w/api.php'
+UA = "YKTPULSE-Cinema/5.0 (Russian catalogue; https://github.com/yktpulse/yktpulse.github.io)"
+WDQS = "https://query.wikidata.org/sparql"
+WIKI = "https://ru.wikipedia.org/w/api.php"
+TVMAZE = "https://api.tvmaze.com"
 
-
-def get_json(url, timeout=60, attempts=4):
-    """Fetch JSON slowly, with retries for public API outages and rate limits."""
-    global _last_request_at
-    last_error = None
+def fetch_json(url, timeout=100, attempts=4, accept="application/sparql-results+json, application/json"):
+    error = None
     for attempt in range(attempts):
-        wait_for = MIN_REQUEST_INTERVAL - (time.monotonic() - _last_request_at)
-        if wait_for > 0:
-            print(f'Пауза перед запросом к открытому источнику: {int(wait_for)} сек.', flush=True)
-            time.sleep(wait_for)
-        _last_request_at = time.monotonic()
-        req = urllib.request.Request(url, headers={
-            'User-Agent': UA,
-            'Accept': 'application/json',
-        })
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 return json.load(response)
-        except urllib.error.HTTPError as exc:
-            last_error = exc
-            # Respect Retry-After when a provider explicitly supplies it.
-            retry_after = exc.headers.get('Retry-After')
-            try:
-                delay = max(65, int(retry_after)) if retry_after else (70 if exc.code == 429 else min(60, 10 * (attempt + 1)))
-            except ValueError:
-                delay = min(60, 4 * (attempt + 1))
-            if exc.code not in (408, 425, 429, 500, 502, 503, 504):
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, urllib.error.HTTPError) as exc:
+            error = exc
+            code = getattr(exc, "code", 0)
+            if code and code not in (408, 425, 429, 500, 502, 503, 504):
                 raise
-            print(f'Временная ошибка HTTP {exc.code}; повтор через {delay} сек. ({attempt + 1}/{attempts})', flush=True)
+            delay = min(45, 8 * (attempt + 1))
+            print(f"Источник временно недоступен ({exc}); повтор через {delay} сек.", flush=True)
             time.sleep(delay)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            last_error = exc
-            delay = min(60, 10 * (attempt + 1))
-            print(f'Источник временно недоступен: {exc}; повтор через {delay} сек.', flush=True)
-            time.sleep(delay)
-    raise RuntimeError(f'Не удалось получить данные после {attempts} попыток: {last_error}')
+    raise RuntimeError(f"Источник не ответил после повторных попыток: {error}")
 
+def sparql(query):
+    url = WDQS + "?" + urllib.parse.urlencode({"query": query, "format": "json"})
+    return fetch_json(url, timeout=150).get("results", {}).get("bindings", [])
 
-def wiki_search(query, limit=90):
-    params = {
-        'action': 'query', 'format': 'json', 'formatversion': '2',
-        'list': 'search', 'srnamespace': '0', 'srlimit': str(limit),
-        'srprop': 'snippet|titlesnippet', 'srsearch': query,
-    }
-    data = get_json(WIKI_API + '?' + urllib.parse.urlencode(params))
-    return data.get('query', {}).get('search', [])
+def val(row, key):
+    return row.get(key, {}).get("value", "")
 
+def split_values(s):
+    return [x for x in (s or "").split("|||") if x]
 
-def wikipedia_items(kind, queries, limit=180):
-    found = {}
-    for query in queries:
-        try:
-            rows = wiki_search(query, 70)
-        except Exception as exc:
-            print(f'Поиск Википедии «{query}» не удался: {exc}', flush=True)
-            continue
-        for row in rows:
-            title = row.get('title', '').strip()
-            pageid = row.get('pageid')
-            if not title or not pageid or title in found:
-                continue
-            found[title] = {
-                'id': str(pageid), 'source': 'Русская Википедия',
-                'media_type': kind, 'title': title, 'overview': '',
-                'poster': '', 'year': '', 'genres': [], 'rating': None,
-                'url': 'https://ru.wikipedia.org/wiki/' + urllib.parse.quote(title.replace(' ', '_')),
-            }
-            if len(found) >= limit:
-                break
-        time.sleep(0.5)
-        if len(found) >= limit:
-            break
-    return list(found.values())
+def build_query(class_id, limit):
+    return f'''
+    SELECT ?item ?title ?description ?date ?poster
+      (SAMPLE(?imdb) AS ?imdb_id)
+      (GROUP_CONCAT(DISTINCT ?directorLabel; separator="|||") AS ?directors)
+      (GROUP_CONCAT(DISTINCT ?actorLabel; separator="|||") AS ?actors)
+      (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|||") AS ?genres)
+    WHERE {{
+      ?item wdt:P31/wdt:P279* wd:{class_id}; rdfs:label ?title.
+      FILTER(LANG(?title)="ru")
+      OPTIONAL {{ ?item schema:description ?description. FILTER(LANG(?description)="ru") }}
+      OPTIONAL {{ ?item wdt:P577 ?date. }}
+      OPTIONAL {{ ?item wdt:P18 ?poster. }}
+      OPTIONAL {{ ?item wdt:P345 ?imdb. }}
+      OPTIONAL {{ ?item wdt:P57 ?director. ?director rdfs:label ?directorLabel. FILTER(LANG(?directorLabel)="ru") }}
+      OPTIONAL {{ ?item wdt:P161 ?actor. ?actor rdfs:label ?actorLabel. FILTER(LANG(?actorLabel)="ru") }}
+      OPTIONAL {{ ?item wdt:P136 ?genre. ?genre rdfs:label ?genreLabel. FILTER(LANG(?genreLabel)="ru") }}
+    }}
+    GROUP BY ?item ?title ?description ?date ?poster
+    ORDER BY DESC(?date)
+    LIMIT {limit}
+    '''
 
-
-def enrich_wikipedia(items):
-    # Fetch extracts and free-use thumbnails from the Russian Wikipedia API.
-    for start in range(0, len(items), 20):
-        batch = items[start:start + 20]
-        params = {
-            'action': 'query', 'format': 'json', 'formatversion': '2',
-            'prop': 'extracts|pageimages|info', 'explaintext': '1',
-            'exintro': '1', 'exchars': '950', 'piprop': 'thumbnail',
-            'pilicense': 'free', 'pithumbsize': '500', 'inprop': 'url',
-            'pageids': '|'.join(x['id'] for x in batch),
+def fetch_wikidata(class_id, kind, limit):
+    rows = sparql(build_query(class_id, limit))
+    items = {}
+    for r in rows:
+        qid = val(r, "item").rsplit("/", 1)[-1]
+        date = val(r, "date")
+        year = date[1:5] if date.startswith("+") else date[:4]
+        poster_file = val(r, "poster")
+        poster = ("https://commons.wikimedia.org/wiki/Special:FilePath/" +
+                  urllib.parse.quote(poster_file.replace(" ", "_")) + "?width=600") if poster_file else ""
+        items[qid] = {
+            "id": qid, "source": "Wikidata", "media_type": kind,
+            "title": val(r, "title"), "overview": html.unescape(val(r, "description")),
+            "poster": poster, "year": year, "genres": split_values(val(r, "genres")),
+            "rating": None, "directors": split_values(val(r, "directors")),
+            "cast": split_values(val(r, "actors")), "imdb_id": val(r, "imdb_id"),
+            "url": "https://www.wikidata.org/wiki/" + qid
         }
+    return list(items.values())
+
+def enrich_from_ru_wikipedia(items):
+    for start in range(0, len(items), 35):
+        batch = items[start:start+35]
+        params = {"action":"query","format":"json","formatversion":"2",
+                  "prop":"extracts|pageimages|info","explaintext":"1","exintro":"1",
+                  "exchars":"1400","piprop":"thumbnail","pilicense":"free",
+                  "pithumbsize":"600","inprop":"url","titles":"|".join(x["title"] for x in batch)}
         try:
-            pages = get_json(WIKI_API + '?' + urllib.parse.urlencode(params)).get('query', {}).get('pages', [])
+            data = fetch_json(WIKI + "?" + urllib.parse.urlencode(params), timeout=80)
+            pages = data.get("query", {}).get("pages", [])
+            by_title = {p.get("title","").casefold():p for p in pages}
+            for item in batch:
+                page = by_title.get(item["title"].casefold())
+                if not page or page.get("missing"): continue
+                extract = re.sub(r"\s+", " ", html.unescape(page.get("extract",""))).strip()
+                if len(extract) > len(item.get("overview","")): item["overview"] = extract
+                if not item.get("poster"): item["poster"] = (page.get("thumbnail") or {}).get("source","")
+                item["wiki_url"] = page.get("fullurl","")
         except Exception as exc:
-            print(f'Не удалось дополнить описания/изображения Википедии: {exc}', flush=True)
-            continue
-        by_id = {str(x['id']): x for x in batch}
-        for page in pages:
-            item = by_id.get(str(page.get('pageid')))
-            if not item or page.get('missing'):
-                continue
-            item['title'] = page.get('title') or item['title']
-            item['overview'] = re.sub(r'\s+', ' ', html.unescape(page.get('extract', ''))).strip()
-            item['poster'] = (page.get('thumbnail') or {}).get('source', '')
-            item['url'] = page.get('fullurl') or item['url']
-        time.sleep(0.5)
+            print("Русская Википедия пропустила партию:", exc, flush=True)
+        time.sleep(1)
     return items
 
-
-def tvmaze():
-    out = []
-    # TVmaze public API; if it is temporarily unavailable, Wikipedia series remain available.
+def tvmaze_series():
+    output = []
     for page in range(2):
-        try:
-            batch = get_json(f'https://api.tvmaze.com/shows?page={page}')
+        try: shows = fetch_json(f"{TVMAZE}/shows?page={page}", timeout=90)
         except Exception as exc:
-            print(f'TVmaze временно недоступен: {exc}', flush=True)
-            break
-        for show in batch:
-            image = show.get('image') or {}
-            poster = image.get('original') or image.get('medium') or ''
-            if not poster:
-                continue
-            summary = re.sub(r'<[^>]+>', ' ', show.get('summary') or '')
-            summary = re.sub(r'\s+', ' ', html.unescape(summary)).strip()
-            out.append({
-                'id': str(show.get('id')), 'source': 'TVmaze', 'media_type': 'tv',
-                'title': show.get('name') or 'Без названия', 'overview': summary,
-                'poster': poster, 'year': (show.get('premiered') or '')[:4],
-                'genres': show.get('genres') or [],
-                'rating': (show.get('rating') or {}).get('average'),
-                'url': show.get('url') or 'https://www.tvmaze.com/',
+            print("TVmaze сейчас недоступен:", exc, flush=True); break
+        for s in shows:
+            if not s.get("name"): continue
+            image = s.get("image") or {}
+            summary = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s.get("summary") or ""))).strip()
+            output.append({
+                "id":str(s.get("id")), "source":"TVmaze", "media_type":"tv",
+                "title":s.get("name"), "overview":summary,
+                "poster":image.get("original") or image.get("medium") or "",
+                "year":(s.get("premiered") or "")[:4], "genres":s.get("genres") or [],
+                "rating":(s.get("rating") or {}).get("average"),
+                "directors":[], "cast":[], "imdb_id":(s.get("externals") or {}).get("imdb") or "",
+                "url":s.get("url") or "https://www.tvmaze.com/"
             })
-        time.sleep(0.5)
-    return out[:120]
-
+        time.sleep(1)
+    return output[:160]
 
 def main():
-    movie_queries = ['фильм художественный кино', 'советский фильм', 'российский фильм', 'мультфильм']
-    series_queries = ['телесериал', 'российский телесериал', 'советский телесериал']
+    movies = fetch_wikidata("Q11424", "movie", 220)
+    series = fetch_wikidata("Q5398426", "tv", 180)
+    print(f"Wikidata: {len(movies)} фильмов, {len(series)} сериалов", flush=True)
+    movies = enrich_from_ru_wikipedia(movies)
+    series = enrich_from_ru_wikipedia(series)
+    tvmaze = tvmaze_series()
+    by_name = {x["title"].casefold():x for x in series}
+    for item in tvmaze:
+        match = by_name.get(item["title"].casefold())
+        if match:
+            match["rating"] = item.get("rating")
+            if not match.get("poster"): match["poster"] = item.get("poster","")
+            if not match.get("overview"): match["overview"] = item.get("overview","")
+        else: series.append(item)
+    movies = [x for x in movies if x.get("year") and (x.get("poster") or x.get("overview") or x.get("cast") or x.get("directors"))]
+    series = [x for x in series if x.get("title") and x["title"].casefold() != "телесериал" and (x.get("poster") or x.get("overview") or x.get("cast"))]
+    movies.sort(key=lambda x:(bool(x.get("poster")),bool(x.get("overview")),bool(x.get("cast"))), reverse=True)
+    series.sort(key=lambda x:(bool(x.get("poster")),bool(x.get("rating")),bool(x.get("overview"))), reverse=True)
+    recommendations = movies[:18] + series[:18]
+    data = {"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "language":"ru","region":"RU","movies":movies[:180],"series":series[:180],
+            "recommendations":recommendations[:36],
+            "sources":["Wikidata","Русская Википедия","TVmaze"],
+            "notice":"Рейтинг показывается только там, где он опубликован источником. Состав и съёмочная группа могут быть неполными."}
+    os.makedirs("data",exist_ok=True)
+    with open("data/catalog.json","w",encoding="utf-8") as f: json.dump(data,f,ensure_ascii=False,indent=2)
+    print(f"Готово: {len(data['movies'])} фильмов, {len(data['series'])} сериалов; рекомендаций: {len(recommendations)}",flush=True)
 
-    movies = wikipedia_items('movie', movie_queries, 160)
-    series_wiki = wikipedia_items('tv', series_queries, 100)
-    if movies:
-        movies = enrich_wikipedia(movies)
-    if series_wiki:
-        series_wiki = enrich_wikipedia(series_wiki)
-
-    series = series_wiki + tvmaze()
-    seen = set()
-    unique_series = []
-    for item in series:
-        key = item.get('title', '').casefold()
-        if key and key not in seen:
-            seen.add(key)
-            unique_series.append(item)
-    series = unique_series[:220]
-
-    # Keep useful records first; recommendations are a discovery mix, not a quality ranking.
-    combined = [x for x in movies + series if x.get('title') and (x.get('overview') or x.get('poster'))]
-    combined.sort(key=lambda x: (bool(x.get('poster')), bool(x.get('overview')), x.get('year') or ''), reverse=True)
-    data = {
-        'updated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        'region': 'RU', 'language': 'ru',
-        'movies': movies, 'series': series,
-        'recommendations': combined[:36],
-        'sources': ['Русская Википедия', 'TVmaze'],
-    }
-    os.makedirs('data', exist_ok=True)
-    with open('data/catalog.json', 'w', encoding='utf-8') as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
-    print(f'Каталог сформирован: {len(movies)} фильмов, {len(series)} сериалов, {len(data["recommendations"])} рекомендаций.', flush=True)
-
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__": main()
