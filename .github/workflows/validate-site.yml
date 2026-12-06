@@ -21,7 +21,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check browser JavaScript syntax
-        run: node --check live-search.js
+        run: |
+          node --check live-search.js
+          node --check title.js
       - name: Check catalogue builder syntax
         run: python -m py_compile scripts.py
       - name: Check inline page scripts
