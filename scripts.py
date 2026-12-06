@@ -160,8 +160,11 @@ def main():
     people=wd_entities(people_ids)
     movies=[];series=[]
     for seed in seeds:
-        page=pages.get(str(seed["id"]))
-        if not page:continue
+        page=pages.get(str(seed["id"])) or {
+            "pageid":seed["id"],"title":seed.get("title",""),
+            "extract":seed.get("overview",""),"fullurl":seed.get("url",""),
+            "thumbnail":{"source":seed.get("poster","")} if seed.get("poster") else {}
+        }
         qid=(page.get("pageprops") or {}).get("wikibase_item")
         ent=entities.get(qid,{})
         item=make_item(seed,page,ent,people)
