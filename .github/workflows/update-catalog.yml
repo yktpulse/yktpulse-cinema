@@ -28,6 +28,12 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Restore IMDb ratings cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/yktpulse/title-ratings.tsv.gz
+          key: imdb-title-ratings-v1
+
       - name: Build Russian-language catalogue
         run: python -u scripts.py
 
