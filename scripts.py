@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline; retry-safe publish; keep fallback catalogue intact."""
-import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error
+import csv, datetime, gzip, html, io, json, os, re, shutil, time, urllib.parse, urllib.request, urllib.error
 from email.utils import parsedate_to_datetime
 
 UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
@@ -129,10 +129,17 @@ def enrich_imdb(items):
     wanted={x.get("imdb_id") for x in items if str(x.get("imdb_id","")).startswith("tt")}
     if not wanted:return items
     try:
-        req=urllib.request.Request("https://datasets.imdbws.com/title.ratings.tsv.gz",headers={"User-Agent":UA})
-        with urllib.request.urlopen(req,timeout=150) as r: compressed=r.read()
-        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as gz:
-            reader=csv.DictReader(io.TextIOWrapper(gz,encoding="utf-8"),delimiter="\t")
+        cache_dir=os.path.join(os.path.expanduser("~"),".cache","yktpulse")
+        os.makedirs(cache_dir,exist_ok=True)
+        cache_file=os.path.join(cache_dir,"title-ratings.tsv.gz")
+        if not os.path.isfile(cache_file) or os.path.getsize(cache_file)==0:
+            req=urllib.request.Request("https://datasets.imdbws.com/title.ratings.tsv.gz",headers={"User-Agent":UA})
+            tmp=cache_file+".tmp"
+            with urllib.request.urlopen(req,timeout=180) as response, open(tmp,"wb") as target:
+                shutil.copyfileobj(response,target)
+            os.replace(tmp,cache_file)
+        with gzip.open(cache_file,"rt",encoding="utf-8",newline="") as gz:
+            reader=csv.DictReader(gz,delimiter="\t")
             ratings={row["tconst"]:float(row["averageRating"]) for row in reader if row.get("tconst") in wanted}
         for item in items:
             score=ratings.get(item.get("imdb_id"))
