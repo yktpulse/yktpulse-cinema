@@ -57,7 +57,7 @@ async function findPoster(title,type){
 }
 async function repairPosterGrid(el,items){
  const placeholders=[...el.querySelectorAll('.poster-placeholder[data-title]')];
- await Promise.all(placeholders.map(async node=>{const title=node.dataset.title,type=node.dataset.type;const url=await findPoster(title,type);if(!url||!node.isConnected)return;const img=new Image();img.loading='lazy';img.decoding='async';img.alt=title;img.src=url;img.onload=()=>{if(node.isConnected){node.replaceWith(img);img.className='catalog-poster'}};}));
+ await Promise.all(placeholders.map(async node=>{const title=node.dataset.title,type=node.dataset.type;const url=await findPoster(title,type);if(!url||!node.isConnected)return;const img=new Image();img.loading='lazy';img.decoding='async';img.alt=title;img.onload=()=>{if(node.isConnected){node.replaceWith(img);img.className='catalog-poster'}};img.src=url;}));
 }
 
 let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='',newReleaseVisible=24;
