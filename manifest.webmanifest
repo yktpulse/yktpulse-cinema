@@ -1,0 +1,18 @@
+{
+  "name": "YKTPULSE Cinema",
+  "short_name": "YKTPULSE",
+  "description": "Фильмы, сериалы, премьеры и киноновости",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100b10",
+  "theme_color": "#100b10",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
