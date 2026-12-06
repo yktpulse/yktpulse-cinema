@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T13:51:24.179027+00:00",
+  "updated_at": "2026-12-06T19:13:23.300789+00:00",
   "items": [
     {
       "title": "Ханс Циммер хотел отказаться от работы над \"Дюной 3\"",
@@ -489,7 +489,7 @@
     }
   ],
   "warnings": [
-    "ВКИНО.РУ · Статьи и интервью: The read operation timed out",
-    "ВКИНО.РУ · Рецензии: The read operation timed out"
+    "ВКИНО.РУ · Статьи и интервью: <urlopen error [Errno 101] Network is unreachable>",
+    "ВКИНО.РУ · Рецензии: <urlopen error [Errno 101] Network is unreachable>"
   ]
 }
