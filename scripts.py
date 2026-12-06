@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings."""
+"""Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline."""
 import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error
 
 UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
