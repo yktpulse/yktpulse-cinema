@@ -145,7 +145,7 @@ def enrich_tvmaze(series):
     return series
 
 def main():
-    with open("data/catalog.json",encoding="utf-8") as f: old=json.load(f)
+    with open("data/seed.json",encoding="utf-8") as f: old=json.load(f)
     seeds=[]
     for kind in ("movies","series"):
         for x in old.get(kind,[]):
@@ -157,7 +157,7 @@ def main():
     people_ids=[]
     for ent in entities.values():
         for prop in ("P57","P161","P136"):
-            people_ids.extend(claim_values(ent,prop))
+            people_ids.extend(claim_values(ent,prop)[:8])
     people=wd_entities(people_ids)
     movies=[];series=[]
     for seed in seeds:
