@@ -35,11 +35,12 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git reset --soft origin/main
           git add data/catalog.json
           if git diff --cached --quiet; then
             echo "Каталог не изменился — новый commit не нужен."
           else
             git commit -m "Update Russian cinema catalogue"
-            git pull --rebase origin main
             git push
           fi
