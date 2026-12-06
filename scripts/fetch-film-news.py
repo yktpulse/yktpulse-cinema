@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch public film-news and review RSS feeds for YKTPULSE Cinema."""
-import json, re, time
+import json, re, time, urllib.error
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -44,8 +44,21 @@ def parse_date(value):
 def fetch(feed):
     source, url, category = feed
     req=Request(url, headers={"User-Agent":"YKTPULSE-Cinema/1.0 (+https://yktpulse.github.io)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml"})
-    with urlopen(req, timeout=12) as response:
-        raw=response.read(4_000_000)
+    last_error=None
+    for attempt in range(3):
+        try:
+            with urlopen(req, timeout=22) as response:
+                raw=response.read(4_000_000)
+            break
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error=exc
+            if attempt==2:
+                raise
+            delay=2**attempt
+            print(f"Retry {source} in {delay}s: {exc}",flush=True)
+            time.sleep(delay)
+    else:
+        raise last_error
     root=ET.fromstring(raw)
     items=root.findall(".//item")
     if not items:
