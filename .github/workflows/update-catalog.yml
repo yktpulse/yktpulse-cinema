@@ -1,5 +1,6 @@
 
 name: Update YKTPULSE cinema catalogue
+# Catalogue pipeline: Russian metadata, credits and public ratings
 
 on:
   workflow_dispatch:
