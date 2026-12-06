@@ -20,12 +20,12 @@ async function loadTrailer(type,id){
  try{
   let data=await api('/'+(type==='tv'?'tv/':'movie/')+id+'/videos?language=ru-RU');
   let videos=data.results||[];
-  if(!videos.some(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key)) {
+  if(!videos.some(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.official===true&&v.key)) {
    const en=await api('/'+(type==='tv'?'tv/':'movie/')+id+'/videos?language=en-US');
    videos=videos.concat(en.results||[]);
   }
   const video=videos.find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key&&/^[A-Za-z0-9_-]{6,20}$/.test(v.key))
-    ||videos.find(v=>v.site==='YouTube'&&v.type==='Teaser'&&v.key&&/^[A-Za-z0-9_-]{6,20}$/.test(v.key));
+    ||videos.find(v=>v.site==='YouTube'&&v.type==='Teaser'&&v.official===true&&v.key&&/^[A-Za-z0-9_-]{6,20}$/.test(v.key));
   if(!video){host.innerHTML='<p class="muted">Официальный трейлер пока не найден в базе TMDB.</p>';return}
   host.innerHTML='<div class="trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(video.key)+'" title="'+esc(video.name||'Трейлер')+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="muted trailer-caption">'+esc(video.name||'Трейлер')+' · YouTube</p>';
  }catch(e){host.innerHTML='<p class="muted">Не удалось загрузить трейлер. Можно открыть его на странице TMDB.</p>'}
