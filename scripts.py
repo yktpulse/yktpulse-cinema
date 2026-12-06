@@ -89,7 +89,7 @@ def make_item(seed,page,entity,people):
     date=claim_values(entity,"P577")
     year=date[0][1:5] if date and isinstance(date[0],str) and len(date[0])>5 else seed.get("year","")
     def names(prop):
-        return [label(people.get(pid,{})) for pid in claim_values(entity,prop) if label(people.get(pid,{}))]
+        limit={"P57":4,"P161":8,"P136":4}.get(prop,8)\n        return [label(people.get(pid,{})) for pid in claim_values(entity,prop)[:limit] if label(people.get(pid,{}))]
     genres=names("P136")
     imdb=claim_values(entity,"P345")
     return {
@@ -108,7 +108,7 @@ def is_movie(x):
 
 def is_series(x):
     title=x["title"].casefold()
-    if title in ("телесериал","телесериалы","телевизионный сериал"): return False
+    if title in ("телесериал","телесериалы","телевизионный сериал") or title.startswith(("список персонажей","список серий","список эпизодов")): return False
     return bool(re.search(r"телесериал|телесериала|сериал",x.get("overview",""),re.I) or "телесериал" in title)
 
 def enrich_imdb(items):
