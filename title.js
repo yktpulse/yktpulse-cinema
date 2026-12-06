@@ -30,15 +30,15 @@ async function loadAwards(title,releaseYear,imdbId){
   const data=await fetch('https://www.wikidata.org/w/api.php?'+ep).then(r=>{if(!r.ok)throw Error('Wikidata');return r.json()});
   const entity=Object.values(data.entities||{}).find(e=>(e.claims?.P345||[]).some(c=>c.mainsnak?.datavalue?.value===imdbId));
   if(!entity){host.innerHTML='<p class="muted">Подтверждённые сведения о наградах пока не найдены. Это не означает, что у фильма или сериала нет наград.</p>';return}
-  const claims=entity.claims||{},all=[...(claims.P166||[]).map(c=>({kind:'Награда',id:c.mainsnak?.datavalue?.value?.id})),...(claims.P1411||[]).map(c=>({kind:'Номинация',id:c.mainsnak?.datavalue?.value?.id}))].filter(x=>/^Q\d+$/.test(x.id||''));
+  const claims=entity.claims||{},all=[...(claims.P166||[]).map(c=>({kind:'Награда',id:c.mainsnak?.datavalue?.value?.id,year:c.qualifiers?.P585?.[0]?.datavalue?.value?.time||'',category:c.qualifiers?.P1686?.[0]?.datavalue?.value?.id||''})),...(claims.P1411||[]).map(c=>({kind:'Номинация',id:c.mainsnak?.datavalue?.value?.id,year:c.qualifiers?.P585?.[0]?.datavalue?.value?.time||'',category:c.qualifiers?.P1686?.[0]?.datavalue?.value?.id||''}))].filter(x=>/^Q\d+$/.test(x.id||''));
   const idsAward=[...new Set(all.map(x=>x.id))];
   if(!idsAward.length){host.innerHTML='<p class="muted">В проверенной записи пока нет сведений о наградах и номинациях.</p>';return}
-  const p=new URLSearchParams({action:'wbgetentities',ids:idsAward.join('|'),props:'labels',languages:'ru',format:'json',origin:'*'});
+  const p=new URLSearchParams({action:'wbgetentities',ids:idsAward.join('|'),props:'labels|claims',languages:'ru',format:'json',origin:'*'});
   const d=await fetch('https://www.wikidata.org/w/api.php?'+p).then(r=>{if(!r.ok)throw Error('Wikidata');return r.json()});
-  const names={};for(const [id,e] of Object.entries(d.entities||{}))names[id]=e.labels?.ru?.value||'';
-  const rows=all.map(x=>({kind:x.kind,name:names[x.id]})).filter(x=>x.name);
+  const names={},images={};for(const [id,e] of Object.entries(d.entities||{})){names[id]=e.labels?.ru?.value||'';const file=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;if(file)images[id]='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file.replace(/ /g,'_'))+'?width=240';}
+  const rows=all.map(x=>({kind:x.kind,name:names[x.id],year:(x.year||'').match(/[0-9]{4}/)?.[0]||'',category:names[x.category]||'',image:images[x.id]||''})).filter(x=>x.name);
   const unique=[...new Map(rows.map(x=>[x.kind+'|'+x.name,x])).values()];
-  host.innerHTML=unique.length?'<div class="award-list">'+unique.map(x=>'<article class="award-row"><span class="award-kind">'+esc(x.kind)+'</span><div><b>'+esc(x.name)+'</b></div></article>').join('')+'</div><p class="award-source">Данные сверены по IMDb ID · <a href="https://www.wikidata.org/wiki/'+entity.id+'" target="_blank" rel="noopener">источник</a></p>':'<p class="muted">В проверенной записи пока нет названий наград на русском языке. Непереведённые или неподтверждённые сведения не показываем.</p>';
+  host.innerHTML=unique.length?'<div class="award-list">'+unique.map(x=>'<article class="award-row">'+(x.image?'<img class="award-image" loading="lazy" decoding="async" src="'+esc(x.image)+'" alt="'+esc(x.name)+'" onerror="this.remove()">':'<div class="award-art" aria-hidden="true">YKTPULSE<br>AWARDS</div>')+'<div><span class="award-kind">'+esc(x.kind)+'</span><b>'+esc(x.name)+'</b>'+(x.category?'<small>'+esc(x.category)+'</small>':'')+(x.year?'<small>'+esc(x.year)+'</small>':'')+'</div></article>').join('')+'</div><p class="award-source">Сведения сверены по IMDb ID · <a href="https://www.wikidata.org/wiki/'+entity.id+'" target="_blank" rel="noopener">источник</a></p>':'<p class="muted">В проверенной записи пока нет сведений о наградах и номинациях.</p>';
  }catch(e){host.innerHTML='<p class="muted">Не удалось проверить сведения о наградах. Попробуй обновить карточку позже.</p>'}
 }
 async function loadRussianReviews(type,id){
