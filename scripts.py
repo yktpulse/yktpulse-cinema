@@ -183,6 +183,8 @@ def main():
           "sources":["Русская Википедия","Wikidata","IMDb ratings dataset","TVmaze"],
           "notice":"Рейтинги и сведения о съёмочной группе показываются только при наличии данных в источниках."}
     with open("data/catalog.json","w",encoding="utf-8") as f:json.dump(data,f,ensure_ascii=False,indent=2)
-    print(f"Готово: {len(movies)} фильмов, {len(series)} сериалов; IMDb ratings added where available.",flush=True)
+    print(f"Готово: {len(movies)} фильмов, {len(series)} сериалов.",flush=True)
+    for name,items in (("Фильмы",movies),("Сериалы",series)):
+        print(f"{name}: постеры {sum(bool(x.get('poster')) for x in items)}, рейтинги {sum(x.get('rating') is not None for x in items)}, режиссёры {sum(bool(x.get('directors')) for x in items)}, актёры {sum(bool(x.get('cast')) for x in items)}",flush=True)
 
 if __name__=="__main__":main()
