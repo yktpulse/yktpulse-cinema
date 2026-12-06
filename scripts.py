@@ -2,15 +2,30 @@
 """Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings."""
 import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error
 
-UA="YKTPULSE-Cinema/5.1 (Russian catalogue)"
+UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
 WIKI="https://ru.wikipedia.org/w/api.php"
 WD="https://www.wikidata.org/w/api.php"
 TVMAZE="https://api.tvmaze.com"
 
-def get_json(url,timeout=80):
-    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
-    with urllib.request.urlopen(req,timeout=timeout) as response:
-        return json.load(response)
+def get_json(url,timeout=80,attempts=5):
+    last=None
+    for attempt in range(attempts):
+        req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            last=exc
+            if exc.code not in (408,425,429,500,502,503,504): raise
+            retry=exc.headers.get("Retry-After")
+            try: delay=max(5,int(retry)) if retry else min(90,10*(attempt+1))
+            except ValueError: delay=min(90,10*(attempt+1))
+            print(f"API rate limit / temporary error {exc.code}; retry in {delay}s",flush=True)
+            time.sleep(delay)
+        except (urllib.error.URLError,TimeoutError) as exc:
+            last=exc;delay=min(60,8*(attempt+1))
+            print(f"API connection error; retry in {delay}s: {exc}",flush=True);time.sleep(delay)
+    raise RuntimeError(f"API unavailable after retries: {last}")
 
 def wiki_pages(items):
     result={}
