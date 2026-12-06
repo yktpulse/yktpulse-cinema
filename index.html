@@ -44,28 +44,32 @@ document.querySelectorAll('[data-save-tab]').forEach(b=>b.addEventListener('clic
 function card(x){const type=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ',score=x.rating?'<span class="rating">★ '+Number(x.rating).toFixed(1)+'</span>':'';const poster=x.poster?'<img loading="lazy" src="'+safe(x.poster)+'" alt="'+safe(x.title)+'" onerror="this.outerHTML=\'<div class=&quot;poster-placeholder&quot;>'+safe(x.title)+'</div>\'">':'<div class="poster-placeholder">'+safe(x.title)+'</div>';return '<article class="movie" data-id="'+safe(x.id)+'" data-source="'+safe(x.source)+'" data-type="'+safe(x.media_type)+'"><div class="poster">'+poster+score+'<span class="kind">'+type+'</span></div><h3 title="'+safe(x.title)+'">'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'Год не указан')+'</div></article>'}
 function render(id,items,limit){const el=document.getElementById(id);const list=(items||[]).slice(0,limit||items?.length||0);el.innerHTML=list.length?list.map(card).join(''):'<div class="empty">В этом разделе пока нет записей.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>{location.href='title.html?catalog='+encodeURIComponent(n.dataset.id)+'&source='+encodeURIComponent(n.dataset.source)})}
 const TMDB_API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
-let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='';
+let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='',newReleaseVisible=24;
 const dateDaysAgo=days=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10)};
 async function loadNewReleases(){
  const el=document.getElementById('newGrid');
  const today=new Date().toISOString().slice(0,10),from=dateDaysAgo(Number(newReleasePeriod));
+ newReleaseVisible=24;
  el.innerHTML='<div class="loading">Загружаем премьеры за выбранный период…</div>';
- const makeParams=dateKey=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:dateKey+'.desc',[dateKey+'.gte']:from,[dateKey+'.lte']:today,'vote_count.gte':'2',page:'1'});if(newReleaseGenre)p.set('with_genres',newReleaseGenre);return p};
+ const makeParams=(dateKey,page)=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:dateKey+'.desc',[dateKey+'.gte']:from,[dateKey+'.lte']:today,'vote_count.gte':'2',page:String(page)});if(newReleaseGenre)p.set('with_genres',newReleaseGenre);return p};
  try{
   const types=newReleaseFilter==='all'?['movie','tv']:[newReleaseFilter];
-  const responses=await Promise.all(types.map(type=>fetch(TMDB_API+'/discover/'+type+'?'+makeParams(type==='movie'?'primary_release_date':'first_air_date'))));
+  const requests=types.flatMap(type=>[1,2,3].map(page=>fetch(TMDB_API+'/discover/'+type+'?'+makeParams(type==='movie'?'primary_release_date':'first_air_date',page))));
+  const responses=await Promise.all(requests);
   if(responses.some(r=>!r.ok))throw Error('TMDB '+responses.find(r=>!r.ok).status);
   const datasets=await Promise.all(responses.map(r=>r.json()));
-  newReleaseItems=datasets.flatMap((data,i)=>{const type=types[i];return (data.results||[]).map(x=>({...x,media_type:type,display_title:type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия'),display_date:type==='tv'?x.first_air_date:x.release_date})).filter(x=>x.display_date&&x.display_date>=from&&x.display_date<=today)});
+  newReleaseItems=datasets.flatMap((data,i)=>{const type=types[Math.floor(i/3)];return (data.results||[]).map(x=>({...x,media_type:type,display_title:type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия'),display_date:type==='tv'?x.first_air_date:x.release_date})).filter(x=>x.display_date&&x.display_date>=from&&x.display_date<=today)});
+  const seen=new Set();newReleaseItems=newReleaseItems.filter(x=>{const key=x.media_type+':'+x.id;if(seen.has(key))return false;seen.add(key);return true});
   newReleaseItems.sort((a,b)=>b.display_date.localeCompare(a.display_date));
   renderNewReleases();
  }catch(e){el.innerHTML='<div class="empty">Не удалось загрузить новинки. Попробуй изменить фильтры или обновить страницу.</div>'}
 }
 function renderNewReleases(){
- const el=document.getElementById('newGrid'),items=newReleaseItems.slice(0,24);
+ const el=document.getElementById('newGrid'),items=newReleaseItems.slice(0,newReleaseVisible);
  if(!items.length){el.innerHTML='<div class="empty">За выбранный период по этим фильтрам премьер не найдено.</div>';return}
- el.innerHTML=items.map(x=>{const title=x.display_title,poster=x.poster_path?'https://image.tmdb.org/t/p/w500'+x.poster_path:'',image=poster?'<img loading="lazy" src="'+safe(poster)+'" alt="'+safe(title)+'" onerror="this.outerHTML=\'<div class=&quot;poster-placeholder&quot;>'+safe(title)+'</div>\'">':'<div class="poster-placeholder">'+safe(title)+'</div>',date=x.display_date.split('-').reverse().join('.'),label=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ';return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+x.media_type+'"><div class="poster">'+image+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+label+'</span></div><h3 title="'+safe(title)+'">'+safe(title)+'</h3><div class="meta">Премьера: '+date+'</div></article>'}).join('');
+ el.innerHTML=items.map(x=>{const title=x.display_title,poster=x.poster_path?'https://image.tmdb.org/t/p/w500'+x.poster_path:'',image=poster?'<img loading="lazy" src="'+safe(poster)+'" alt="'+safe(title)+'" onerror="this.outerHTML=\'<div class=&quot;poster-placeholder&quot;>'+safe(title)+'</div>\'">':'<div class="poster-placeholder">'+safe(title)+'</div>',date=x.display_date.split('-').reverse().join('.'),label=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ';return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+x.media_type+'"><div class="poster">'+image+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+label+'</span></div><h3 title="'+safe(title)+'">'+safe(title)+'</h3><div class="meta">Премьера: '+date+'</div></article>'}).join('')+(newReleaseVisible<newReleaseItems.length?'<button class="filter" id="newMore" type="button" style="grid-column:1/-1;justify-self:center">Показать ещё ('+(newReleaseItems.length-newReleaseVisible)+')</button>':'');
  el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id));
+ document.getElementById('newMore')?.addEventListener('click',()=>{newReleaseVisible+=24;renderNewReleases()});
 }
 document.querySelectorAll('[data-new-filter]').forEach(button=>button.addEventListener('click',()=>{newReleaseFilter=button.dataset.newFilter;document.querySelectorAll('[data-new-filter]').forEach(b=>b.classList.toggle('active',b===button));loadNewReleases()}));
 document.getElementById('newPeriod').addEventListener('change',e=>{newReleasePeriod=e.target.value;loadNewReleases()});
