@@ -24,6 +24,24 @@ jobs:
         run: node --check live-search.js
       - name: Check catalogue builder syntax
         run: python -m py_compile scripts.py
+      - name: Check inline page scripts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          for page in ("index.html", "title.html", "extensions.html"):
+              html = Path(page).read_text(encoding="utf-8")
+              for number, code in enumerate(re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S), 1):
+                  if not code.strip():
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as script:
+                      script.write(code)
+                      script.flush()
+                      subprocess.run(["node", "--check", script.name], check=True)
+              print("Inline scripts OK:", page)
+          PY
+      - name: Check news updater syntax
+        run: python -m py_compile scripts/fetch-film-news.py
       - name: Check required site files
         run: |
           test -s index.html
