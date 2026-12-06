@@ -1,21 +1,27 @@
 {
-  "name": "YKTPULSE",
+  "name": "YKTPULSE Cinema",
   "short_name": "YKTPULSE",
-  "description": "Кинотеатр YKTPULSE",
-  "start_url": "./",
+  "description": "Каталог фильмов и сериалов YKTPULSE",
+  "start_url": "./?source=homescreen",
   "scope": "./",
   "display": "standalone",
   "background_color": "#100b10",
   "theme_color": "#100b10",
   "icons": [
     {
-      "src": "./icon-180.png",
+      "src": "./apple-touch-icon.png?v=6",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon.svg",
+      "src": "./icon-180.png?v=6",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg?v=6",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
