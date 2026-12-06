@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline; retry-safe publish; keep fallback catalogue intact."""
-import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error
+import csv, datetime, gzip, html, io, json, os, re, time, urllib.parse, urllib.request, urllib.error\nfrom email.utils import parsedate_to_datetime
 
 UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
 WIKI="https://ru.wikipedia.org/w/api.php"
@@ -18,12 +18,24 @@ def get_json(url,timeout=80,attempts=5):
             last=exc
             if exc.code not in (408,425,429,500,502,503,504): raise
             retry=exc.headers.get("Retry-After")
-            try: delay=max(5,int(retry)) if retry else min(90,10*(attempt+1))
-            except ValueError: delay=min(90,10*(attempt+1))
-            print(f"API rate limit / temporary error {exc.code}; retry in {delay}s",flush=True)
+            delay=None
+            if retry:
+                try:
+                    delay=max(1,int(retry))
+                except ValueError:
+                    try:
+                        retry_at=parsedate_to_datetime(retry)
+                        if retry_at.tzinfo is None:
+                            retry_at=retry_at.replace(tzinfo=datetime.timezone.utc)
+                        delay=max(1,int((retry_at-datetime.datetime.now(datetime.timezone.utc)).total_seconds()))
+                    except (TypeError,ValueError,OverflowError):
+                        delay=None
+            if delay is None:
+                delay=min(90,5*(2**attempt))
+            print(f"API temporary error {exc.code}; retry in {delay}s",flush=True)
             time.sleep(delay)
         except (urllib.error.URLError,TimeoutError) as exc:
-            last=exc;delay=min(60,8*(attempt+1))
+            last=exc;delay=min(60,4*(2**attempt))
             print(f"API connection error; retry in {delay}s: {exc}",flush=True);time.sleep(delay)
     raise RuntimeError(f"API unavailable after retries: {last}")
 
