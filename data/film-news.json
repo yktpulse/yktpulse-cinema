@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T13:11:29.155127+00:00",
+  "updated_at": "2026-12-06T13:49:53.911576+00:00",
   "items": [
     {
       "title": "Ханс Циммер хотел отказаться от работы над \"Дюной 3\"",
@@ -322,7 +322,7 @@
     }
   ],
   "warnings": [
-    "ВКИНО.РУ · Рецензии: <urlopen error _ssl.c:1129: The handshake operation timed out>",
-    "ВКИНО.РУ · Статьи и интервью: <urlopen error _ssl.c:1129: The handshake operation timed out>"
+    "ВКИНО.РУ · Статьи и интервью: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1147)>",
+    "ВКИНО.РУ · Рецензии: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1147)>"
   ]
 }
