@@ -24,6 +24,7 @@ jobs:
         run: |
           node --check live-search.js
           node --check title.js
+          node --check player-core.js
           node --check server/open-video/worker.js
       - name: Check catalogue builder syntax
         run: python -m py_compile scripts.py
