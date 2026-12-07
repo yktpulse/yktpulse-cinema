@@ -5,7 +5,7 @@
     var tmdb = params.get('tmdb');
     var type = params.get('type') === 'tv' ? 'tv' : 'movie';
 
-    if (!tmdb || !/^\\d+$/.test(tmdb)) return;
+    if (!tmdb || !/^\d+$/.test(tmdb)) return;
 
     var title = params.get('title') || '';
     var year = params.get('year') || '';
