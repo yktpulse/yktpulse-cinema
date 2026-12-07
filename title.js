@@ -90,7 +90,7 @@ function renderFallback(x){
  root.className='';
  root.innerHTML='<section class="hero">'+(poster?'<img class="poster" loading="eager" fetchpriority="high" src="'+esc(poster)+'" alt="'+esc(title)+'">':'')+'<div><div class="eyebrow">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(releaseYear||'Год не указан')+'</div><h1>'+esc(title)+'</h1><div class="meta">'+(x.rating?'★ '+Number(x.rating).toFixed(1)+' / 10 · '+esc(x.rating_source||'Рейтинг'):'Рейтинг не указан')+'</div><p class="overview">'+esc(x.overview||'Описание отсутствует.')+'</p><div class="facts">'+(x.genres||[]).map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div><div class="save-actions" id="saveActions" aria-label="Мои списки"></div></div></section>'+inlineWatchMarkup(title,releaseYear)+'<section class="block" id="trailerBlock"><h2>Трейлер</h2><p class="block-sub">Официальный трейлер, если он доступен</p><div id="trailerContent"><p class="muted">Для этой записи пока ищем точную страницу TMDB. Поиск трейлера появится после сопоставления.</p></div></section><section class="block" id="creditsBlock"><h2>'+(type==='tv'?'Создатели и актёры':'Режиссёр и актёры')+'</h2>'+(x.directors?.length?'<h3>'+(type==='tv'?'Создатели':'Режиссёр')+'</h3>'+people(x.directors.map(name=>({name})),()=>'Создатель'):'')+(x.cast?.length?'<h3>В ролях</h3>'+people(x.cast.map(name=>({name})),()=>'Актёр'):'<p class="muted">Сведения о съёмочной группе пока не найдены.</p>')+'</section>'+criticsAwardsMarkup(title,releaseYear,x.imdb_id||'',type)+'<p class="footnote">Основные сведения взяты из локального каталога. Когда TMDB найдёт точное совпадение, страница автоматически дополнится официальным трейлером, рейтингом, доступностью и расширенными данными. YKTPULSE не размещает видеозаписи на своём сервере.</p>';
  renderSaveButtons(item);
- setupInlinePlayer(null,title,type,releaseYear,title,'');
+ setupInlinePlayer(null,title,type,releaseYear,title,x.tmdb_id||'');
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
@@ -103,14 +103,18 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  const lampaButton=document.getElementById('watchViaLampa');
  if(!host||!region)return;
  if(lampaButton)lampaButton.onclick=()=>{
-  if(!tmdbId){prompt.textContent='Для этой записи ещё не найден ID TMDB';caption.textContent='Открой карточку после загрузки метаданных и попробуй снова.';return}
+  if(!tmdbId){prompt.textContent='Не удалось определить карточку TMDB';caption.textContent='Для этой записи пока нет подтверждённого ID TMDB.';return}
   const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,year:String(releaseYear||'')});
   if(type==='tv'){
    const s=Number(season?.value),e=Number(episode?.value);
    if(Number.isInteger(s)&&s>0)params.set('season',String(s));
    if(Number.isInteger(e)&&e>0)params.set('episode',String(e));
   }
-  window.location.href='./lampa/?'+params.toString();
+  const url='./lampa/?'+params.toString();
+  frame.innerHTML='<div class="inline-player-top"><b>Lampa · '+esc(title)+'</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe title="Lampa — '+esc(title)+'" src="'+esc(url)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:min(78vh,820px);min-height:560px;border:0;background:#080d14"></iframe>';
+  frame.hidden=false;
+  document.getElementById('closeLampaFrame')?.addEventListener('click',()=>{frame.innerHTML='';frame.hidden=true});
+  frame.scrollIntoView({behavior:'smooth',block:'start'});
  };
  if(!window.YKTPULSEPlayer)return;
  const saved=(()=>{try{return localStorage.getItem('yktpulseCinemaRegionV1')||'RU'}catch(e){return 'RU'}})();
