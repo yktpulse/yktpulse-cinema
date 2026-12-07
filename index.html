@@ -291,9 +291,12 @@ async function loadMissingPoster(node){
    }
    if(!results.length&&title){
     const found=await fetch(TMDB_API+'/search/multi?'+new URLSearchParams({query:title,language:'ru-RU',include_adult:'false'})).then(r=>r.ok?r.json():null);
-    if(found)results=(found.results||[]).filter(x=>x.media_type===type);
+    if(found){
+     const normalize=value=>String(value||'').toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+     results=(found.results||[]).filter(x=>x.media_type===type&&normalize(x.title||x.name)===normalize(title));
+    }
    }
-   const match=results.find(x=>x.poster_path)||(results[0]&&results[0].poster_path?results[0]:null);
+   const match=results.find(x=>x.poster_path)||null;
    if(!match?.poster_path)return;
    const img=document.createElement('img');
    img.className='catalog-poster';img.loading='lazy';img.decoding='async';img.alt=title;
