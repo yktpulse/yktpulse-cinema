@@ -90,70 +90,60 @@ function renderFallback(x){
  root.className='';
  root.innerHTML='<section class="hero">'+(poster?'<img class="poster" loading="eager" fetchpriority="high" src="'+esc(poster)+'" alt="'+esc(title)+'">':'')+'<div><div class="eyebrow">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(releaseYear||'Год не указан')+'</div><h1>'+esc(title)+'</h1><div class="meta">'+(x.rating?'★ '+Number(x.rating).toFixed(1)+' / 10 · '+esc(x.rating_source||'Рейтинг'):'Рейтинг не указан')+'</div><p class="overview">'+esc(x.overview||'Описание отсутствует.')+'</p><div class="facts">'+(x.genres||[]).map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div><div class="save-actions" id="saveActions" aria-label="Мои списки"></div></div></section>'+inlineWatchMarkup(title,releaseYear)+'<section class="block" id="trailerBlock"><h2>Трейлер</h2><p class="block-sub">Официальный трейлер, если он доступен</p><div id="trailerContent"><p class="muted">Для этой записи пока ищем точную страницу TMDB. Поиск трейлера появится после сопоставления.</p></div></section><section class="block"><h2>Поиск на видеоплощадках</h2><p class="block-sub">Поиск по названию и году выпуска. Проверяй официальный источник и доступность в своём регионе.</p>'+platformLinks(title,releaseYear)+'</section><section class="block"><h2>Мои расширения</h2><p class="block-sub">Дополнительные источники, которые ты подключил самостоятельно.</p>'+customExtensionLinks(title,releaseYear)+'</section><section class="block" id="creditsBlock"><h2>'+(type==='tv'?'Создатели и актёры':'Режиссёр и актёры')+'</h2>'+(x.directors?.length?'<h3>'+(type==='tv'?'Создатели':'Режиссёр')+'</h3>'+people(x.directors.map(name=>({name})),()=>'Создатель'):'')+(x.cast?.length?'<h3>В ролях</h3>'+people(x.cast.map(name=>({name})),()=>'Актёр'):'<p class="muted">Сведения о съёмочной группе пока не найдены.</p>')+'</section>'+criticsAwardsMarkup(title,releaseYear,x.imdb_id||'',type)+'<p class="footnote">Основные сведения взяты из локального каталога. Когда TMDB найдёт точное совпадение, страница автоматически дополнится официальным трейлером, рейтингом, доступностью и расширенными данными. YKTPULSE не размещает видеозаписи на своём сервере.</p>';
  renderSaveButtons(item);
- setupInlinePlayer(null,title,type,releaseYear,title);
+ setupInlinePlayer(null,title,type,releaseYear,title,'');
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
- return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Сначала проверяем источники, которые разрешают встроенное воспроизведение. Если для фильма есть подтверждённая открытая копия, она запустится здесь.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Ищем доступные видеозаписи…</b><p id="watchHubCaption">Проверяем название и год в открытом архиве. Случайные совпадения и непроверенные копии не показываем.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div><div class="watch-hub-controls"><label for="watchHubRegion">Регион просмотра</label><select id="watchHubRegion" class="region-select"><option value="RU">Россия</option><option value="SE">Швеция</option><option value="FI">Финляндия</option><option value="EE">Эстония</option></select><div id="watchHubOptions" class="watch-hub-options"><span class="muted">Загружаем площадки…</span></div></div></div><p class="muted inline-player-note">Вход в сторонние сервисы выполняется только на их официальных сайтах или в приложениях. YKTPULSE не запрашивает и не хранит пароли от VK, Иви, Кинопоиска и других площадок.</p></section>';
+ return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Подключённые плагины ищут видеопотоки и передают найденные варианты встроенному плееру.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подключаем источники…</b><p id="watchHubCaption">Поиск по установленным расширениям.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div><div class="watch-hub-controls"><label for="watchHubRegion">Регион просмотра</label><select id="watchHubRegion" class="region-select"><option value="RU">Россия</option><option value="SE">Швеция</option><option value="FI">Финляндия</option><option value="EE">Эстония</option></select><div id="watchHubEpisodeControls" class="ykt-episode-controls"><label>Сезон<input id="watchHubSeason" type="number" min="1" max="100" placeholder="1"></label><label>Серия<input id="watchHubEpisode" type="number" min="1" max="500" placeholder="1"></label></div><button id="watchHubSearch" class="provider-open" type="button">Найти источники</button><div id="watchHubOptions" class="watch-hub-options"><a href="./extensions.html">Управление плагинами ↗</a></div></div></div><p class="muted inline-player-note">YKTPULSE запускает встроенные MP4/HLS-потоки и разрешённые плееры источников. Для стороннего источника требуется HTTPS и разрешение на встраивание (CORS для API, если он вызывается из браузера).</p></section>'
 }
-async function setupInlinePlayer(data,title,type,releaseYear,originalTitle=''){
+async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tmdbId=''){
  const host=document.getElementById('watchHubOptions'),region=document.getElementById('watchHubRegion');
  const prompt=document.getElementById('watchHubPrompt'),caption=document.getElementById('watchHubCaption'),frame=document.getElementById('watchHubFrame'),matches=document.getElementById('watchHubMatches');
- if(!host||!region)return;
- const platforms=[
-  ['VK Видео','https://vk.com/video?q=','Поиск видео'],['Rutube','https://rutube.ru/search/?query=','Поиск видео'],
-  ['YouTube','https://www.youtube.com/results?search_query=','Видео и трейлеры'],['Кинопоиск','https://www.kinopoisk.ru/index.php?kp_query=','Каталог и просмотр'],
-  ['Иви','https://www.ivi.ru/search/?q=','Каталог и просмотр'],['Okko','https://okko.tv/search?text=','Каталог и просмотр'],
-  ['Wink','https://wink.ru/search?query=','Каталог и просмотр'],['КИОН','https://kion.ru/search?query=','Каталог и просмотр'],
-  ['START','https://start.ru/search?query=','Каталог и просмотр'],['PREMIER','https://premier.one/search?query=','Каталог и просмотр'],
-  ['Amediateka','https://amediateka.ru/search/?q=','Каталог и просмотр'],['Netflix','https://www.netflix.com/search?q=','Каталог и просмотр']
- ];
- const query=title+(releaseYear?' '+releaseYear:'');
+ const searchButton=document.getElementById('watchHubSearch');
+ if(!host||!region||!window.YKTPULSEPlayer)return;
  const saved=(()=>{try{return localStorage.getItem('yktpulseCinemaRegionV1')||'RU'}catch(e){return 'RU'}})();
  region.value=['RU','SE','FI','EE'].includes(saved)?saved:'RU';
- const available=code=>data?.results?.[code]||null;
- function render(){
-  const code=region.value,info=available(code),known=(info?['flatrate','free','ads','rent','buy'].flatMap(key=>(info[key]||[]).map(p=>({name:p.provider_name,kind:({flatrate:'Подписка',free:'Бесплатно',ads:'С рекламой',rent:'Аренда',buy:'Покупка'})[key],logo:p.logo_path,confirmed:true}))):[]);
-  const names=new Set(known.map(x=>String(x.name).toLowerCase()));
-  const fallback=platforms.filter(([name])=>!names.has(name.toLowerCase())).map(([name,url,kind])=>({name,kind,searchUrl:url,confirmed:false}));
-  const all=[...known,...fallback];
-  host.innerHTML=all.map((p,i)=>{const entry=platforms.find(x=>x[0].toLowerCase()===String(p.name).toLowerCase()),url=p.searchUrl||(entry?entry[1]+encodeURIComponent(query):'https://www.google.com/search?q='+encodeURIComponent(p.name+' '+query+' смотреть'));return '<div class="watch-hub-option"><span class="watch-hub-option-main">'+(p.logo?'<img loading="lazy" decoding="async" src="'+esc(img(p.logo))+'" alt="">':'<span class="watch-hub-logo">'+esc(p.name.slice(0,1))+'</span>')+'<span><b>'+esc(p.name)+'</b><small>'+(p.confirmed?esc(p.kind)+' · доступность указана TMDB':esc(p.kind)+' · требуется проверка на площадке')+'</small></span></span><a class="watch-hub-arrow" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Открыть ↗</a></div>'}).join('');
+ const season=document.getElementById('watchHubSeason'),episode=document.getElementById('watchHubEpisode');
+ if(type!=='tv'){const controls=document.getElementById('watchHubEpisodeControls');if(controls)controls.hidden=true}
+ async function runSearch(){
+  if(searchButton){searchButton.disabled=true;searchButton.textContent='Ищем…'}
+  matches.innerHTML='';window.YKTPULSEPlayer.stop();
+  prompt.textContent='Проверяем подключённые источники…';
+  caption.textContent='Ищем доступные варианты у установленных плагинов. Источники, которые не отвечают, будут пропущены.';
+  const context={title,originalTitle,year:releaseYear,type,tmdbId,season:season?.value||'',episode:episode?.value||''};
+  try{
+   const result=await window.YKTPULSEPlayer.search(context),items=result.results||[];
+   if(!items.length){
+    prompt.textContent='Подключённые источники не вернули видеопотоки';
+    caption.textContent=result.errors?.length?'Некоторые источники не ответили. Проверь подключение плагинов и повтори поиск.':'Добавь источник в разделе «Расширения». Встроенный архив содержит только фильмы с подтверждённой открытой лицензией.';
+    matches.innerHTML='<a class="provider-open" href="./extensions.html">Подключить источники ↗</a>';
+    if(result.errors?.length)caption.textContent+=' Ошибки: '+result.errors.join(' · ').slice(0,350);
+    return;
+   }
+   prompt.textContent='Найдено вариантов: '+items.length;
+   caption.textContent='Выбери источник, качество и озвучку. Видео запустится в плеере ниже.';
+   matches.innerHTML=items.map((item,i)=>'<button type="button" class="watch-hub-option" data-stream-index="'+i+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(item.title)+'</b><small>'+esc(item.source)+' · '+esc(item.quality)+' · '+esc(item.audio)+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
+   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',async()=>{
+    const item=items[Number(button.dataset.streamIndex)];
+    matches.querySelectorAll('[data-stream-index]').forEach(x=>x.classList.toggle('active',x===button));
+    prompt.textContent='Запускаем: '+item.title;
+    caption.textContent=item.source+' · '+item.quality+' · '+item.audio;
+    try{
+     await window.YKTPULSEPlayer.play(item);
+     const old=frame.querySelector('.player-bottom');if(old)old.remove();
+     const foot=document.createElement('div');foot.className='player-bottom';
+     const label=document.createElement('span');label.textContent=item.source+' · '+item.quality+' · '+item.audio;foot.appendChild(label);
+     if(item.externalUrl){const link=document.createElement('a');link.href=item.externalUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Страница источника ↗';foot.appendChild(link)}
+     frame.appendChild(foot);frame.hidden=false;frame.scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(error){prompt.textContent='Не удалось запустить этот вариант';caption.textContent=error.message||'Источник временно недоступен.'}
+   }));
+  }catch(error){prompt.textContent='Не удалось выполнить поиск источников';caption.textContent=error.message||'Попробуй ещё раз позже.'}
+  finally{if(searchButton){searchButton.disabled=false;searchButton.textContent='Повторить поиск'}}
  }
- region.addEventListener('change',()=>{try{localStorage.setItem('yktpulseCinemaRegionV1',region.value)}catch(e){}render()});
- render();
- if(type==='tv'){
-  prompt.textContent='Для сериалов пока нет подтверждённого встроенного источника';
-  caption.textContent='Площадки справа показывают каталоги и варианты доступности. Вход и просмотр выполняются на официальной стороне сервиса.';
-  return;
- }
- try{
-  prompt.textContent='Проверяем открытые видеозаписи…';
-  const params=new URLSearchParams({q:title,year:String(releaseYear||'')});
-  if(originalTitle&&originalTitle!==title)params.set('alt',originalTitle);
-  const response=await fetch('https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search?'+params.toString(),{headers:{'accept':'application/json'}});
-  if(!response.ok)throw Error('Источник временно недоступен');
-  const result=await response.json(),items=Array.isArray(result.results)?result.results:[];
-  if(!items.length){
-   prompt.textContent='Подтверждённая открытая копия не найдена';
-   caption.textContent='Это не означает, что фильма нет в интернете. Мы показываем здесь только записи с подтверждённой лицензией Public Domain Mark. Для остальных вариантов выбери официальную площадку справа.';
-   return;
-  }
-  prompt.textContent='Найдено открытых источников: '+items.length;
-  caption.textContent='Выбери запись — официальный плеер Internet Archive откроется прямо здесь.';
-  matches.innerHTML=items.map((item,i)=>'<button type="button" class="watch-hub-option" data-archive-index="'+i+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'Год не указан')+' · Public Domain Mark · Internet Archive</small></span></span><span class="watch-hub-arrow">Смотреть здесь →</span></button>').join('');
-  matches.querySelectorAll('[data-archive-index]').forEach(button=>button.addEventListener('click',()=>{
-   const item=items[Number(button.dataset.archiveIndex)];
-   matches.querySelectorAll('[data-archive-index]').forEach(x=>x.classList.toggle('active',x===button));
-   frame.hidden=false;
-   frame.innerHTML='<div class="trailer-frame"><iframe src="'+esc(item.playerUrl)+'" title="'+esc(item.title)+' — Internet Archive" loading="eager" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="player-bottom"><span>'+esc(item.title)+' · '+esc(item.year||'')+'</span><a href="'+esc(item.itemUrl)+'" target="_blank" rel="noopener noreferrer">Страница архива ↗</a></div>';
-   prompt.textContent='Сейчас в плеере: '+item.title;
-   caption.textContent='Воспроизведение идёт во встроенном плеере Internet Archive. Доступность зависит от самой записи и региона.';
-   frame.scrollIntoView({behavior:'smooth',block:'center'});
-  }));
- }catch(error){
-  prompt.textContent='Не удалось проверить открытые источники';
-  caption.textContent='Сервис поиска временно недоступен. Список официальных площадок остаётся доступен справа.';
- }
+ region.addEventListener('change',()=>{try{localStorage.setItem('yktpulseCinemaRegionV1',region.value)}catch(e){}});
+ searchButton?.addEventListener('click',runSearch);
+ prompt.textContent='Подключаем источники…';
+ runSearch();
 }
 async function loadTitle(type,id,fallback){
  const tv=type==='tv',endpoint=tv?'tv/':'movie/';
@@ -163,7 +153,7 @@ async function loadTitle(type,id,fallback){
  root.className='';
  root.innerHTML='<section class="hero" style="'+(backdrop?'background-image:linear-gradient(90deg,rgba(7,19,33,.96),rgba(7,19,33,.82)),url('+esc(backdrop)+');background-size:cover;background-position:center':'')+'">'+(poster?'<img class="poster" loading="eager" fetchpriority="high" src="'+esc(poster)+'" alt="'+esc(title)+'">':'')+'<div><div class="eyebrow">'+(tv?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(year(x)||'Год не указан')+'</div><h1>'+esc(title)+'</h1><div class="meta">'+(x.vote_average?'★ '+Number(x.vote_average).toFixed(1)+' / 10 · ':'Рейтинг не указан · ')+'TMDB'+(x.vote_count?' · '+Number(x.vote_count).toLocaleString('ru-RU')+' оценок':'')+'</div><p class="overview">'+esc(x.overview||fallback?.overview||'Описание на русском пока отсутствует.')+'</p><div class="facts">'+facts.map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+'</div>'+(tv?'<p class="muted">Сезонов: '+(x.number_of_seasons||'—')+' · Серий: '+(x.number_of_episodes||'—')+'</p>':'')+'<p><a class="tmdb-link" href="https://www.themoviedb.org/'+endpoint+id+'" target="_blank" rel="noopener noreferrer">Открыть на TMDB ↗</a></p><div class="save-actions" id="saveActions" aria-label="Мои списки"><span class="save-hint">Добавь фильм или сериал в свой список:</span></div></div></section>'+inlineWatchMarkup(title,year(x))+'<section class="block" id="trailerBlock"><h2>Трейлер</h2><p class="block-sub">Официальный трейлер, если он доступен в TMDB</p><div id="trailerContent"><p class="muted">Загрузим трейлер отдельно, чтобы карточка открылась быстрее…</p></div></section><section class="block"><h2>Поиск на видеоплощадках</h2><p class="block-sub">Поиск по названию'+(year(x)?' и году выпуска':'')+'. Проверяй, что публикация официальная и доступна в твоём регионе.</p>'+platformLinks(title,year(x))+'</section><section class="block"><h2>Мои расширения</h2><p class="block-sub">Поиск по названию через подключённые тобой источники.</p>'+customExtensionLinks(title,year(x))+'</section><section class="block" id="creditsBlock"><h2>'+(tv?'Создатели и актёры':'Режиссёр и актёры')+'</h2><p class="muted">Загружаем сведения о съёмочной группе…</p></section>'+(companies.length?'<section class="block"><h2>Производство</h2><p class="muted">'+companies.map(esc).join(' · ')+'</p></section>':'')+(tv?'<section class="block"><h2>Сезоны и серии</h2><p class="block-sub">Выбери сезон, чтобы открыть список эпизодов и их описания.</p><div class="season-controls" id="seasonControls"></div><div id="episodes" class="episodes"><p class="muted">Загружаем сезоны…</p></div></section>':'')+criticsAwardsMarkup(title,year(x),'',tv?'tv':'movie')+'<p class="footnote">Метаданные и рейтинг: The Movie Database (TMDB). Доступность платформ: TMDB/JustWatch. Видеоплагины подключаются отдельно; YKTPULSE не хранит видеозаписи на своём сервере.</p>';
  renderSaveButtons({id:String(id),type,title,year:year(x),poster,source:fallback?'catalog':'tmdb',...(fallback?{catalogId:String(fallback.id),catalogSource:fallback.source||''}:{})});
- setupInlinePlayer(null,title,tv?'tv':'movie',year(x),x.original_title||x.original_name||title);
+ setupInlinePlayer(null,title,tv?'tv':'movie',year(x),x.original_title||x.original_name||title,id);
  if(tv)setupSeasons(x);
  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(!entry.isIntersecting)return;observer.disconnect();loadRussianReviews(type,id);loadTrailer(type,id)})},{rootMargin:'500px'});
  ['trailerBlock','criticsBlock'].forEach(key=>{const node=document.getElementById(key);if(node)observer.observe(node)});
