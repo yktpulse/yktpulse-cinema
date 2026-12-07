@@ -1,1 +1,33 @@
-const CACHE='yktpulse-cinema-v16';const CORE=['./','./index.html','./title.html','./extensions.html','./title.js','./live-search.js','./manifest.webmanifest','./icon.svg','./icon-180.png','./apple-touch-icon.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;if(e.request.mode==='navigate'||/\.html$/.test(u.pathname)){e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));return}if(/\.(?:js|css|svg|webmanifest)$/.test(u.pathname)){e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)));return}if(/data\/(?:catalog|film-news)\.json$/.test(u.pathname)){e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)));}});
+const CACHE='yktpulse-cinema-v17';
+const CORE=['./','./index.html','./title.html','./extensions.html','./title.js','./live-search.js','./manifest.webmanifest','./icon.svg','./icon-180.png','./apple-touch-icon.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+async function cachedByPath(pathname){
+ const cache=await caches.open(CACHE),keys=await cache.keys();
+ const match=keys.find(request=>new URL(request.url).pathname===pathname);
+ return match?cache.match(match):undefined;
+}
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==location.origin)return;
+ if(request.mode==='navigate'||/\\.html$/.test(url.pathname)){
+  event.respondWith(fetch(request).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}
+   return response;
+  }).catch(async()=>await caches.match(request)||await caches.match('./index.html')));
+  return;
+ }
+ if(/\\.(?:js|css|svg|webmanifest)$/.test(url.pathname)){
+  event.respondWith(fetch(request).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}
+   return response;
+  }).catch(()=>caches.match(request)));
+  return;
+ }
+ if(/(?:^|\\/)data\\/(?:catalog|film-news)\\.json$/.test(url.pathname)){
+  event.respondWith(fetch(request).then(async response=>{
+   if(response.ok){const copy=response.clone();await caches.open(CACHE).then(cache=>cache.put(request,copy));return response}
+   return await caches.match(request)||await cachedByPath(url.pathname)||response;
+  }).catch(async()=>await caches.match(request)||await cachedByPath(url.pathname)||Response.error()));
+ }
+});
