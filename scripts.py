@@ -113,7 +113,8 @@ def make_item(seed,page,entity,people):
         "poster":poster,"year":year,"genres":genres,"rating":None,
         "directors":names("P57"),"cast":names("P161"),
         "imdb_id":imdb[0] if imdb else "",
-        "url":page.get("fullurl") or seed.get("url","")
+        "url":page.get("fullurl") or seed.get("url",""),
+        "category_hint":seed.get("category_hint","")
     }
 
 def discover_animation_seeds():
@@ -161,8 +162,11 @@ def discover_animation_seeds():
 
 def is_movie(x):
     title=x["title"].casefold()
+    text=x.get("overview","")+" "+title
     if any(w in title for w in ("художественный фильм","игровое кино","кинематограф","актёр","режиссёр","кинотеатр")): return False
-    return bool(re.search(r"\bфильм\b|фильм[а-яё]*",x.get("overview",""),re.I) or "(фильм" in title)
+    if x.get("category_hint")=="animation" and re.search(r"мультфильм|анимационн|аниме",text,re.I):
+        return True
+    return bool(re.search(r"\bфильм\b|фильм[а-яё]*|мультфильм|анимационн.{0,30}фильм|аниме[- ]фильм",text,re.I) or "(фильм" in title)
 
 def is_series(x):
     title=x["title"].casefold()
@@ -285,7 +289,7 @@ def main():
     movies.sort(key=lambda x:(bool(x["poster"]),bool(x["directors"]),bool(x["cast"]),bool(x["overview"])),reverse=True)
     series.sort(key=lambda x:(bool(x["poster"]),bool(x["rating"]),bool(x["cast"]),bool(x["overview"])),reverse=True)
     data={"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-          "language":"ru","region":"RU","movies":movies[:180],"series":series[:180],
+          "language":"ru","region":"RU","movies":movies[:500],"series":series[:500],
           "recommendations":movies[:18]+series[:18],
           "sources":["Русская Википедия","Wikidata","IMDb ratings dataset","TVmaze"],
           "notice":"Рейтинги и сведения о съёмочной группе показываются только при наличии данных в источниках."}
