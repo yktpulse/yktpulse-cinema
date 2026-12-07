@@ -28,9 +28,9 @@ function addRow(x){
 async function openPerson(person){
  const data=await api('/person/'+encodeURIComponent(person.id)+'/combined_credits?'+new URLSearchParams({language:'ru-RU'}));
  const items=(data.cast||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv').sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,30);
- detail.innerHTML='<div class="detail-section"><h2>'+esc(person.name||'Фильмография')+'</h2><p class="note">Фильмы и сериалы с участием. Выбери название, чтобы открыть подробную карточку.</p><div class="person-film-list">'+items.map(x=>'<button class="live-result" type="button" data-person-type="'+x.media_type+'" data-person-id="'+x.id+'" style="width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit"><span><b>'+esc(x.title||x.name||'Без названия')+'</b><small>'+(x.media_type==='tv'?'Сериал':'Фильм')+' · '+esc((x.release_date||x.first_air_date||'').slice(0,4)||'Год не указан')+(x.character?' · '+esc(x.character):'')+'</small></span></button>').join('')+'</div></div>';
- detail.querySelectorAll('[data-person-id]').forEach(b=>b.addEventListener('click',()=>location.href='title.html?type='+b.dataset.personType+'&id='+encodeURIComponent(b.dataset.personId)));
- open(detail.innerHTML)
+ const markup='<div class="detail-section"><h2>'+esc(person.name||'Фильмография')+'</h2><p class="note">Фильмы и сериалы с участием. Выбери название, чтобы открыть подробную карточку.</p><div class="person-film-list">'+items.map(x=>'<button class="live-result" type="button" data-person-type="'+x.media_type+'" data-person-id="'+x.id+'" style="width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit"><span><b>'+esc(x.title||x.name||'Без названия')+'</b><small>'+(x.media_type==='tv'?'Сериал':'Фильм')+' · '+esc((x.release_date||x.first_air_date||'').slice(0,4)||'Год не указан')+(x.character?' · '+esc(x.character):'')+'</small></span></button>').join('')+'</div></div>';
+ open(markup);
+ detail.querySelectorAll('[data-person-id]').forEach(b=>b.addEventListener('click',()=>location.href='title.html?type='+b.dataset.personType+'&id='+encodeURIComponent(b.dataset.personId)))
 }
 async function search(q,n){
  msg('Ищем фильмы, сериалы и актёров…');
