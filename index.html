@@ -249,46 +249,11 @@ function setupCatalogControls(kind,items){
 }
 
 const TMDB_API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
-const posterCache=new Map();let posterQueue=Promise.resolve();
-function makePosterFallback(type,title,imdb='',retry=true){
+function makePosterFallback(type,title,imdb='',retry=false){
  const box=document.createElement('div');
  box.className='poster-placeholder';box.dataset.title=title;box.dataset.type=type;
- if(imdb&&retry)box.dataset.imdb=imdb;
  box.innerHTML='<span class="poster-art-mark" aria-hidden="true">'+(type==='tv'?'SERIES':'CINEMA')+'</span><span class="poster-art-title">'+safe(title)+'</span><span class="poster-art-caption">YKTPULSE · подборка</span>';
- if(imdb&&retry&&posterObserver)posterObserver.observe(box);
  return box;
-}
-const posterObserver=null;/* Poster fallback is local: avoid serial TMDB lookups for dozens of missing catalogue images. */const disabledPosterObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- entries.forEach(entry=>{
-  if(!entry.isIntersecting)return;
-  const node=entry.target;posterObserver.unobserve(node);
-  const imdb=node.dataset.imdb;if(!imdb||!/^tt\d+$/.test(imdb))return;
-  resolveCatalogPoster(node,imdb,node.dataset.type,node.dataset.title);
- });
-},{rootMargin:'220px'}):null;
-function resolveCatalogPoster(node,imdb,type,title){
- const key='yktpulse-poster-'+imdb;
- let cached=null;try{cached=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
- if(cached&&cached.expires>Date.now()){
-  if(cached.path)applyCatalogPoster(node,cached.path,type,title,imdb);
-  return;
- }
- posterQueue=posterQueue.then(async()=>{
-  try{
-   const response=await fetch(TMDB_API+'/find/'+encodeURIComponent(imdb)+'?'+new URLSearchParams({external_source:'imdb_id',language:'ru-RU'}));
-   if(!response.ok)throw Error('TMDB poster lookup '+response.status);
-   const data=await response.json(),items=type==='tv'?(data.tv_results||[]):(data.movie_results||[]);
-   const path=items.find(x=>x.poster_path)?.poster_path||'';
-   try{localStorage.setItem(key,JSON.stringify({path,expires:Date.now()+7*86400000}))}catch(e){}
-   if(path&&node.isConnected)applyCatalogPoster(node,path,type,title,imdb);
-  }catch(e){}
- });
-}
-function applyCatalogPoster(node,path,type,title,imdb){
- if(!node.isConnected)return;
- const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt=title;img.src='https://image.tmdb.org/t/p/w342'+path;
- img.onerror=()=>{img.replaceWith(makePosterFallback(type,title,'',false))};
- node.replaceWith(img);
 }
 
 let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='',newReleaseVisible=24;
