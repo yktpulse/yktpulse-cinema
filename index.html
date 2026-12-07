@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b10"><link rel="manifest" href="./manifest.webmanifest?v=6"><link rel="icon" href="./icon.svg?v=6" type="image/svg+xml"><link rel="icon" href="./icon-180.png?v=6" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=6"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=6"><meta name="apple-mobile-web-app-title" content="YKTPULSE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#100b10"><link rel="manifest" href="./manifest.webmanifest?v=7"><link rel="icon" href="./icon.svg?v=7" type="image/svg+xml"><link rel="icon" href="./icon-180.png?v=7" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=6"><meta name="apple-mobile-web-app-title" content="YKTPULSE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>YKTPULSE Cinema — фильмы и сериалы</title>
 <meta name="description" content="Ищи фильмы и сериалы, изучай подробные карточки и находи площадки для просмотра в YKTPULSE Cinema.">
 <style>
@@ -32,7 +32,7 @@ main{max-width:1500px;margin:auto;padding:30px clamp(18px,4vw,58px) 70px}.welcom
 <section class="section" id="movies"><div class="section-head"><div><div class="kicker">Большой экран</div><h2>Фильмы</h2><p>Полнометражное кино</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="grid" id="moviesGrid"><div class="loading">Загружаем фильмы…</div></div></section>
 <section class="section" id="series"><div class="section-head"><div><div class="kicker">Истории по сериям</div><h2>Сериалы</h2><p>Сезоны, эпизоды и подробная информация</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="grid" id="seriesGrid"><div class="loading">Загружаем сериалы…</div></div></section>
 <p class="note">YKTPULSE не хранит и не транслирует видео. Ссылки на видеоплощадки открывают поиск по названию; наличие конкретной публикации нужно проверять на самой площадке.</p>
-<section class="section install-guide" id="installGuide"><div class="section-head"><div><div class="kicker">YKTPULSE НА ТВОЁМ ТЕЛЕФОНЕ</div><h2>Как добавить на главный экран</h2><p>Создай ярлык кинозала — он будет открываться с отдельной иконкой YKTPULSE.</p></div></div><div class="install-guide-grid"><article><h3>iPhone</h3><ol><li>Открой сайт в Safari.</li><li>Нажми «Поделиться».</li><li>Выбери «На экран Домой».</li><li>Нажми «Добавить».</li></ol></article><article><h3>Android</h3><ol><li>Открой сайт в Google Chrome.</li><li>Нажми меню ⋮.</li><li>Выбери «Добавить на главный экран» или «Установить приложение».</li><li>Подтверди добавление.</li></ol></article></div></section></main>
+<section class="section install-guide" id="installGuide"><div class="section-head"><div><div class="kicker">YKTPULSE НА ТВОЁМ ТЕЛЕФОНЕ</div><h2>Как добавить на главный экран</h2><p>Иконку нельзя установить автоматически: её добавляет сам телефон через меню браузера. Открывай сайт именно в Safari или Chrome, не во встроенном окне приложения.</p></div></div><div class="install-guide-grid"><article><h3>iPhone</h3><ol><li>Открой эту страницу в Safari. Если сайт открыт внутри другого приложения, сначала выбери «Открыть в Safari».</li><li>В Safari нажми «Поделиться» (квадрат со стрелкой вверх).</li><li>Прокрути меню и выбери «На экран Домой».</li><li>Проверь название YKTPULSE и нажми «Добавить».</li></ol></article><article><h3>Android</h3><ol><li>Открой сайт в Google Chrome.</li><li>Нажми меню ⋮.</li><li>Выбери «Добавить на главный экран» или «Установить приложение».</li><li>Подтверди добавление.</li></ol></article></div></section></main>
 <footer>YKTPULSE CINEMA · Поиск фильмов и сериалов · Подробности и ссылки на видеоплощадки</footer>
 <div class="modal" id="modal"><div id="detail"></div><button id="close" type="button" aria-label="Закрыть">×</button></div>
 <script>
@@ -50,17 +50,50 @@ function saveEntry(item,list){const d=readSaved(),i=d[list].findIndex(x=>String(
 function updateSavedCounts(){const data=readSaved();document.querySelectorAll('[data-save-tab]').forEach(button=>{const key=button.dataset.saveTab,label=key==='favorite'?'Избранное ♥':key==='later'?'Посмотреть позже':'Просмотрено';button.innerHTML=label+' <span class="count">'+data[key].length+'</span>'})}
 function renderSaved(list){const el=document.getElementById('savedGrid');if(!el)return;const a=readSaved()[list]||[];updateSavedCounts();el.innerHTML=a.length?a.map(x=>'<article class="movie saved-card" data-id="'+safe(x.id)+'" data-type="'+safe(x.type)+'"><button class="saved-remove" type="button" aria-label="Убрать '+safe(x.title)+' из списка">Убрать ×</button><div class="poster">'+(x.poster?'<img loading="lazy" src="'+safe(x.poster)+'" alt="">':'<div class="poster-placeholder" data-title="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'">'+safe(x.title)+'</div>')+'<span class="kind">'+(x.type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+'</span></div><h3>'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'')+'</div></article>').join(''):'<div class="empty">В этом списке пока пусто.</div>';el.querySelectorAll('.saved-card').forEach(n=>{n.addEventListener('click',()=>location.href='title.html?type='+n.dataset.type+'&id='+encodeURIComponent(n.dataset.id));n.querySelector('.saved-remove').addEventListener('click',e=>{e.stopPropagation();const data=readSaved();data[list]=data[list].filter(x=>!(String(x.id)===n.dataset.id&&x.type===n.dataset.type));writeSaved(data);renderSaved(list)})})}
 document.querySelectorAll('[data-save-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-save-tab]').forEach(x=>x.classList.toggle('active',x===b));renderSaved(b.dataset.saveTab)}));
-function card(x){const type=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ',score=x.rating?'<span class="rating">★ '+Number(x.rating).toFixed(1)+'</span>':'',posterUrl=String(x.poster||'').replace('/w500/','/w342/');const fallback='<div class="poster-placeholder" data-title="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'"><span aria-hidden="true">'+(x.media_type==='tv'?'📺':'🎬')+'</span></div>';const poster=x.poster?'<img loading="lazy" decoding="async" fetchpriority="low" src="'+safe(posterUrl)+'" alt="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'" data-title="'+safe(x.title)+'" onerror="this.replaceWith(makePosterFallback(this.dataset.type,this.dataset.title))">':fallback;return '<article class="movie" data-id="'+safe(x.id)+'" data-source="'+safe(x.source)+'" data-type="'+safe(x.media_type)+'"><div class="poster">'+poster+score+'<span class="kind">'+type+'</span></div><h3 title="'+safe(x.title)+'">'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'Год не указан')+'</div></article>'}
-const catalogViewState={};function render(id,items,limit=12){const el=document.getElementById(id),all=items||[],state=catalogViewState[id]||(catalogViewState[id]={visible:limit});state.visible=Math.min(state.visible,all.length);const list=all.slice(0,state.visible);el.innerHTML=list.length?list.map(card).join('')+(state.visible<all.length?'<button class="filter" type="button" data-catalog-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(all.length-state.visible)+')</button>':''):'<div class="empty">В этом разделе пока нет записей.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>{location.href='title.html?catalog='+encodeURIComponent(n.dataset.id)+'&source='+encodeURIComponent(n.dataset.source)});el.querySelector('[data-catalog-more]')?.addEventListener('click',()=>{state.visible=Math.min(state.visible+12,all.length);render(id,all,limit)})}
+function card(x){const type=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ',score=x.rating?'<span class="rating">★ '+Number(x.rating).toFixed(1)+'</span>':'',posterUrl=String(x.poster||'').replace('/w500/','/w342/');const imdb=safe(x.imdb_id||''),fallback='<div class="poster-placeholder" data-title="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'" data-imdb="'+imdb+'"><span class="poster-emoji" aria-hidden="true">'+(x.media_type==='tv'?'📺':'🎬')+'</span><small>'+safe(x.title)+'</small></div>';const poster=x.poster?'<img loading="lazy" decoding="async" fetchpriority="low" src="'+safe(posterUrl)+'" alt="'+safe(x.title)+'" data-type="'+safe(x.media_type)+'" data-title="'+safe(x.title)+'" data-imdb="'+imdb+'" onerror="this.replaceWith(makePosterFallback(this.dataset.type,this.dataset.title,this.dataset.imdb))">':fallback;return '<article class="movie" data-id="'+safe(x.id)+'" data-source="'+safe(x.source)+'" data-type="'+safe(x.media_type)+'"><div class="poster">'+poster+score+'<span class="kind">'+type+'</span></div><h3 title="'+safe(x.title)+'">'+safe(x.title)+'</h3><div class="meta">'+safe(x.year||'Год не указан')+'</div></article>'}
+const catalogViewState={};function render(id,items,limit=12){const el=document.getElementById(id),all=items||[],state=catalogViewState[id]||(catalogViewState[id]={visible:limit});state.visible=Math.min(state.visible,all.length);const list=all.slice(0,state.visible);el.innerHTML=list.length?list.map(card).join('')+(state.visible<all.length?'<button class="filter" type="button" data-catalog-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(all.length-state.visible)+')</button>':''):'<div class="empty">В этом разделе пока нет записей.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>{location.href='title.html?catalog='+encodeURIComponent(n.dataset.id)+'&source='+encodeURIComponent(n.dataset.source)});el.querySelector('[data-catalog-more]')?.addEventListener('click',()=>{state.visible=Math.min(state.visible+12,all.length);render(id,all,limit)});el.querySelectorAll('.poster-placeholder[data-imdb]').forEach(node=>{if(posterObserver)posterObserver.observe(node)})}
 const TMDB_API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
 const posterCache=new Map();let posterQueue=Promise.resolve();
-function makePosterFallback(type,title){
+function makePosterFallback(type,title,imdb=''){
  const box=document.createElement('div');
  box.className='poster-placeholder';
  box.dataset.title=title;
  box.dataset.type=type;
+ if(imdb)box.dataset.imdb=imdb;
  box.innerHTML='<span class="poster-emoji" aria-hidden="true">'+(type==='tv'?'📺':'🎬')+'</span><small>'+safe(title)+'</small>';
  return box;
+}
+const posterObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(!entry.isIntersecting)return;
+  const node=entry.target;posterObserver.unobserve(node);
+  const imdb=node.dataset.imdb;if(!imdb||!/^tt\\d+$/.test(imdb))return;
+  resolveCatalogPoster(node,imdb,node.dataset.type,node.dataset.title);
+ });
+},{rootMargin:'220px'}):null;
+function resolveCatalogPoster(node,imdb,type,title){
+ const key='yktpulse-poster-'+imdb;
+ let cached=null;try{cached=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ if(cached&&cached.expires>Date.now()){
+  if(cached.path)applyCatalogPoster(node,cached.path,type,title,imdb);
+  return;
+ }
+ posterQueue=posterQueue.then(async()=>{
+  try{
+   const response=await fetch(TMDB_API+'/find/'+encodeURIComponent(imdb)+'?'+new URLSearchParams({external_source:'imdb_id',language:'ru-RU'}));
+   if(!response.ok)throw Error('TMDB poster lookup '+response.status);
+   const data=await response.json(),items=type==='tv'?(data.tv_results||[]):(data.movie_results||[]);
+   const path=items.find(x=>x.poster_path)?.poster_path||'';
+   try{localStorage.setItem(key,JSON.stringify({path,expires:Date.now()+7*86400000}))}catch(e){}
+   if(path&&node.isConnected)applyCatalogPoster(node,path,type,title,imdb);
+  }catch(e){}
+ });
+}
+function applyCatalogPoster(node,path,type,title,imdb){
+ if(!node.isConnected)return;
+ const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt=title;img.src='https://image.tmdb.org/t/p/w342'+path;
+ img.onerror=()=>{img.replaceWith(makePosterFallback(type,title,''))};
+ node.replaceWith(img);
 }
 
 let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGenre='',newReleaseVisible=24;
