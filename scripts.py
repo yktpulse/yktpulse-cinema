@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline; retry-safe publish; keep fallback catalogue intact."""
+"""Build a Russian-first catalogue with locally cached posters from public sources."""
 import csv, datetime, gzip, html, io, json, os, re, shutil, time, hashlib, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from email.utils import parsedate_to_datetime
