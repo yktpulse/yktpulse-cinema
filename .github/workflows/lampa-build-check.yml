@@ -40,9 +40,13 @@ jobs:
         working-directory: .build/lampa-source
         run: npm install --no-audit --no-fund
 
+      - name: Compose a CI build task from upstream Gulp internals
+        working-directory: .build/lampa-source
+        run: |
+          node -e "const fs=require('fs'); fs.appendFileSync('gulpfile.js', '\\nexports.pack_github_ci = series(merge, plugins, sass_task, lang_task, sync_github, uglify_task, public_github, write_manifest, index_github);\\n');"
       - name: Build the standalone Lampa web package
         working-directory: .build/lampa-source
-        run: npx gulp pack_github
+        run: npx gulp pack_github_ci
 
       - name: Verify the generated package
         working-directory: .build/lampa-source
