@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T02:05:11.138373+00:00",
+  "updated_at": "2026-12-07T02:06:49.176168+00:00",
   "language": "ru",
   "region": "RU",
   "movies": [
@@ -30,6 +30,7 @@
       ],
       "imdb_id": "tt0091341",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%BD-%D0%B4%D0%B7%D0%B0-%D0%B4%D0%B7%D0%B0!",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -59,6 +60,7 @@
       ],
       "imdb_id": "tt34770550",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B8%D1%82%D0%B2%D0%B0_%D0%BC%D0%BE%D1%82%D0%BE%D1%80%D0%BE%D0%B2",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -83,6 +85,7 @@
       ],
       "imdb_id": "tt8267604",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BF%D0%B5%D1%80%D0%BD%D0%B0%D1%83%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -115,6 +118,7 @@
       ],
       "imdb_id": "tt0015648",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%BE%D0%BD%D0%B5%D0%BD%D0%BE%D1%81%D0%B5%D1%86_%C2%AB%D0%9F%D0%BE%D1%82%D1%91%D0%BC%D0%BA%D0%B8%D0%BD%C2%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -143,6 +147,7 @@
       ],
       "imdb_id": "tt26505281",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2023)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -174,6 +179,7 @@
       ],
       "imdb_id": "tt0120632",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%80%D0%BE%D0%B4_%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%BE%D0%B2_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -202,6 +208,7 @@
       ],
       "imdb_id": "tt0038666",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%86%D0%B2%D0%B5%D1%82%D0%BE%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -231,6 +238,7 @@
       ],
       "imdb_id": "tt0067517",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%84%D0%B8%D1%86%D0%B5%D1%80%D1%8B_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -257,6 +265,7 @@
       ],
       "imdb_id": "tt0174990",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B2%D0%B0%D1%8F_%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -284,6 +293,7 @@
       ],
       "imdb_id": "tt0051827",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BC%D0%BC%D1%83%D0%BD%D0%B8%D1%81%D1%82_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -312,6 +322,7 @@
       ],
       "imdb_id": "tt0051082",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B8%D1%85%D0%B8%D0%B9_%D0%94%D0%BE%D0%BD_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1958)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -334,6 +345,7 @@
       "cast": [],
       "imdb_id": "tt0074002",
       "url": "https://ru.wikipedia.org/wiki/3000_Leagues_in_Search_of_Mother",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -349,7 +361,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm8078503",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BD%D0%B8%D0%B5%D0%BD%D0%BA%D0%BE,_%D0%92%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D1%8F_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BD%D0%B8%D0%B5%D0%BD%D0%BA%D0%BE,_%D0%92%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D1%8F_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0",
+      "category_hint": ""
     },
     {
       "id": "Q380252",
@@ -367,7 +380,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm0199381",
-      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8%D1%8F,_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D0%B9_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8%D1%8F,_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D0%B9_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q55172",
@@ -382,7 +396,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm0812546",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D1%83%D1%80%D0%BE%D0%B2,_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D1%83%D1%80%D0%BE%D0%B2,_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q4065391",
@@ -397,7 +412,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm3550361",
-      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B0%D1%81%D1%8F%D0%BD,_%D0%A1%D0%B0%D1%80%D0%B8%D0%BA_%D0%93%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B0%D1%81%D1%8F%D0%BD,_%D0%A1%D0%B0%D1%80%D0%B8%D0%BA_%D0%93%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q2373306",
@@ -427,6 +443,7 @@
       ],
       "imdb_id": "tt0134614",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%B2%D1%87%D0%B0%D1%82%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -451,6 +468,7 @@
       ],
       "imdb_id": "tt0091334",
       "url": "https://ru.wikipedia.org/wiki/%D0%A5%D0%BE%D1%80%D0%BE%D1%88%D0%BE_%D1%81%D0%B8%D0%B4%D0%B8%D0%BC!",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -481,6 +499,7 @@
       ],
       "imdb_id": "tt0200267",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D1%80%D0%BE%D1%88%D0%B8%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D1%82%D1%80%D0%B5%D0%BB%D0%BE%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -511,6 +530,7 @@
       ],
       "imdb_id": "tt0075119",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B0%D0%B1%D0%B0_%D0%BB%D1%8E%D0%B1%D0%B2%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -533,6 +553,7 @@
       ],
       "imdb_id": "tt0178725",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%8E%D0%B1%D0%B8%D1%82%D1%8C_%D0%BF%D0%BE-%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -556,6 +577,7 @@
       ],
       "imdb_id": "tt0084451",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D0%BB%D1%81%D1%8F_%D0%BF%D0%BE%D0%B5%D0%B7%D0%B4",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -586,6 +608,7 @@
       ],
       "imdb_id": "tt0047628",
       "url": "https://ru.wikipedia.org/wiki/%D0%A3%D0%BA%D1%80%D0%BE%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%B0_%D1%82%D0%B8%D0%B3%D1%80%D0%BE%D0%B2",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -609,6 +632,7 @@
       ],
       "imdb_id": "tt0141521",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -639,6 +663,7 @@
       ],
       "imdb_id": "tt0063579",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D0%BC%D1%8C_%D1%81%D1%82%D0%B0%D1%80%D0%B8%D0%BA%D0%BE%D0%B2_%D0%B8_%D0%BE%D0%B4%D0%BD%D0%B0_%D0%B4%D0%B5%D0%B2%D1%83%D1%88%D0%BA%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -664,6 +689,7 @@
       ],
       "imdb_id": "tt0097561",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%B3%D0%BB%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -694,6 +720,7 @@
       ],
       "imdb_id": "tt0053472",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B0_%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B5%D0%BC_%D0%B4%D1%8B%D1%85%D0%B0%D0%BD%D0%B8%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1960)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -718,6 +745,7 @@
       ],
       "imdb_id": "tt0137045",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D0%B1%D0%B0%D0%B2%D1%8B_%D0%BC%D0%BE%D0%BB%D0%BE%D0%B4%D1%8B%D1%85",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -744,6 +772,7 @@
       ],
       "imdb_id": "tt0176047",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%B8%D0%BA%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%B5_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1992)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -771,6 +800,7 @@
       ],
       "imdb_id": "tt0100643",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BC%D0%B5%D1%80%D1%82%D1%8C_%D0%B2_%D0%BA%D0%B8%D0%BD%D0%BE",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -796,6 +826,7 @@
       ],
       "imdb_id": "tt0064268",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B2%D0%BE%D1%80%D1%8F%D0%BD%D1%81%D0%BA%D0%BE%D0%B5_%D0%B3%D0%BD%D0%B5%D0%B7%D0%B4%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -826,6 +857,7 @@
       ],
       "imdb_id": "tt0084696",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D1%91%D0%B7%D1%8B_%D0%BA%D0%B0%D0%BF%D0%B0%D0%BB%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -854,6 +886,7 @@
       ],
       "imdb_id": "tt0069539",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9_%D0%B8_%D0%BF%D1%80%D0%BE%D1%89%D0%B0%D0%B9",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -882,6 +915,7 @@
       ],
       "imdb_id": "tt1003080",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D1%8B%D0%B9_%D1%81%D0%BB%D0%BE%D0%BD%D0%B8%D0%BA",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -914,6 +948,7 @@
       ],
       "imdb_id": "tt0119395",
       "url": "https://ru.wikipedia.org/wiki/%D0%A8%D0%B0%D0%BA%D0%B0%D0%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -944,6 +979,7 @@
       ],
       "imdb_id": "tt0090371",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B8%D0%BC%D0%BD%D1%8F%D1%8F_%D0%B2%D0%B8%D1%88%D0%BD%D1%8F",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -970,6 +1006,7 @@
       ],
       "imdb_id": "tt0057232",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D0%B0_%D0%B1%D0%B5%D0%BD%D0%B7%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BA%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -996,6 +1033,7 @@
       ],
       "imdb_id": "tt1556236",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D1%83%D0%BF%D0%B5%D1%80%D0%BC%D0%B5%D0%BD_%D0%BF%D0%BE%D0%BD%D0%B5%D0%B2%D0%BE%D0%BB%D0%B5,_%D0%B8%D0%BB%D0%B8_%D0%AD%D1%80%D0%BE%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D1%83%D1%82%D0%B0%D0%BD%D1%82",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1019,6 +1057,7 @@
       ],
       "imdb_id": "tt0174954",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D0%B7%D0%BE%D0%B2%D0%B8_%D0%BC%D0%B5%D0%BD%D1%8F_%D0%B2_%D0%B4%D0%B0%D0%BB%D1%8C_%D1%81%D0%B2%D0%B5%D1%82%D0%BB%D1%83%D1%8E",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1041,6 +1080,7 @@
       ],
       "imdb_id": "tt0382124",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%BD%D0%BE_%D0%BF%D1%80%D0%BE_%D0%BA%D0%B8%D0%BD%D0%BE",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1070,6 +1110,7 @@
       ],
       "imdb_id": "tt0099402",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%BD%D1%8C_%D0%BB%D1%8E%D0%B1%D0%B2%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1097,6 +1138,7 @@
       ],
       "imdb_id": "tt12077086",
       "url": "https://ru.wikipedia.org/wiki/%D0%A6%D0%BE%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1122,6 +1164,7 @@
       ],
       "imdb_id": "tt20597468",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5_%D0%B8%D0%BC%D0%BF%D0%B5%D1%80%D0%B8%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1146,6 +1189,7 @@
       ],
       "imdb_id": "tt0300399",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B0%D0%B7%D0%BE%D1%80%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9_%D0%BA%D1%80%D1%83%D0%B3_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1170,6 +1214,7 @@
       ],
       "imdb_id": "tt0080939",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%B7_%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8_%D0%BE%D1%82%D0%B4%D1%8B%D1%85%D0%B0%D1%8E%D1%89%D0%B8%D1%85",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1199,6 +1244,7 @@
       ],
       "imdb_id": "tt0070262",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0_%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1227,6 +1273,7 @@
       ],
       "imdb_id": "tt0072027",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%B5%D0%BC%D0%B8%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1974)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1250,6 +1297,7 @@
       ],
       "imdb_id": "tt5077564",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D1%83%D1%87%D0%B0%D0%B9_%D0%B8%D0%B7_%D1%81%D0%BB%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9_%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1279,6 +1327,7 @@
       ],
       "imdb_id": "tt0176069",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5_%D0%B2_%D0%B4%D1%80%D1%83%D0%B3%D0%BE%D0%B9_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1311,6 +1360,7 @@
       ],
       "imdb_id": "tt0166790",
       "url": "https://ru.wikipedia.org/wiki/%D0%A9%D0%B8%D1%82_%D0%B8_%D0%BC%D0%B5%D1%87_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1336,6 +1386,7 @@
       ],
       "imdb_id": "tt0086951",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%80%D0%B5%D0%B3_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1358,6 +1409,7 @@
       ],
       "imdb_id": "tt0168112",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D0%B5%D1%86_%D0%A1%D0%B5%D1%80%D0%B3%D0%B8%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1978)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1381,6 +1433,7 @@
       ],
       "imdb_id": "tt0097797",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C_%D1%81_%D0%BF%D1%80%D0%B8%D0%B2%D0%B8%D0%BB%D0%B5%D0%B3%D0%B8%D1%8F%D0%BC%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1408,6 +1461,7 @@
       ],
       "imdb_id": "tt0052359",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D1%82%D0%B5%D1%80_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1959)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1435,6 +1489,7 @@
       ],
       "imdb_id": "tt0058361",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D1%81%D1%82%D0%B0%D0%B2%D0%B0_%D0%98%D0%BB%D1%8C%D0%B8%D1%87%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1467,6 +1522,7 @@
       ],
       "imdb_id": "tt30478390",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B2%D0%B3%D1%83%D1%81%D1%82_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2025)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1493,6 +1549,7 @@
       ],
       "imdb_id": "tt22900230",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BD%D0%B5%D0%B3%D0%B8%D1%80%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1516,6 +1573,7 @@
       ],
       "imdb_id": "tt0171647",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%D1%81%D0%BB%D0%BE%D0%B2%D0%B8%D0%B5_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1544,6 +1602,7 @@
       ],
       "imdb_id": "tt0056352",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BB%D0%B0%D0%BD%D0%B5%D1%82%D0%B0_%D0%B1%D1%83%D1%80%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1574,6 +1633,7 @@
       ],
       "imdb_id": "tt0073488",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%BD%D0%B8_%D1%81%D1%80%D0%B0%D0%B6%D0%B0%D0%BB%D0%B8%D1%81%D1%8C_%D0%B7%D0%B0_%D0%A0%D0%BE%D0%B4%D0%B8%D0%BD%D1%83_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1604,6 +1664,7 @@
       ],
       "imdb_id": "tt0096841",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%81%D1%82%D0%B5%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1631,6 +1692,7 @@
       ],
       "imdb_id": "tt0083794",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%B2%D0%B0%D0%B9_%D0%BF%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%BC%D1%81%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1658,6 +1720,7 @@
       ],
       "imdb_id": "tt0095574",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%BB%D0%B5%D0%BD%D1%8C%D0%BA%D0%B0%D1%8F_%D0%92%D0%B5%D1%80%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1687,6 +1750,7 @@
       ],
       "imdb_id": "tt0091364",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D1%80%D1%8C%D0%B5%D1%80_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1986)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1717,6 +1781,7 @@
       ],
       "imdb_id": "tt0097584",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B4%D0%B5%D0%B2%D0%BE%D1%87%D0%BA%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1749,6 +1814,7 @@
       ],
       "imdb_id": "tt0086089",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%BD%D0%B0_%D0%9F%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1772,6 +1838,7 @@
       ],
       "imdb_id": "tt0334637",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BB%D1%8E%D0%B1%D0%BB%D1%91%D0%BD%D0%BD%D1%8B%D0%B5_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1969)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1793,6 +1860,7 @@
       ],
       "imdb_id": "tt0086175",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B0%D1%81%D1%81%D1%82%D0%B0%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1825,6 +1893,7 @@
       ],
       "imdb_id": "tt0055844",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA-%D0%B0%D0%BC%D1%84%D0%B8%D0%B1%D0%B8%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1850,6 +1919,7 @@
       ],
       "imdb_id": "tt0263650",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B8%D0%B4%D0%B5%D1%80_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1984)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1869,7 +1939,8 @@
         "Линховоин, Лхасаран Лодонович"
       ],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B9_%D0%B4%D0%BE%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B9_%D0%B4%D0%BE%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": ""
     },
     {
       "id": "Q4317318",
@@ -1891,6 +1962,7 @@
       ],
       "imdb_id": "tt0261099",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%BF%D0%BE%D0%B1%D0%B5%D0%B4%D0%B8%D0%BC%D1%8B%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1983)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1918,6 +1990,7 @@
       ],
       "imdb_id": "tt0134633",
       "url": "https://ru.wikipedia.org/wiki/%D0%AD%D0%BA%D0%B8%D0%BF%D0%B0%D0%B6_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1979)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1942,6 +2015,7 @@
       ],
       "imdb_id": "tt0102361",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1991)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1968,6 +2042,7 @@
       ],
       "imdb_id": "tt0063963",
       "url": "https://ru.wikipedia.org/wiki/%D0%A3%D0%B3%D1%80%D1%8E%D0%BC-%D1%80%D0%B5%D0%BA%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -1993,6 +2068,7 @@
       ],
       "imdb_id": "tt0237384",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BE_%D1%81%D0%BF%D0%B5%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2017,6 +2093,7 @@
       ],
       "imdb_id": "tt0237388",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B8%D0%BA_%D1%82%D0%B8%D1%88%D0%B8%D0%BD%D1%8B_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1981)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2041,6 +2118,7 @@
       ],
       "imdb_id": "tt0461257",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BA_%D0%B7%D0%B0%D0%BA%D0%B0%D0%BB%D1%8F%D0%BB%D0%B0%D1%81%D1%8C_%D1%81%D1%82%D0%B0%D0%BB%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1973)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2074,6 +2152,7 @@
       ],
       "imdb_id": "tt0081609",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%B3%D0%B5%D1%80%D0%B0%D0%BD-43",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2106,6 +2185,7 @@
       ],
       "imdb_id": "tt0058374",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%80%D0%BE%D0%B7%D0%BA%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1964)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2131,6 +2211,7 @@
       ],
       "imdb_id": "tt0064720",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%BF%D0%BE%D0%B4%D1%81%D1%83%D0%B4%D0%B5%D0%BD",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2157,6 +2238,7 @@
       ],
       "imdb_id": "tt0057388",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%BF%D1%82%D0%B8%D0%BC%D0%B8%D1%81%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F_%D1%82%D1%80%D0%B0%D0%B3%D0%B5%D0%B4%D0%B8%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1963)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2186,6 +2268,7 @@
       ],
       "imdb_id": "tt0079679",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%81%D0%B5%D0%BD%D0%BD%D0%B8%D0%B9_%D0%BC%D0%B0%D1%80%D0%B0%D1%84%D0%BE%D0%BD",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2218,6 +2301,7 @@
       ],
       "imdb_id": "tt0066565",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D0%BB%D0%BE%D0%B5_%D1%81%D0%BE%D0%BB%D0%BD%D1%86%D0%B5_%D0%BF%D1%83%D1%81%D1%82%D1%8B%D0%BD%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2242,6 +2326,7 @@
       ],
       "imdb_id": "tt0055324",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%B8%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F_%D0%9A%D1%80%D0%BE%D1%88%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2266,6 +2351,7 @@
       ],
       "imdb_id": "tt0407250",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1978)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2289,6 +2375,7 @@
       ],
       "imdb_id": "tt3002440",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D0%BD%D1%8B%D0%B9_%D0%BC%D0%B0%D0%BB%D1%8C%D1%87%D0%B8%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2318,6 +2405,7 @@
       ],
       "imdb_id": "tt0076446",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%BE%D0%BA%D0%BE%D0%BD%D1%87%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D1%8C%D0%B5%D1%81%D0%B0_%D0%B4%D0%BB%D1%8F_%D0%BC%D0%B5%D1%85%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BF%D0%B8%D0%B0%D0%BD%D0%B8%D0%BD%D0%BE",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2349,6 +2437,7 @@
       ],
       "imdb_id": "tt0151987",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B8%D1%80%D0%B0%D1%82%D1%8B_XX_%D0%B2%D0%B5%D0%BA%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2372,6 +2461,7 @@
       ],
       "imdb_id": "tt0137868",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D1%8B%D1%88%D0%BE%D0%B2%D1%8B%D0%B9_%D1%80%D0%B0%D0%B9",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2396,6 +2486,7 @@
       ],
       "imdb_id": "tt0068366",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D0%B5%D1%82%D0%B2%D1%91%D1%80%D1%82%D1%8B%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2423,6 +2514,7 @@
       ],
       "imdb_id": "tt0086462",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D1%86%D0%B0%D0%BD%D1%8B_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1983)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2446,6 +2538,7 @@
       ],
       "imdb_id": "tt0336486",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B0%D0%BB%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2476,6 +2569,7 @@
       ],
       "imdb_id": "tt32118517",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%83%D1%80%D0%B0%D1%82%D0%B8%D0%BD%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2500,6 +2594,7 @@
       ],
       "imdb_id": "tt0286479",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%B9%D0%BA%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2522,6 +2617,7 @@
       ],
       "imdb_id": "tt0311456",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%BE%D1%88%D0%B0%D0%B4%D0%B8_%D0%B2_%D0%BE%D0%BA%D0%B5%D0%B0%D0%BD%D0%B5_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2546,6 +2642,7 @@
       ],
       "imdb_id": "tt0070230",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5_%D0%B6%D0%B5%D0%BB%D0%B0%D0%BD%D0%B8%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2572,6 +2669,7 @@
       ],
       "imdb_id": "tt0176285",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D1%80%D0%BD%D0%BE%D1%81%D1%82%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1965)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2598,6 +2696,7 @@
       ],
       "imdb_id": "tt0034443",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9F%D0%B0%D1%80%D1%85%D0%BE%D0%BC%D0%B5%D0%BD%D0%BA%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2622,6 +2721,7 @@
       ],
       "imdb_id": "tt0309922",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B3%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2650,6 +2750,7 @@
       ],
       "imdb_id": "tt0251899",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B8%D0%B7%D0%B0%D0%BC%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2676,6 +2777,7 @@
       ],
       "imdb_id": "tt0091251",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%B4%D0%B8_%D0%B8_%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2705,6 +2807,7 @@
       ],
       "imdb_id": "tt1403085",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D1%85%D0%BE%D1%80%D0%BE%D0%BD%D0%B8%D1%82%D0%B5_%D0%BC%D0%B5%D0%BD%D1%8F_%D0%B7%D0%B0_%D0%BF%D0%BB%D0%B8%D0%BD%D1%82%D1%83%D1%81%D0%BE%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2730,6 +2833,7 @@
       ],
       "imdb_id": "tt0416040",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D0%B9_%D1%81%D0%B2%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9_%D0%B1%D1%80%D0%B0%D1%82_%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D0%B5%D0%BD%D1%88%D1%82%D0%B5%D0%B9%D0%BD",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2758,6 +2862,7 @@
       ],
       "imdb_id": "tt1653649",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D1%83%D0%B6%D0%B0%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2010)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2787,6 +2892,7 @@
       ],
       "imdb_id": "tt10525672",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D1%80%D0%B5%D0%B1%D1%80%D1%8F%D0%BD%D1%8B%D0%B5_%D0%BA%D0%BE%D0%BD%D1%8C%D0%BA%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2817,6 +2923,7 @@
       ],
       "imdb_id": "tt6324614",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%B1%D0%B8%D0%B1%D0%BE%D1%80_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2850,6 +2957,7 @@
       ],
       "imdb_id": "tt1782568",
       "url": "https://ru.wikipedia.org/wiki/%D0%81%D0%BB%D0%BA%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2881,6 +2989,7 @@
       ],
       "imdb_id": "tt3560686",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D1%83%D1%80%D0%B0%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2910,6 +3019,7 @@
       ],
       "imdb_id": "tt33349068",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BB%D0%B8%D1%81%D0%B0_%D0%B2_%D0%A1%D1%82%D1%80%D0%B0%D0%BD%D0%B5_%D1%87%D1%83%D0%B4%D0%B5%D1%81_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2025)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2937,6 +3047,7 @@
       ],
       "imdb_id": "tt5653294",
       "url": "https://ru.wikipedia.org/wiki/%D0%AD%D0%BA%D0%B8%D0%BF%D0%B0%D0%B6_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2016)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2966,6 +3077,7 @@
       ],
       "imdb_id": "tt3155604",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D1%84_%D0%B3%D0%BB%D0%BE%D0%B1%D1%83%D1%81_%D0%BF%D1%80%D0%BE%D0%BF%D0%B8%D0%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -2998,6 +3110,7 @@
       ],
       "imdb_id": "tt14536120",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D1%81%D1%82%D0%B5%D1%80_%D0%B8_%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D1%80%D0%B8%D1%82%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2024)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3022,6 +3135,39 @@
       ],
       "imdb_id": "tt14157172",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D0%BB%D1%8B%D0%B9_%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q1141588",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Агент Вексилл",
+      "overview": "Аге́нт Ве́ксилл (яп. ベクシル 2077日本鎖国 Бэкусиру 2077 нихон сакоку) — полнометражное аниме 2007 года режиссёра Фумихико Сори.",
+      "poster": "",
+      "year": "2007",
+      "genres": [
+        "боевик",
+        "научно-фантастический фильм",
+        "киберпанк"
+      ],
+      "rating": 6.7,
+      "directors": [
+        "Фумихико Сори"
+      ],
+      "cast": [
+        "Мэйса Куроки",
+        "Ясуко Мацуюки",
+        "Сёсукэ Танихара",
+        "Акио Оцука",
+        "Antoine Tomé",
+        "Сирил Обен",
+        "Emmanuel Gradi",
+        "Фредерик Сутерель"
+      ],
+      "imdb_id": "tt0970472",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B3%D0%B5%D0%BD%D1%82_%D0%92%D0%B5%D0%BA%D1%81%D0%B8%D0%BB%D0%BB",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3041,7 +3187,8 @@
       ],
       "cast": [],
       "imdb_id": "tt36599972",
-      "url": "https://ru.wikipedia.org/wiki/%D0%92%D1%82%D0%BE%D1%80%D0%BE%D0%B5_%D1%81%D1%87%D0%B0%D1%81%D1%82%D1%8C%D0%B5,_%D0%B8%D0%BB%D0%B8_%D0%9A%D0%B8%D0%BD%D0%BE_%D0%B7%D0%B0_40_%D1%87%D0%B0%D1%81%D0%BE%D0%B2"
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D1%82%D0%BE%D1%80%D0%BE%D0%B5_%D1%81%D1%87%D0%B0%D1%81%D1%82%D1%8C%D0%B5,_%D0%B8%D0%BB%D0%B8_%D0%9A%D0%B8%D0%BD%D0%BE_%D0%B7%D0%B0_40_%D1%87%D0%B0%D1%81%D0%BE%D0%B2",
+      "category_hint": ""
     },
     {
       "id": "Q4243413",
@@ -3065,6 +3212,7 @@
       "cast": [],
       "imdb_id": "tt2659374",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%83!_%D0%9A%D0%B8%D0%BD-%D0%B4%D0%B7%D0%B0-%D0%B4%D0%B7%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3085,6 +3233,7 @@
       "cast": [],
       "imdb_id": "tt37183983",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B5%D1%80%D0%BC%D0%BE%D0%BD%D1%82%D0%BE%D0%B2_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2025)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3102,7 +3251,8 @@
       ],
       "cast": [],
       "imdb_id": "tt34779098",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D0%B5%D0%BB%D1%8C_%C2%AB%D0%A3_%D0%BF%D0%BE%D0%B3%D0%B8%D0%B1%D1%88%D0%B5%D0%B3%D0%BE_%D0%B0%D0%BB%D1%8C%D0%BF%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D0%B0%C2%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2027)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D0%B5%D0%BB%D1%8C_%C2%AB%D0%A3_%D0%BF%D0%BE%D0%B3%D0%B8%D0%B1%D1%88%D0%B5%D0%B3%D0%BE_%D0%B0%D0%BB%D1%8C%D0%BF%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D0%B0%C2%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2027)",
+      "category_hint": ""
     },
     {
       "id": "Q113005257",
@@ -3120,6 +3270,7 @@
       "cast": [],
       "imdb_id": "tt21227108",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D0%B7%D0%BA%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3140,6 +3291,7 @@
       "cast": [],
       "imdb_id": "tt2416822",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D1%87%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2012)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3161,6 +3313,7 @@
       "cast": [],
       "imdb_id": "tt0372306",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%82%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1939)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3179,6 +3332,7 @@
       "cast": [],
       "imdb_id": "tt0175063",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%B5%D0%B4%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1977)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3197,6 +3351,7 @@
       "cast": [],
       "imdb_id": "tt0382917",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D1%82%D0%BE%D0%BC%D1%83_%D1%87%D1%82%D0%BE_%D0%BB%D1%8E%D0%B1%D0%BB%D1%8E",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3218,6 +3373,7 @@
       "cast": [],
       "imdb_id": "tt0172653",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%B5%D0%B2%D0%BB%D1%8F%D0%BD%D0%BA%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3238,6 +3394,7 @@
       "cast": [],
       "imdb_id": "tt0140683",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%87%D1%8C%D1%8F_%D1%81%D1%82%D0%B0%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1975)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3258,6 +3415,7 @@
       "cast": [],
       "imdb_id": "tt0175354",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B5%D0%BC%D0%BB%D1%8F_%D0%B8_%D0%BB%D1%8E%D0%B4%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3276,6 +3434,7 @@
       "cast": [],
       "imdb_id": "tt0172861",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA%D0%B8_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1960)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3294,6 +3453,7 @@
       "cast": [],
       "imdb_id": "tt0185563",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%B1%D0%BE%D1%87%D0%B8%D0%BD%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3312,6 +3472,7 @@
       "cast": [],
       "imdb_id": "tt29519507",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%BD%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2024)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3330,6 +3491,7 @@
       "cast": [],
       "imdb_id": "tt22642518",
       "url": "https://ru.wikipedia.org/wiki/%D0%AF_%D0%B1%D1%83%D0%B4%D1%83_%D0%B6%D0%B8%D1%82%D1%8C_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -3352,6 +3514,29 @@
       "cast": [],
       "imdb_id": "tt27142874",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D1%80%D0%B8%D1%86%D1%8B_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q939736",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Актриса тысячелетия",
+      "overview": "«Актриса тысячелетия» (яп. 千年女優 сэннэн дзёю:, Millennium Actress) — аниме режиссёра Сатоси Кона, выпущенное на студии Madhouse в 2001 году. Оно рассказывает историю о документалисте, исследующем жизнь пожилой актрисы, где кино и жизнь перемешиваются и спутываются.",
+      "poster": "",
+      "year": "2001",
+      "genres": [
+        "фэнтезийный фильм",
+        "драматический фильм"
+      ],
+      "rating": 7.8,
+      "directors": [
+        "Сатоси Кон"
+      ],
+      "cast": [],
+      "imdb_id": "tt0291350",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BA%D1%82%D1%80%D0%B8%D1%81%D0%B0_%D1%82%D1%8B%D1%81%D1%8F%D1%87%D0%B5%D0%BB%D0%B5%D1%82%D0%B8%D1%8F",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3375,6 +3560,28 @@
       "cast": [],
       "imdb_id": "tt1568921",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%80%D0%B8%D1%8D%D1%82%D1%82%D0%B8_%D0%B8%D0%B7_%D1%81%D1%82%D1%80%D0%B0%D0%BD%D1%8B_%D0%BB%D0%B8%D0%BB%D0%B8%D0%BF%D1%83%D1%82%D0%BE%D0%B2",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q14936043",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Афросамурай: Воскрешение",
+      "overview": "«Афросамурай: Воскрешение» (англ. Afro Samurai: Resurrection) — фантастическое аниме режиссёра Фуминори Кидзаки. Является продолжением аниме 2007 года Афросамурай, созданного по одноимённой манге. Номинант премии «Эмми» в категории «лучшая анимационная программа длительностью более часа» 2009 года.",
+      "poster": "",
+      "year": "2009",
+      "genres": [
+        "тямбара"
+      ],
+      "rating": 7.1,
+      "directors": [
+        "Фуминори Кидзаки"
+      ],
+      "cast": [],
+      "imdb_id": "tt1265998",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%84%D1%80%D0%BE%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9:_%D0%92%D0%BE%D1%81%D0%BA%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3397,6 +3604,7 @@
       "cast": [],
       "imdb_id": "tt1506448",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BB%D0%B5%D0%B4%D0%BD%D1%8B%D0%B9_%D0%BA%D0%BE%D0%BA%D0%BE%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3419,6 +3627,7 @@
       "cast": [],
       "imdb_id": "tt0097814",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%B4%D1%8C%D0%BC%D0%B8%D0%BD%D0%B0_%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%B0_%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3441,6 +3650,7 @@
       "cast": [],
       "imdb_id": "tt0092218",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B8%D0%BD%D0%B4%D0%B0%D1%80%D0%B8%D1%8F",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3464,6 +3674,54 @@
       "cast": [],
       "imdb_id": "tt0347618",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BA%D0%BE%D1%82%D0%B0",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q564403",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Воспоминания о будущем (аниме)",
+      "overview": "Воспоминания о будущем (яп. メモリーズ мэмори:дзу, англ. Memories, «Воспоминания», или «Воспоминания Кацухиро Отомо») — авторская аниме-антология Кацухиро Отомо, вышедшая в 1995 году, экранизация трёх манга-новелл. В России лицензирована компанией MC Entertainment. Аниме состоит из трёх историй, созданных под руководством различных режиссёров: «Магнитная роза» (яп. 彼女の想いで Канодзё но омойдэ, В её воспоминаниях) «Вонючая бомба» (яп. 最臭兵器 Сайсю: хэйки, самое зловонное оружие) «Пушечное мясо» (яп. 大砲の街 Тайхо: но мати, Город пушек). В качестве сценария Кацухиро Отомо использовал свои ранние рассказы. Сам он, впрочем, был режиссёром только третьей новеллы, оставив первую Кодзи Моримото, а вторую — Тэнсаю Окамуре. При этом Окамура сказал в интервью, что «Бомбу-вонючку» изначально должен снимать Ёсиаки Кавадзири, но он был вынужден отказаться и оставить за собой только контроль анимации.",
+      "poster": "",
+      "year": "1995",
+      "genres": [
+        "боевик",
+        "научно-фантастический фильм",
+        "фэнтезийный фильм",
+        "приключенческий фильм"
+      ],
+      "rating": 7.5,
+      "directors": [
+        "Кацухиро Отомо",
+        "Кодзи Моримото",
+        "Тэнсай Окамура"
+      ],
+      "cast": [],
+      "imdb_id": "tt0113799",
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D1%81%D0%BF%D0%BE%D0%BC%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D1%8F_%D0%BE_%D0%B1%D1%83%D0%B4%D1%83%D1%89%D0%B5%D0%BC_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q700424",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Грендайзер",
+      "overview": "UFO Robo Grendizer!! (яп. UFOロボ・グレンダイザー!! UFO робо гурэндайдза:) — приключенческий анимационный сериал режиссёра Кацуматы Томохару, созданный по манге Го Нагая, транслировавшийся по японскому телевидению с 1975 по 1977 год. Пилотный эпизод Gattaiger выпущен в 1974 году. Всего было показано 74 серии по 26 минут. Основная тема — роботы. Является частью серии Mazinger. 18 сентября 2015 года, в честь 40-летия Грендайзера, в журнале Champion Red Го Нагаи опубликовал новую мангу в двух томах — Grendizer Giga, которая не связана с оригинальным произведением и является самостоятельной историей. Отчасти эта манга выступает кроссовером с другой популярной франшизой автора — Cutey Honey. В 2024 году на TV Tokyo вышел аниме-сериал Grendizer U.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "меха"
+      ],
+      "rating": 8.4,
+      "directors": [
+        "Томохару Кацумата"
+      ],
+      "cast": [],
+      "imdb_id": "tt0185070",
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B5%D0%BD%D0%B4%D0%B0%D0%B9%D0%B7%D0%B5%D1%80",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3487,6 +3745,7 @@
       "cast": [],
       "imdb_id": "tt0948103",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%83%D1%80%D1%80%D0%B5%D0%BD-%D0%9B%D0%B0%D0%B3%D0%B0%D0%BD%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3509,6 +3768,7 @@
       "cast": [],
       "imdb_id": "tt0400900",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B2%D0%B5%D0%BD%D0%B0%D0%B4%D1%86%D0%B0%D1%82%D1%8C_%D0%BC%D0%B5%D1%81%D1%8F%D1%86%D0%B5%D0%B2_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3532,6 +3792,7 @@
       "cast": [],
       "imdb_id": "tt0808506",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%B2%D0%BE%D1%87%D0%BA%D0%B0,_%D0%BF%D0%BE%D0%BA%D0%BE%D1%80%D0%B8%D0%B2%D1%88%D0%B0%D1%8F_%D0%B2%D1%80%D0%B5%D0%BC%D1%8F",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3555,6 +3816,7 @@
       "cast": [],
       "imdb_id": "tt0216651",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B8:_%D0%96%D0%B0%D0%B6%D0%B4%D0%B0_%D0%BA%D1%80%D0%BE%D0%B2%D0%B8",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3578,6 +3840,7 @@
       "cast": [],
       "imdb_id": "tt0090248",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B8:_%D0%9E%D1%85%D0%BE%D1%82%D0%BD%D0%B8%D0%BA_%D0%BD%D0%B0_%D0%B2%D0%B0%D0%BC%D0%BF%D0%B8%D1%80%D0%BE%D0%B2",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3599,6 +3862,7 @@
       "cast": [],
       "imdb_id": "tt1361566",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D0%BC_%D0%B8%D0%B7_%D0%BC%D0%B0%D0%BB%D0%B5%D0%BD%D1%8C%D0%BA%D0%B8%D1%85_%D0%BA%D1%83%D0%B1%D0%B8%D0%BA%D0%BE%D0%B2",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3623,6 +3887,7 @@
       "cast": [],
       "imdb_id": "tt0923811",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D0%B2%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%B8%D0%BE%D0%BD_1.11:_%D0%A2%D1%8B_(%D0%BD%D0%B5)_%D0%BE%D0%B4%D0%B8%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3647,6 +3912,7 @@
       "cast": [],
       "imdb_id": "tt0860906",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D0%B2%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%B8%D0%BE%D0%BD_2.22:_%D0%A2%D1%8B_(%D0%BD%D0%B5)_%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D1%91%D1%88%D1%8C",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3673,6 +3939,7 @@
       "cast": [],
       "imdb_id": "tt0860907",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D0%B2%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%B8%D0%BE%D0%BD_3.33:_%D0%A2%D1%8B_(%D0%BD%D0%B5)_%D0%B8%D1%81%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D1%88%D1%8C",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3695,6 +3962,7 @@
       "cast": [],
       "imdb_id": "tt0102587",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D1%89%D1%91_%D0%B2%D1%87%D0%B5%D1%80%D0%B0",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3718,6 +3986,7 @@
       "cast": [],
       "imdb_id": "tt0381348",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B0_%D0%BE%D0%B1%D0%BB%D0%B0%D0%BA%D0%B0%D0%BC%D0%B8_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3739,6 +4008,7 @@
       "cast": [],
       "imdb_id": "tt0079833",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D0%BC%D0%BE%D0%BA_%D0%9A%D0%B0%D0%BB%D0%B8%D0%BE%D1%81%D1%82%D1%80%D0%BE",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3759,6 +4029,7 @@
       "cast": [],
       "imdb_id": "tt0108432",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B4%D0%B5%D1%81%D1%8C_%D1%81%D0%BB%D1%8B%D1%88%D0%B5%D0%BD_%D0%BE%D0%BA%D0%B5%D0%B0%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3779,6 +4050,7 @@
       "cast": [],
       "imdb_id": "tt0437198",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B8%D0%BC%D0%BD%D0%B8%D0%B5_%D0%B4%D0%BD%D0%B8",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3801,6 +4073,7 @@
       "cast": [],
       "imdb_id": "tt0368667",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D1%82%D0%B5%D1%80%D1%81%D1%82%D0%B5%D0%BB%D0%BB%D0%B0_5555:_%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F_%D1%81%D0%B5%D0%BA%D1%80%D0%B5%D1%82%D0%BD%D0%BE%D0%B9_%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D0%BD%D0%BE%D0%B9_%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3823,6 +4096,7 @@
       "cast": [],
       "imdb_id": "tt0493247",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D1%81%D1%82%D0%BE%D0%BA_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3847,6 +4121,7 @@
       "cast": [],
       "imdb_id": "tt1572781",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D1%81%D1%87%D0%B5%D0%B7%D0%BD%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A5%D0%B0%D1%80%D1%83%D1%85%D0%B8_%D0%A1%D1%83%D0%B4%D0%B7%D1%83%D0%BC%D0%B8%D0%B8",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3870,6 +4145,30 @@
       "cast": [],
       "imdb_id": "tt0275277",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%B2%D0%B1%D0%BE%D0%B9_%D0%91%D0%B8%D0%B1%D0%BE%D0%BF_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q697616",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Конан — мальчик из будущего",
+      "overview": "«Конан — мальчик из будущего» (яп. 未来少年コナン Мираи Сё:нэн Конан) — аниме-сериал режиссёра Хаяо Миядзаки. Снят студией «Nippon Animation» в 1978 году по мотиву романа Александра Ки «Невероятный прилив». Это первая самостоятельная работа Миядзаки как аниме-режиссёра. Сериал можно назвать классикой постапокалиптического жанра в аниме. Согласно опросу, проведённому в 2007 году Агентством по делам культуры, занимает 33-е место среди лучших аниме всех времён.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре драмы",
+        "научно-фантастические аниме и манга",
+        "приключенческая манга или аниме"
+      ],
+      "rating": 8.7,
+      "directors": [
+        "Хаяо Миядзаки"
+      ],
+      "cast": [],
+      "imdb_id": "tt0077013",
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BD%D0%B0%D0%BD_%E2%80%94_%D0%BC%D0%B0%D0%BB%D1%8C%D1%87%D0%B8%D0%BA_%D0%B8%D0%B7_%D0%B1%D1%83%D0%B4%D1%83%D1%89%D0%B5%D0%B3%D0%BE",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3894,6 +4193,7 @@
       "cast": [],
       "imdb_id": "tt0169858",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BD%D0%B5%D1%86_%D0%95%D0%B2%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%B8%D0%BE%D0%BD%D0%B0",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3915,6 +4215,31 @@
       "cast": [],
       "imdb_id": "tt0093207",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B5%D1%81%D0%B0%D0%BD%D1%82",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q1195553",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Кот в сапогах (аниме)",
+      "overview": "«Кот в сапога́х» — трилогия студии «Toei Animation»: «Кот в сапогах» (яп. 長靴をはいた猫 Нагагуцу-о Хайта Нэко), режиссёр — Ябуки Кимио, художник — Хаяо Миядзаки, по мотивам сказки Шарля Перро; «Возвращение кота в сапогах» (яп. ながぐつ三銃士 Нагагуцу Сандзю:си, Приключения Кота в Сапогах на Диком Западе), режиссёр — Кацумата Томохару, сценарий — Фусэ Хирокадзу; «Кругосветное путешествие кота в сапогах» (яп. 長靴をはいたネコ ８０日間世界一周 Нагагуцу-о Хайта Нэко 80 Нитикан Сэкай Иссю:, Кот в сапогах: Вокруг света за 80 дней) по мотивам «Вокруг света за восемьдесят дней» Жюля Верна, режиссёр — Сидара Хироси, сценарий — Ямадзаки Тадааки. Главный герой Перро впоследствии стал маскотом студии Toei Animation.",
+      "poster": "",
+      "year": "1969",
+      "genres": [
+        "музыкальный фильм",
+        "комедийная манга и аниме",
+        "аниме или манга в жанре боевика",
+        "фэнтезийная манга или аниме"
+      ],
+      "rating": 7.2,
+      "directors": [
+        "Кимио Ябуки"
+      ],
+      "cast": [],
+      "imdb_id": "tt0064714",
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%82_%D0%B2_%D1%81%D0%B0%D0%BF%D0%BE%D0%B3%D0%B0%D1%85_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3935,7 +4260,8 @@
       ],
       "cast": [],
       "imdb_id": "tt1714890",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D1%82%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D1%87%D0%B5%D1%80%D1%82%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "animation"
     },
     {
       "id": "Q2525680",
@@ -3958,6 +4284,7 @@
       "cast": [],
       "imdb_id": "tt0185481",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B0%D0%B1%D0%B8%D1%80%D0%B8%D0%BD%D1%82_%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%D0%B4%D0%B5%D0%BD%D0%B8%D0%B9",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3978,6 +4305,7 @@
       "cast": [],
       "imdb_id": "tt0065021",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B5%D1%82%D0%B0%D1%8E%D1%89%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%B0%D0%B1%D0%BB%D1%8C-%D0%BF%D1%80%D0%B8%D0%B7%D1%80%D0%B0%D0%BA",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -3999,6 +4327,52 @@
       "cast": [],
       "imdb_id": "tt1474276",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B5%D1%82%D0%BD%D0%B8%D0%B5_%D0%B2%D0%BE%D0%B9%D0%BD%D1%8B",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q1905968",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Акира (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "1988",
+      "genres": [
+        "научно-фантастический фильм",
+        "киберпанк",
+        "постапокалиптический фильм",
+        "антиутопический фильм"
+      ],
+      "rating": 8.0,
+      "directors": [
+        "Кацухиро Отомо"
+      ],
+      "cast": [],
+      "imdb_id": "tt0094625",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BA%D0%B8%D1%80%D0%B0_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q3613510",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Али-Баба и сорок разбойников (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "1971",
+      "genres": [
+        "фэнтезийный фильм"
+      ],
+      "rating": 5.7,
+      "directors": [
+        "Хироси Сидара"
+      ],
+      "cast": [],
+      "imdb_id": "tt0066781",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BB%D0%B8-%D0%91%D0%B0%D0%B1%D0%B0_%D0%B8_%D1%81%D0%BE%D1%80%D0%BE%D0%BA_%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D0%B9%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -4022,6 +4396,74 @@
       "cast": [],
       "imdb_id": "tt8652818",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D0%B9%D0%BE%D0%BB%D0%B5%D1%82_%D0%AD%D0%B2%D0%B5%D1%80%D0%B3%D0%B0%D1%80%D0%B4%D0%B5%D0%BD_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q11362345",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Дюймовочка (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "1978",
+      "genres": [
+        "аниме"
+      ],
+      "rating": 6.5,
+      "directors": [
+        "Юго Сэрикава"
+      ],
+      "cast": [],
+      "imdb_id": "tt0204541",
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D1%8E%D0%B9%D0%BC%D0%BE%D0%B2%D0%BE%D1%87%D0%BA%D0%B0_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q63104664",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Здравствуй, мир (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "2019",
+      "genres": [
+        "романтический фильм",
+        "научно-фантастический фильм",
+        "драматический фильм"
+      ],
+      "rating": 6.7,
+      "directors": [
+        "Томохико Ито"
+      ],
+      "cast": [],
+      "imdb_id": "tt9418812",
+      "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9,_%D0%BC%D0%B8%D1%80_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q1093555",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Лебединое озеро (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "1981",
+      "genres": [
+        "фэнтезийная манга или аниме",
+        "приключенческий фильм",
+        "детский фильм"
+      ],
+      "rating": 7.6,
+      "directors": [
+        "Кимио Ябуки"
+      ],
+      "cast": [],
+      "imdb_id": "tt0078349",
+      "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B5%D0%B1%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -4052,6 +4494,7 @@
       ],
       "imdb_id": "tt13946146",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D1%8F_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2020)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4072,6 +4515,7 @@
       ],
       "imdb_id": "tt4625086",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%8E%D0%B4%D0%BE%D0%B5%D0%B4_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1991)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4095,6 +4539,7 @@
       ],
       "imdb_id": "tt32102878",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%80%D1%8B%D0%BD%D1%8B%D1%87_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4110,7 +4555,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A_%D1%81%D0%B5%D0%B1%D0%B5_%D0%BD%D0%B5%D0%B6%D0%BD%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A_%D1%81%D0%B5%D0%B1%D0%B5_%D0%BD%D0%B5%D0%B6%D0%BD%D0%BE_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": ""
     },
     {
       "id": "Q4453018",
@@ -4125,7 +4571,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm0850894",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B0%D1%88%D0%BA%D0%BE%D0%B2%D0%B0,_%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B0_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%BD%D0%B0"
+      "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B0%D1%88%D0%BA%D0%BE%D0%B2%D0%B0,_%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B0_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%BD%D0%B0",
+      "category_hint": ""
     },
     {
       "id": "Q4030360",
@@ -4140,7 +4587,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/250_%D0%BB%D1%83%D1%87%D1%88%D0%B8%D1%85_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2_%D0%BF%D0%BE_%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D0%B8_IMDb"
+      "url": "https://ru.wikipedia.org/wiki/250_%D0%BB%D1%83%D1%87%D1%88%D0%B8%D1%85_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2_%D0%BF%D0%BE_%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D0%B8_IMDb",
+      "category_hint": ""
     },
     {
       "id": "Q6597741",
@@ -4155,7 +4603,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%BB%D0%B8%D0%B4%D0%B5%D1%80%D0%BE%D0%B2_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D1%80%D0%BE%D0%BA%D0%B0%D1%82%D0%B0"
+      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%BB%D0%B8%D0%B4%D0%B5%D1%80%D0%BE%D0%B2_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D1%80%D0%BE%D0%BA%D0%B0%D1%82%D0%B0",
+      "category_hint": ""
     },
     {
       "id": "Q4270412",
@@ -4170,7 +4619,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%83%D1%87%D1%88%D0%B8%D0%B9_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D1%8D%D0%BA%D1%80%D0%B0%D0%BD)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%83%D1%87%D1%88%D0%B8%D0%B9_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC_%D0%B3%D0%BE%D0%B4%D0%B0_(%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D1%8D%D0%BA%D1%80%D0%B0%D0%BD)",
+      "category_hint": ""
     },
     {
       "id": "Q65200846",
@@ -4186,6 +4636,7 @@
       "cast": [],
       "imdb_id": "tt0066303",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B8%D1%81%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1970)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4201,7 +4652,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%D0%B8_%D0%B8_%D1%81%D0%B8%D0%BA%D0%B2%D0%B5%D0%BB%D1%8B_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2"
+      "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%D0%B8_%D0%B8_%D1%81%D0%B8%D0%BA%D0%B2%D0%B5%D0%BB%D1%8B_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2",
+      "category_hint": ""
     },
     {
       "id": "Q55660369",
@@ -4216,7 +4668,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B9_%D1%81_%D1%82%D0%B5%D0%BD%D1%8C%D1%8E"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B9_%D1%81_%D1%82%D0%B5%D0%BD%D1%8C%D1%8E",
+      "category_hint": ""
     },
     {
       "id": "Q131356647",
@@ -4232,6 +4685,7 @@
       "cast": [],
       "imdb_id": "tt24177620",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4248,6 +4702,7 @@
       "cast": [],
       "imdb_id": "tt22444780",
       "url": "https://ru.wikipedia.org/wiki/%D0%AD%D1%81%D0%BA%D0%BE%D1%80%D1%82%D0%BD%D0%B8%D1%86%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4264,7 +4719,64 @@
       "cast": [],
       "imdb_id": "tt34587486",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B5%D0%B2%D1%88%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2026)",
+      "category_hint": "",
       "rating_source": "IMDb"
+    },
+    {
+      "id": "Q80873",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Адзуманга",
+      "overview": "Azumanga Daioh (яп. あずまんが大王 Адзуманга Дайо:) — японская комедийная манга Киёхико Адзумы, публиковавшаяся в Японии в 1999—2002 годах издательством MediaWorks в журнале сёнэн-манги Dengeki Daioh. Всего было выпущено 4 танкобона. В мае 2009 года в связи с 10-летним юбилеем манги издательство Shogakukan опубликовало три дополнительные главы под заглавием Azumanga Daioh: Supplementary Lessons в журнале Monthly Shōnen Sunday. Манга нарисована в формате ёнкомы. Сюжет рассказывает о жизни группы подруг-старшеклассниц в течение трёх лет, которые они провели в школе. Серия была положительно встречена критиками за юмор, подпитываемый эксцентричными персонажами, а автор Киёхико Адзума был признан «мастером четырёхпанельной манги» за сочетание в произведении стиля рисунка и комичности. Под названием «Адзуманга» оригинальное произведение лицензировано в России издательством «Палма Пресс», 27 октября 2010 года было объявлено о выходе из печати первого тома. В 2002 году по манге студией J.C.Staff был создан одноимённый аниме-телесериал, показ которого прошёл в период с 8 апреля по 30 сентября 2002 года. Вещание проходило по телеканалу TV Tokyo и AT-X; каждый будний день демонстрировался 5-минутный...",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме и манга о школе",
+        "аниме и манга в жанре «повседневность»",
+        "комедийная манга и аниме"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B4%D0%B7%D1%83%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q1861992",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Акварион",
+      "overview": "Акварион (яп. 創聖のアクエリオン со:сэй но акуэрион) — аниме-сериал, снятый на студии Satelight. В России лицензирован компанией MC Entertainment.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "романтическое аниме или манга",
+        "меха"
+      ],
+      "rating": 6.4,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0872309",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BA%D0%B2%D0%B0%D1%80%D0%B8%D0%BE%D0%BD",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q309386",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Бейблэйд",
+      "overview": "«Бейблэйд» (яп. ベイブレード бэйбурэ:до), в оригинале Bakuten Shoot: Beyblade (яп. 爆転シュート ベイブレード) — манга японского автора Такао Аоки, выходившая в кодомо-журнале CoroCoro Comic с 2000 по 2002. Издана в 14 томах (танкобонах) компанией Shogakukan. По мотивам манги было сделано три аниме-сериала: первый сезон, состоящий из 51 серии, транслировался по японскому телеканалу TV Tokyo в 2001 году. Второй сезон, Beyblade V-Force, был показан в 2002 году. Он также состоит из 51 серии. Третий сезон, Beyblade G Revolution, транслировался с января по декабрь 2003 года. В апреле 2009 года вышел новый сериал, с совершенно новыми персонажами.",
+      "poster": "",
+      "year": "",
+      "genres": [],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D0%B9%D0%B1%D0%BB%D1%8D%D0%B9%D0%B4",
+      "category_hint": "animation"
     },
     {
       "id": "Q18558978",
@@ -4284,7 +4796,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%80%D1%81%D0%B5%D1%80%D0%BA_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%80%D1%81%D0%B5%D1%80%D0%BA_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)",
+      "category_hint": "animation"
     },
     {
       "id": "Q4347",
@@ -4302,7 +4815,28 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D1%81%D0%BE%D0%BD%D0%BE%D0%B3%D0%B8%D0%B9_%D0%93%D1%8D%D0%BD"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D1%81%D0%BE%D0%BD%D0%BE%D0%B3%D0%B8%D0%B9_%D0%93%D1%8D%D0%BD",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q632755",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Ведьма Салли",
+      "overview": "Ведьма Салли (яп. 魔法使いサリー Махо:цукай Сари:) — одно из первых аниме в жанре махо-сёдзё в Японии. Первые выпущенные серии были чёрно-белыми, но позже началось производство серий в цвете. Первые тома манги были нарисованы Мицутэрой Ёкоямой в 1966 году. Мангака утверждает, что они были вдохновлены американским ситкомом «Моя жена меня приворожила» (англ. Bewitched, в Японии известен как «Oku-sama wa Majo»). Ключевую анимацию для 77 и 80 серии аниме создавал Хаяо Миядзаки. Аниме-сериал выпускался на экраны с 1966 до 1968 года в Японии Toei Animation. В отличие от его работы «Tetsujin 28-go», сериал никогда не транслировался в Америке, но был показан в Италии и Канаде. Вторая «Ведьма Салли», также сделанная студией Toei, состоящая из 88 серий, показывалась на японском телевидении с 1989 до 1991, а также была показана во Франции и Испании.",
+      "poster": "",
+      "year": "1990",
+      "genres": [
+        "комедийная манга и аниме",
+        "махо-сёдзё"
+      ],
+      "rating": 6.5,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0288991",
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%B4%D1%8C%D0%BC%D0%B0_%D0%A1%D0%B0%D0%BB%D0%BB%D0%B8",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
     },
     {
       "id": "Q2034697",
@@ -4317,7 +4851,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D0%BD%D1%8B%D0%B9_%D0%BB%D0%B5%D1%81_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D0%BD%D1%8B%D0%B9_%D0%BB%D0%B5%D1%81_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)",
+      "category_hint": "animation"
     },
     {
       "id": "Q2668005",
@@ -4334,7 +4869,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D1%81%D1%82%D0%B8%D1%87%D1%8C_%D0%A2%D0%B5%D1%80%D1%80%D1%8B"
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D1%81%D1%82%D0%B8%D1%87%D1%8C_%D0%A2%D0%B5%D1%80%D1%80%D1%8B",
+      "category_hint": "animation"
     },
     {
       "id": "Q111988774",
@@ -4349,7 +4885,64 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%96%D0%B5%D0%BB%D0%B5%D0%B7%D0%BE%D0%B1%D0%B5%D1%82%D0%BE%D0%BD_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%96%D0%B5%D0%BB%D0%B5%D0%B7%D0%BE%D0%B1%D0%B5%D1%82%D0%BE%D0%BD_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q1055370",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Знаток муси",
+      "overview": "Знаток муси (яп. 蟲師 мусиси) — фэнтезийная манга, нарисованная Юки Урусибарой, а также одноимённый аниме-сериал, созданный студией Artland под руководством режиссёра Хироси Нагахамы. Манга выходила с 1999 по 2008 гг. и содержит в себе 10 томов. Согласно опросу, проведенному в 2007 году министерством культуры Японии, занимает 9-е место среди лучшей манги всех времен. Аниме-сериал является адаптацией манги и содержит в себе 26 серий. Премьера состоялась 22 октября 2005 года, а последний показ — 18 июня 2006. Специальный выпуск, вышедший 4 января 2014 года, является продолжением аниме-сериала. Это адаптация специального выпуска манги, спин-оффа Mushishi Tokubetsu-hen: Hihamukage (яп. 蟲師 特別篇「日蝕む翳」 мусиси токубэцухэн 「хихамукагэ」, \"Тень, поглотившая солнце\"). В конце выпуска стало известно, что Mushishi получает второй сезон — Mushishi: Zoku Shō (яп. 蟲師 続章 мусиси дзоку сё:, букв. «знаток муси: следующая глава»). Премьера второго сезона состоялась в апреле 2014 года; на данный момент сезон завершен и содержит 22 серии. В последней серии было анонсировано продолжение, Suzu no Shizuku («Капли-колокольчики»), которое вышло летом 2015 года.",
+      "poster": "",
+      "year": "1999",
+      "genres": [
+        "мистическое аниме и манга",
+        "приключенческая манга или аниме",
+        "иясикэй"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BD%D0%B0%D1%82%D0%BE%D0%BA_%D0%BC%D1%83%D1%81%D0%B8",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q699643",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Кэнди-Кэнди",
+      "overview": "«Кэнди-Кэнди» (яп. キャンディ・キャンディ Кянди Кянди) — японский роман, манга и аниме. Манга выходила в журнале Nakayoshi 4 года и получила премию издательства «Коданся» как лучшая в категории «сёдзё» в 1977 году. История была экранизирована Toei Animation в виде аниме-сериала. Также было выпущено несколько анимационных фильмов, никогда не выходивших за пределами Японии.",
+      "poster": "",
+      "year": "1976",
+      "genres": [
+        "романтическое аниме или манга",
+        "аниме или манга в жанре драмы"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%8D%D0%BD%D0%B4%D0%B8-%D0%9A%D1%8D%D0%BD%D0%B4%D0%B8",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q131993712",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Зомбилэнд-Сага. Фильм",
+      "overview": "",
+      "poster": "",
+      "year": "2025",
+      "genres": [],
+      "rating": 7.6,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt35658228",
+      "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D0%BC%D0%B1%D0%B8%D0%BB%D1%8D%D0%BD%D0%B4-%D0%A1%D0%B0%D0%B3%D0%B0._%D0%A4%D0%B8%D0%BB%D1%8C%D0%BC",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
     }
   ],
   "series": [
@@ -4376,6 +4969,7 @@
       ],
       "imdb_id": "tt8014982",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%BB%D0%BE_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4406,6 +5000,7 @@
       ],
       "imdb_id": "tt3006802",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D1%83%D0%B6%D0%B5%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb",
       "tvmaze_id": 43
     },
@@ -4434,6 +5029,7 @@
       ],
       "imdb_id": "tt2701582",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D0%B4%D0%B5%D0%B2%D0%BE%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4462,6 +5058,7 @@
       ],
       "imdb_id": "tt0758790",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D1%8E%D0%B4%D0%BE%D1%80%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4493,6 +5090,7 @@
       ],
       "imdb_id": "tt7587890",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B2%D0%B8%D1%87%D0%BE%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2018)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4525,6 +5123,7 @@
       ],
       "imdb_id": "tt3647998",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B0%D0%B1%D1%83_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4551,6 +5150,7 @@
       ],
       "imdb_id": "tt2708480",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D1%80%D1%80%D0%BE%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4571,6 +5171,7 @@
       "cast": [],
       "imdb_id": "tt0086824",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%8C%D1%82%D1%80%D0%BE%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -4589,6 +5190,7 @@
       "cast": [],
       "imdb_id": "tt0084972",
       "url": "https://ru.wikipedia.org/wiki/%D0%AD%D0%BB%D0%B2%D0%B8%D0%BD_%D0%B8_%D0%B1%D1%83%D1%80%D1%83%D0%BD%D0%B4%D1%83%D0%BA%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -4612,6 +5214,7 @@
       "cast": [],
       "imdb_id": "tt0318871",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%80%D1%81%D0%B5%D1%80%D0%BA_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_1997)",
+      "category_hint": "animation",
       "rating_source": "IMDb",
       "tvmaze_id": 27
     },
@@ -4639,7 +5242,8 @@
         "Дмитрий Владимирович Нагиев"
       ],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": ""
     },
     {
       "id": "Q327773",
@@ -4658,7 +5262,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%82%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BA%D0%BB%D1%83%D0%B1_%D0%BB%D0%B8%D1%86%D0%B5%D1%8F_%D0%9E%D1%80%D0%B0%D0%BD"
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%82%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BA%D0%BB%D1%83%D0%B1_%D0%BB%D0%B8%D1%86%D0%B5%D1%8F_%D0%9E%D1%80%D0%B0%D0%BD",
+      "category_hint": "animation"
     },
     {
       "id": "Q581714",
@@ -4673,7 +5278,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%83%D0%BB%D1%8C%D1%82%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%83%D0%BB%D1%8C%D1%82%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB",
+      "category_hint": "animation"
     },
     {
       "id": "Q131324617",
@@ -4704,6 +5310,7 @@
       ],
       "imdb_id": "tt31510819",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B0%D0%BD%D0%B3%D1%81%D1%82%D0%B5%D1%80%D0%BB%D0%B5%D0%BD%D0%B4",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4731,6 +5338,7 @@
       ],
       "imdb_id": "tt7335184",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4758,6 +5366,7 @@
       ],
       "imdb_id": "tt9288030",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B8%D1%87%D0%B5%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4788,6 +5397,7 @@
       ],
       "imdb_id": "tt3220894",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D0%B3%D0%B0%D0%B7_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4820,6 +5430,7 @@
       ],
       "imdb_id": "tt4364180",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D0%BB%D0%B0%D1%87_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4841,6 +5452,7 @@
       ],
       "imdb_id": "tt11958698",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D1%82%D1%80%D0%B8%D0%BE%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4868,6 +5480,7 @@
       ],
       "imdb_id": "tt9055008",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BB%D0%BE_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4899,6 +5512,7 @@
       ],
       "imdb_id": "tt0870060",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BB%D0%B4%D0%B0%D1%82%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4920,6 +5534,7 @@
       ],
       "imdb_id": "tt6773088",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%B0%D1%82%D1%8C%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2026)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4945,6 +5560,7 @@
       ],
       "imdb_id": "tt1360087",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%B5%D0%B4_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -4975,6 +5591,7 @@
       ],
       "imdb_id": "tt5420376",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B8%D0%B2%D0%B5%D1%80%D0%B4%D0%B5%D0%B9%D0%BB_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5006,6 +5623,7 @@
       ],
       "imdb_id": "tt0313055",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B1%D0%BE%D0%B9%D1%89%D0%B8%D0%BA%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5035,6 +5653,7 @@
       ],
       "imdb_id": "tt0337898",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%B8%D0%B3%D0%B0%D0%B4%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5065,6 +5684,7 @@
       ],
       "imdb_id": "tt4236770",
       "url": "https://ru.wikipedia.org/wiki/%D0%99%D0%B5%D0%BB%D0%BB%D0%BE%D1%83%D1%81%D1%82%D0%BE%D0%BD_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5095,6 +5715,7 @@
       ],
       "imdb_id": "tt1476589",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BB%D1%83%D1%85%D0%B0%D1%80%D1%8C_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5120,6 +5741,7 @@
       ],
       "imdb_id": "tt0406397",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%8F%D0%B7%D0%B5%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5149,6 +5771,7 @@
       ],
       "imdb_id": "tt0366028",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%B4%D0%B8%D0%BE%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2003)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5176,6 +5799,7 @@
       ],
       "imdb_id": "tt16991152",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%B7%D1%91%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5200,6 +5824,7 @@
       ],
       "imdb_id": "tt37972251",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B9%D0%BD%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5231,6 +5856,7 @@
       ],
       "imdb_id": "tt3799986",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%B0%D0%B1%D0%BB%D1%8C_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5255,6 +5881,7 @@
       ],
       "imdb_id": "tt15459892",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BC%D1%8B%D1%87%D0%BE%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5286,6 +5913,7 @@
       ],
       "imdb_id": "tt12574488",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%B3%D0%BE%D0%BC%D0%B0%D0%B5%D0%B2_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5316,6 +5944,7 @@
       ],
       "imdb_id": "tt6532868",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D0%B3%D0%BE%D0%BB%D1%8C_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5338,6 +5967,7 @@
       ],
       "imdb_id": "tt4132692",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B5%D0%B6%D0%B4%D1%83_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5360,6 +5990,7 @@
       ],
       "imdb_id": "tt12646646",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B0%D0%B4%D0%B0%D0%BB%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5380,6 +6011,7 @@
       ],
       "imdb_id": "tt36849871",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D1%80%D1%88%D0%B0%D0%BB%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5405,6 +6037,7 @@
       ],
       "imdb_id": "tt7736058",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D1%8F%D1%89%D0%B8%D0%B5_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5435,6 +6068,7 @@
       ],
       "imdb_id": "tt18335752",
       "url": "https://ru.wikipedia.org/wiki/1923_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5459,6 +6093,7 @@
       ],
       "imdb_id": "tt7224628",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%91%D1%81_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5492,6 +6127,7 @@
       ],
       "imdb_id": "tt3581920",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%B4%D0%BD%D0%B8_%D0%B8%D0%B7_%D0%BD%D0%B0%D1%81_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5522,6 +6158,7 @@
       ],
       "imdb_id": "tt14186672",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D1%8D%D0%BD%D0%B4%D0%BC%D0%B5%D0%BD",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5555,6 +6192,7 @@
       ],
       "imdb_id": "tt1958961",
       "url": "https://ru.wikipedia.org/wiki/%D0%9B%D0%B8%D0%BB%D0%BB%D0%B5%D1%85%D0%B0%D0%BC%D0%BC%D0%B5%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5583,6 +6221,7 @@
       ],
       "imdb_id": "tt0285403",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BB%D0%B8%D0%BD%D0%B8%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5610,6 +6249,7 @@
       ],
       "imdb_id": "tt9813792",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%B7%D0%B2%D0%BD%D0%B5_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5640,6 +6280,7 @@
       ],
       "imdb_id": "tt4276618",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D1%82%D1%80%D0%B0%D0%B9%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5668,6 +6309,7 @@
       ],
       "imdb_id": "tt0974077",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D1%8D%D0%BD%D1%84%D0%BE%D1%80%D0%B4_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5693,6 +6335,7 @@
       ],
       "imdb_id": "tt11540908",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%8D%D1%80%D1%80%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5720,6 +6363,7 @@
       ],
       "imdb_id": "tt0425715",
       "url": "https://ru.wikipedia.org/wiki/%D0%A8%D1%82%D1%80%D0%B0%D1%84%D0%B1%D0%B0%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5745,6 +6389,7 @@
       ],
       "imdb_id": "tt22202452",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%B4%D0%BD%D0%B0_%D0%B8%D0%B7_%D0%BC%D0%BD%D0%BE%D0%B3%D0%B8%D1%85_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5769,6 +6414,7 @@
       ],
       "imdb_id": "tt21105088",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%B8%D0%BC%D0%BE%D1%80%D0%BE%D0%B4%D0%BE%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5794,6 +6440,7 @@
       ],
       "imdb_id": "tt12122348",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D0%B4%D0%BA%D0%B8%D0%B4%D1%8B%D1%88_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5825,6 +6472,7 @@
       ],
       "imdb_id": "tt4426042",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%B6%D0%BE%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5848,6 +6496,7 @@
       ],
       "imdb_id": "tt0407456",
       "url": "https://ru.wikipedia.org/wiki/%D0%A3%D1%87%D0%B0%D1%81%D1%82%D0%BE%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5880,6 +6529,7 @@
       ],
       "imdb_id": "tt1190634",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D1%86%D0%B0%D0%BD%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5906,6 +6556,7 @@
       ],
       "imdb_id": "tt30027562",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D0%B4%D1%81%D0%BB%D1%83%D1%88%D0%B0%D0%BD%D0%BE_%D0%B2_%D0%A0%D1%8B%D0%B1%D0%B8%D0%BD%D1%81%D0%BA%D0%B5",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5933,6 +6584,7 @@
       ],
       "imdb_id": "tt13675560",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%83%D1%80%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5967,6 +6619,7 @@
       ],
       "imdb_id": "tt12637874",
       "url": "https://ru.wikipedia.org/wiki/Fallout_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -5995,6 +6648,7 @@
       ],
       "imdb_id": "tt0160904",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%B8%D0%B7%D1%80%D0%B0%D0%BA%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6027,6 +6681,7 @@
       ],
       "imdb_id": "tt4231140",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6054,6 +6709,7 @@
       ],
       "imdb_id": "tt13634792",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%8B%D1%88%D1%8C_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6086,6 +6742,7 @@
       ],
       "imdb_id": "tt16418808",
       "url": "https://ru.wikipedia.org/wiki/%D0%A8%D1%83%D0%B3%D0%B0%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6109,6 +6766,7 @@
       ],
       "imdb_id": "tt11755114",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D0%BF%D0%B8%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6131,6 +6789,7 @@
       ],
       "imdb_id": "tt2606214",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D1%82%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6155,6 +6814,7 @@
       ],
       "imdb_id": "tt5877682",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%8B%D0%B2%D1%88%D0%B8%D0%B5_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6179,6 +6839,7 @@
       ],
       "imdb_id": "tt0213369",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BB%D1%83%D0%B1%D0%BD%D0%B8%D1%87%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6208,6 +6869,7 @@
       ],
       "imdb_id": "tt14129576",
       "url": "https://ru.wikipedia.org/wiki/%D0%A5%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6240,6 +6902,7 @@
       ],
       "imdb_id": "tt0403783",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D1%81%D1%82%D0%B5%D1%80_%D0%B8_%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D1%80%D0%B8%D1%82%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2005)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6261,6 +6924,7 @@
       ],
       "imdb_id": "tt9034244",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D1%91%D1%80%D0%BD%D0%B0%D1%8F_%D0%BA%D0%BE%D1%88%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6288,6 +6952,7 @@
       ],
       "imdb_id": "tt0465869",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B5%D1%86%D0%BD%D0%B0%D0%B7_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6315,6 +6980,7 @@
       ],
       "imdb_id": "tt11128286",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%C2%AB%D0%A1%D0%B0%D1%82%D0%B0%D0%BD%D0%B0%C2%BB",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6341,6 +7007,7 @@
       ],
       "imdb_id": "tt13241668",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%82%D1%80%D0%B0%D0%BD_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6367,6 +7034,7 @@
       ],
       "imdb_id": "tt1365090",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%80%D0%B2%D0%B8%D1%85%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6391,6 +7059,7 @@
       ],
       "imdb_id": "tt3781262",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BA%D0%BB%D0%B8%D1%84%D0%BE%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6413,6 +7082,7 @@
       ],
       "imdb_id": "tt0439358",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B0%D0%BD%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6436,6 +7106,7 @@
       ],
       "imdb_id": "tt0417319",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D0%BA%D1%82%D0%BE%D1%80_%D0%96%D0%B8%D0%B2%D0%B0%D0%B3%D0%BE_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6464,6 +7135,7 @@
       ],
       "imdb_id": "tt1585899",
       "url": "https://ru.wikipedia.org/wiki/%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6487,6 +7159,7 @@
       ],
       "imdb_id": "tt2301120",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D0%BB%D0%B0%D1%8F_%D0%B3%D0%B2%D0%B0%D1%80%D0%B4%D0%B8%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6512,6 +7185,7 @@
       ],
       "imdb_id": "tt0456862",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%B5%D0%B6%D0%BD%D0%B5%D0%B2_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6544,6 +7218,7 @@
       ],
       "imdb_id": "tt5135336",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%B5%D1%82%D0%BE%D0%B4_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6564,6 +7239,7 @@
       ],
       "imdb_id": "tt3872002",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D1%82%D0%B0%D0%BD%D0%B8%D1%86%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6591,6 +7267,7 @@
       ],
       "imdb_id": "tt11455654",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B5%D1%80%D0%B5%D0%B2%D0%B0%D0%BB_%D0%94%D1%8F%D1%82%D0%BB%D0%BE%D0%B2%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6617,6 +7294,7 @@
       ],
       "imdb_id": "tt3752220",
       "url": "https://ru.wikipedia.org/wiki/%D0%A3%D0%BD%D0%B8%D0%B2%D0%B5%D1%80._%D0%9D%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BE%D0%B1%D1%89%D0%B0%D0%B3%D0%B0",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6644,6 +7322,7 @@
       ],
       "imdb_id": "tt3892918",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%BA%D0%B8%D0%B9_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6666,6 +7345,7 @@
       ],
       "imdb_id": "tt3974154",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%80%D1%8E%D0%BD%D0%BE%D0%B2_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6684,6 +7364,7 @@
       ],
       "imdb_id": "tt11128352",
       "url": "https://ru.wikipedia.org/wiki/%D0%A4%D0%BE%D1%80%D0%BC%D1%83%D0%BB%D0%B0_%D0%BC%D0%B5%D1%81%D1%82%D0%B8",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6709,6 +7390,7 @@
       ],
       "imdb_id": "tt10922712",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%83%D1%80%D0%B7%D1%83%D1%84_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6732,6 +7414,7 @@
       ],
       "imdb_id": "tt28476185",
       "url": "https://ru.wikipedia.org/wiki/%D0%AE%D0%B3_(%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6761,6 +7444,7 @@
       ],
       "imdb_id": "tt12025128",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BB%D0%BB-%D1%86%D0%B5%D0%BD%D1%82%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6777,6 +7461,7 @@
       "cast": [],
       "imdb_id": "tt3711086",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%82%D1%8E%D1%88%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6796,6 +7481,7 @@
       "cast": [],
       "imdb_id": "tt8740614",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B5%D0%B7%D0%B8%D0%B4%D0%B5%D0%BD%D1%86%D0%B8%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6816,6 +7502,7 @@
       "cast": [],
       "imdb_id": "tt10188826",
       "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BE%D1%80%D0%B3%D0%B5_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6832,6 +7519,7 @@
       "cast": [],
       "imdb_id": "tt10937190",
       "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BA%D0%BE%D1%80%D0%B0%D1%8F_%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6854,6 +7542,7 @@
       "cast": [],
       "imdb_id": "tt32777999",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D1%82%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6875,6 +7564,7 @@
       "cast": [],
       "imdb_id": "tt28267217",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%80_%C2%AB%D0%9E%D0%B4%D0%B8%D0%BD_%D0%B7%D0%B2%D0%BE%D0%BD%D0%BE%D0%BA%C2%BB",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6894,6 +7584,7 @@
       "cast": [],
       "imdb_id": "tt24991604",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BC%D0%B0_%D1%81_%D1%81%D0%BE%D0%B1%D0%B0%D1%87%D0%BA%D0%BE%D0%B9_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -6916,6 +7607,7 @@
       "cast": [],
       "imdb_id": "tt0807655",
       "url": "https://ru.wikipedia.org/wiki/.hack//Roots",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -6937,6 +7629,27 @@
       "cast": [],
       "imdb_id": "tt0361140",
       "url": "https://ru.wikipedia.org/wiki/.hack//SIGN",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q696224",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "7 самураев",
+      "overview": "7 самураев (яп. サムライ7 Samurai 7) — аниме-ремейк фильма Акиры Куросавы «Семь самураев», снятый к 50-летию оригинала. Согласно опросу, проведённому в 2007 году Агентством по делам культуры, занимает 45-е место среди лучших аниме всех времён. Фильм был озвучен на русском языке студией «Камертон» и издан на DVD компанией MC Entertainment.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре боевика",
+        "меха"
+      ],
+      "rating": 7.6,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0482424",
+      "url": "https://ru.wikipedia.org/wiki/7_%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B5%D0%B2",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -6958,6 +7671,7 @@
       "cast": [],
       "imdb_id": "tt0398412",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B1%D1%8D%D0%BD%D0%BE%D0%B1%D0%B0%D1%81%D0%B8:_%D0%B2%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D0%BD%D1%8B%D0%B9_%D1%82%D0%BE%D1%80%D0%B3%D0%BE%D0%B2%D1%8B%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -6981,6 +7695,7 @@
       "cast": [],
       "imdb_id": "tt0425702",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B3%D0%B5%D0%BD%D1%82_%D0%9D%D0%B0%D0%B4%D0%B6%D0%B8%D0%BA%D0%B0",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7002,6 +7717,7 @@
       "cast": [],
       "imdb_id": "tt0433722",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B3%D0%B5%D0%BD%D1%82_%D0%9F%D0%B0%D1%80%D0%B0%D0%BD%D0%BE%D0%B9%D0%B8",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7024,6 +7740,7 @@
       "cast": [],
       "imdb_id": "tt0409536",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%B3%D0%B5%D0%BB%D1%8B_%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%B8_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7042,6 +7759,7 @@
       "cast": [],
       "imdb_id": "tt1114855",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BA%D1%83%D0%B3%D0%B0%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7063,6 +7781,7 @@
       "cast": [],
       "imdb_id": "tt0309226",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D0%BD%D0%B4%D1%80%D0%B5%D0%B4",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7083,6 +7802,7 @@
       "cast": [],
       "imdb_id": "tt0088109",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B5%D1%82%D0%B5%D0%BA%D1%82%D0%B8%D0%B2_%D0%A5%D0%BE%D0%BB%D0%BC%D1%81",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7099,6 +7819,7 @@
       "cast": [],
       "imdb_id": "tt0135114",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BA%D1%80%D1%83%D0%B3_%D1%81%D0%B2%D0%B5%D1%82%D0%B0_%D1%81_%D0%92%D0%B8%D0%BB%D0%BB%D0%B8_%D0%A4%D0%BE%D0%B3%D0%BE%D0%BC",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7122,6 +7843,28 @@
       "cast": [],
       "imdb_id": "tt0367439",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%87%D0%B8%D0%B9_%D0%B4%D0%BE%D0%B6%D0%B4%D1%8C",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q702373",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Гиперпространственная крепость Макросс",
+      "overview": "«Гиперпространственная крепость Макросс» (англ. Super Dimensional Fortress Macross, яп. 超時空要塞マクロス Тё: Дзику: Ёсай Макуросу) — аниме в жанре классической космической оперы и меха про гигантский космический крейсер SDF-1 «Макросс», несущий на борту самолёты «Валькирия», способные трансформироваться из истребителей в мехи. За пределами Японии более известна американская версия, «Роботек», в основном состоящая из видеоряда «Макросса» с изменённым сюжетом и диалогами.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "приключенческая манга или аниме",
+        "меха",
+        "антивоенное произведение"
+      ],
+      "rating": 8.4,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0142183",
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B8%D0%BF%D0%B5%D1%80%D0%BF%D1%80%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BA%D1%80%D0%B5%D0%BF%D0%BE%D1%81%D1%82%D1%8C_%D0%9C%D0%B0%D0%BA%D1%80%D0%BE%D1%81%D1%81",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7144,6 +7887,29 @@
       "cast": [],
       "imdb_id": "tt2554054",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B0%D0%BD-%D0%BF%D1%80%D0%B8_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q906811",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Граф Монте-Кристо (аниме)",
+      "overview": "«Граф Монте-Кристо» или «Gankutsuou: The Count of Monte Cristo» (яп. 巌窟王 Ганкуцуо:, досл. «Король пещеры» — название романа в японском переводе) — аниме, по мотивам одноимённого романа Александра Дюма. В аниме используется очень оригинальная рисовка — подвижные контуры на переднем плане на фоне статичных узоров и градиентов на заднем. Транспорт и некоторые детали интерьера созданы с использованием трёхмерной графики.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре драмы",
+        "фэнтезийная манга или аниме",
+        "таинственное аниме и манга",
+        "научно-фантастические аниме и манга"
+      ],
+      "rating": 7.8,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0437719",
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B0%D1%84_%D0%9C%D0%BE%D0%BD%D1%82%D0%B5-%D0%9A%D1%80%D0%B8%D1%81%D1%82%D0%BE_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7160,6 +7926,31 @@
       "cast": [],
       "imdb_id": "tt0083780",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%E2%80%99%D0%90%D1%80%D1%82%D0%B0%D0%BD%D1%8C%D0%B3%D0%B0%D0%B2_%D0%B8_%D1%82%D1%80%D0%B8_%D0%BF%D1%81%D0%B0-%D0%BC%D1%83%D1%88%D0%BA%D0%B5%D1%82%D1%91%D1%80%D0%B0",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q2455207",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Дочери Мнемозины",
+      "overview": "Дочери Мнемозины (яп. Mnemosyne-ムネモシュネの娘たち- Mnemosyne-Мунэмосюнэ но мусумэтати) — аниме режиссёра Сигэру Уэда с элементами эрогуро, вышедшее в 2008 году. В России с июня 2011 года транслировался по телеканалу «2x2».",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "неонуар",
+        "юри",
+        "этти",
+        "аниме или манга в жанре боевика"
+      ],
+      "rating": 7.0,
+      "directors": [
+        "Сигеру Уэда"
+      ],
+      "cast": [],
+      "imdb_id": "tt1196027",
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D1%87%D0%B5%D1%80%D0%B8_%D0%9C%D0%BD%D0%B5%D0%BC%D0%BE%D0%B7%D0%B8%D0%BD%D1%8B",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7181,6 +7972,7 @@
       "cast": [],
       "imdb_id": "tt1048049",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%BC%D0%BE%D0%BD_%D0%BF%D1%80%D0%BE%D1%82%D0%B8%D0%B2_%D0%B4%D0%B5%D0%BC%D0%BE%D0%BD%D0%BE%D0%B2",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7204,6 +7996,7 @@
       "cast": [],
       "imdb_id": "tt0112159",
       "url": "https://ru.wikipedia.org/wiki/%D0%95%D0%B2%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%B8%D0%BE%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7225,6 +8018,29 @@
       "cast": [],
       "imdb_id": "tt1170225",
       "url": "https://ru.wikipedia.org/wiki/%D0%96%D0%B0%D1%80%D0%BA%D0%BE%D0%B5_%D0%BB%D0%B5%D1%82%D0%BE",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q3391330",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Астробой (аниме, 2003)",
+      "overview": "",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре боевика",
+        "научно-фантастические аниме и манга",
+        "приключенческая манга или аниме",
+        "комедийная манга и аниме"
+      ],
+      "rating": 7.0,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0387719",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%81%D1%82%D1%80%D0%BE%D0%B1%D0%BE%D0%B9_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5,_2003)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7246,6 +8062,29 @@
       "cast": [],
       "imdb_id": "tt2560140",
       "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%82%D0%B0%D0%BA%D0%B0_%D1%82%D0%B8%D1%82%D0%B0%D0%BD%D0%BE%D0%B2_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "animation",
+      "rating_source": "IMDb"
+    },
+    {
+      "id": "Q138038",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Гильгамеш (аниме)",
+      "overview": "",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре драмы",
+        "фэнтезийная манга или аниме",
+        "аниме и манга в жанре ужасов",
+        "научно-фантастические аниме и манга"
+      ],
+      "rating": 6.6,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "tt0813709",
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B8%D0%BB%D1%8C%D0%B3%D0%B0%D0%BC%D0%B5%D1%88_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7269,7 +8108,8 @@
         "Бриана Миддлтон"
       ],
       "imdb_id": "tt31512174",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%B9%D1%80%D0%BE%D0%BC%D0%B0%D0%BD%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%B9%D1%80%D0%BE%D0%BC%D0%B0%D0%BD%D1%82_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": ""
     },
     {
       "id": "Q60852529",
@@ -7291,7 +8131,8 @@
         "Тимофей Владимирович Трибунцев"
       ],
       "imdb_id": "tt9637462",
-      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BB%D0%B8%D0%B1%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BB%D0%B8%D0%B1%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": ""
     },
     {
       "id": "11655110",
@@ -7306,7 +8147,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%96%D0%B8%D0%B7%D0%BD%D1%8C_%D0%B7%D0%B0%D0%BD%D0%BE%D0%B2%D0%BE_(%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%96%D0%B8%D0%B7%D0%BD%D1%8C_%D0%B7%D0%B0%D0%BD%D0%BE%D0%B2%D0%BE_(%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": ""
     },
     {
       "id": "11557326",
@@ -7321,7 +8163,27 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B9%D0%BD%D0%B0_%D0%B8_%D0%BC%D0%B8%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2028)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B9%D0%BD%D0%B0_%D0%B8_%D0%BC%D0%B8%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2028)",
+      "category_hint": ""
+    },
+    {
+      "id": "Q1498406",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": ".hack//Legend of the Twilight",
+      "overview": ".hack//Legend of the Twilight Bracelet (яп. .hack//黄昏の腕輪伝説 тасогарэ но удэва дэнсэцу), — манга авторства Тацуя Хамадзаки и Рэй Идзуми и её аниме-адаптация, выпущенная в 2003 году студией Bee Train. Legend of the Twilight является хронологически самой поздней работой в мультимедийном проекте .hack, так как описанные в ней события происходят после описанных в .hack//Unison, но ещё до начала .hack Conglomerate. Дословно с японского название манги переводится как «Легенда Сумеречного Браслета», однако в официальном английском переводе аниме, более известном за пределами Японии, его сократили до «Легенды Сумрака» (англ. .hack//Legend of the Twilight). Несмотря на одинаковую завязку, сюжет манги и аниме в значительной мере расходятся к концу, поэтому канонической принято считать только мангу.",
+      "poster": "",
+      "year": "2001",
+      "genres": [
+        "комедийная манга и аниме",
+        "приключенческая манга или аниме"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/.hack//Legend_of_the_Twilight",
+      "category_hint": "animation"
     },
     {
       "id": "Q80368",
@@ -7339,7 +8201,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/07-Ghost"
+      "url": "https://ru.wikipedia.org/wiki/07-Ghost",
+      "category_hint": "animation"
     },
     {
       "id": "Q533886",
@@ -7357,7 +8220,26 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%80%D0%B5%D0%BD%D0%B0_%D0%90%D0%BD%D0%B3%D0%B5%D0%BB%D0%BE%D0%B2"
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%80%D0%B5%D0%BD%D0%B0_%D0%90%D0%BD%D0%B3%D0%B5%D0%BB%D0%BE%D0%B2",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q651753",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Ателье «Paradise Kiss»",
+      "overview": "«Ателье „Paradise Kiss“» (яп. パラダイス・キス Парадаису Кису) или ParaKiss — манга авторства Ай Ядзавы. Состоит из пяти томов, её издание осуществлялось в период c апреля 2000 по август 2003 года. Paradise Kiss является ответвлением сюжета манги Neighborhood Story. В Японии впервые опубликовалось издательством Shodensha (журнал Zipper). Компанией Madhouse было снято двенадцатисерийное аниме, производством которого занимался Кобаяси Осаму. Оно транслировалось с 14 октября по 30 декабря 2005 года на японском канале Fuji TV в блоке передач noitaminA. В России аниме лицензировала компания Mega-Anime. Длина каждой серии составляет 23 минуты. В 2011 году режиссёром Такэхико Синдзё на основе сюжета манги снят фильм «Райский поцелуй».",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "аниме или манга в жанре драмы"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%82%D0%B5%D0%BB%D1%8C%D0%B5_%C2%ABParadise_Kiss%C2%BB",
+      "category_hint": "animation"
     },
     {
       "id": "Q388128",
@@ -7376,7 +8258,28 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%84%D1%80%D0%BE%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9"
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D1%84%D1%80%D0%BE%D1%81%D0%B0%D0%BC%D1%83%D1%80%D0%B0%D0%B9",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q804555",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Бакуман",
+      "overview": "«Бакуман» (яп. バクマン) — манга от создателей «Тетради смерти» Цугуми Обы и Такэси Обаты. Первая глава «Бакуман» была опубликована в журнале Weekly Shonen Jump 11 августа 2008 года. В России выпущена издательством «Азбука». Со 2 октября 2010 по 30 марта 2013 года вышли три сезона аниме-адаптации сюжета. В апреле 2012 года манга была официально завершена.",
+      "poster": "",
+      "year": "2008",
+      "genres": [
+        "аниме и манга в жанре «повседневность»",
+        "романтическое аниме или манга",
+        "комедийно-драматические аниме и манга"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BA%D1%83%D0%BC%D0%B0%D0%BD",
+      "category_hint": "animation"
     },
     {
       "id": "Q1057155",
@@ -7394,7 +8297,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%81%D0%BF%D0%BE%D0%BA%D0%BE%D0%B9%D0%BD%D1%8B%D0%B5_%D1%81%D0%B5%D1%80%D0%B4%D1%86%D0%B0"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%81%D0%BF%D0%BE%D0%BA%D0%BE%D0%B9%D0%BD%D1%8B%D0%B5_%D1%81%D0%B5%D1%80%D0%B4%D1%86%D0%B0",
+      "category_hint": "animation"
     },
     {
       "id": "Q904",
@@ -7409,7 +8313,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BB%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BB%D0%B8%D1%87",
+      "category_hint": "animation"
     },
     {
       "id": "Q1197213",
@@ -7427,7 +8332,26 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B5%D1%86_%D0%91%D0%B0%D0%BA%D0%B8"
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B5%D1%86_%D0%91%D0%B0%D0%BA%D0%B8",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q880095",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Братство чёрной крови",
+      "overview": "Black Blood Brothers (яп. ブラック・ブラッド・ブラザーズ Буракку Бураддо Бурадза:дзу) — серия «лайт-новел» Кохэя Адзано, в 2006 году адаптированная в аниме и мангу.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "произведение о вампирах"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%B0%D1%82%D1%81%D1%82%D0%B2%D0%BE_%D1%87%D1%91%D1%80%D0%BD%D0%BE%D0%B9_%D0%BA%D1%80%D0%BE%D0%B2%D0%B8",
+      "category_hint": "animation"
     },
     {
       "id": "Q282464",
@@ -7446,7 +8370,49 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%81%D0%BA_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%81%D0%BA_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q373565",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Воздушные пираты (манга)",
+      "overview": "Воздушные пираты (яп. エレメンタル ジェレイド эрэмэнтару дзэрэйдо, Elemental Gelade) с англ. Air pirates — приключенческая сёнэн-манга, состоящая из 18 томов. Выходила с 2002 по 2009 год. Автором и художником является Адзума Маюми. По мотивам манги было снято аниме, срежиссированное Сигэру Уэдой. В России аниме лицензировано компанией MC Entertainment.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "романтическое аниме или манга",
+        "аниме или манга в жанре боевика",
+        "фэнтезийная манга или аниме",
+        "приключенческая манга или аниме"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B5_%D0%BF%D0%B8%D1%80%D0%B0%D1%82%D1%8B_(%D0%BC%D0%B0%D0%BD%D0%B3%D0%B0)",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q385228",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Волчица и пряности",
+      "overview": "«Волчи́ца и пря́ности» (яп. 狼と香辛料 О:ками то ко:синрё:, досл. «Волчица и специи») — популярная японская серия ранобэ, написанная Исуной Хасэкурой, с иллюстрациями Дзю Аякуры. В 2007 году число проданных экземпляров, согласно «Майнити симбун», превысило 500 тысяч, а в 2008 — уже 2,2 млн экземпляров. Всего же выпущено 24 тома «лайт-новел» (14 основных и десять «побочных историй», которые носят название Side Colors и Spring Log. Несмотря на официальное завершение серии на 17 томе, осенью 2016 года продолжился выпуск как спин-оффа основной сюжетной линии «Волчица и пряности» (сборники рассказов Spring Log), так и сиквела «Волчица и пергамент». На апрель 2021 года обе серии насчитывают по 5 томов. Несмотря на то, что «Волчица и пряности» написана в жанре фэнтези, она выделяется из других произведений подобного жанра, так как герои по большей части вращаются в мире торговли и товарно-денежных отношений, а не в мире меча и магии. Манга, нарисованная Кэйто Коумэ, публиковалась в журнале Dengeki Maoh с сентября 2007 года по декабрь 2017-го, а аниме, снятое по мотивам романов, было показано в 2008 году. Позже по сюжету произведения вышла видеоигра в жанре «симулятор свиданий», предназначенная...",
+      "poster": "",
+      "year": "2006",
+      "genres": [
+        "фэнтези",
+        "романтическое художественное произведение",
+        "приключения"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%87%D0%B8%D1%86%D0%B0_%D0%B8_%D0%BF%D1%80%D1%8F%D0%BD%D0%BE%D1%81%D1%82%D0%B8",
+      "category_hint": "animation"
     },
     {
       "id": "Q1138484",
@@ -7465,7 +8431,43 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B5%D0%BD%D0%B0%D0%B4%D0%B5%D1%80_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B5%D0%BD%D0%B0%D0%B4%D0%B5%D1%80_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5)",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q696965",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Двенадцать королевств",
+      "overview": "The Twelve Kingdoms (яп. 十二国記 дзю:ни кокуки, Juuni Kokki, «Хроники Двенадцати королевств») — цикл романов японской писательницы Фуюми Оно с иллюстрациями Акихиро Ямады. Первый роман цикла («Тень Луны, Море Тени») был опубликован в Японии в 1991 году, а последний — в 2019 году. Всего было опубликовано 9 романов, один сборник рассказов, включающий в себя пять рассказов и 2 рассказа вышедших отдельно. 45-серийная аниме-адаптация была выпущена в 2002 году компанией Studio Pierrot. Показ на канале TV Tokyo проходил с 9 апреля 2002 по 30 августа 2003 года.",
+      "poster": "",
+      "year": "",
+      "genres": [
+        "исэкай",
+        "высокое фэнтези"
+      ],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B2%D0%B5%D0%BD%D0%B0%D0%B4%D1%86%D0%B0%D1%82%D1%8C_%D0%BA%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D1%81%D1%82%D0%B2",
+      "category_hint": "animation"
+    },
+    {
+      "id": "Q495094",
+      "source": "Wikidata",
+      "media_type": "tv",
+      "title": "Дюрарара!!",
+      "overview": "«Дюрарара!!» (яп. デュラララ!!) — серия книг, выпущенная в Японии в формате ранобэ, авторства Рёго Нариты с иллюстрациями Судзухито Ясуды. В настоящее время издательством ASCII Media Works опубликовано 13 томов. В январе 2010 года студия Brain’s Base выпустила аниме-адаптацию, которая насчитывает 24 серии, а с января 2015 по март 2016 года выходило продолжение под названием Durarara!!×2, состоящее из трёх сезонов по 12 серий: первый со словом «Shou» (яп. 承 сё:), второй «Ten» (яп. 転 тэн), третий с «Ketsu» (яп. 結 кэцу) в конце (подзаголовки означают вторую, третью и четвёртую панели в ёнкоме или строки в поэзии гагаку, соответственно). 25 августа 2010 года вместе с седьмым DVD-диском Durarara!! вышел первый экстраэпизод, который не был показан по телевидению. 22 сентября 2010 года в Японии выпущена игра для платформы PlayStation Portable по мотивам серии.",
+      "poster": "",
+      "year": "",
+      "genres": [],
+      "rating": null,
+      "directors": [],
+      "cast": [],
+      "imdb_id": "",
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D1%8E%D1%80%D0%B0%D1%80%D0%B0%D1%80%D0%B0!!",
+      "category_hint": "animation"
     }
   ],
   "recommendations": [
@@ -7496,6 +8498,7 @@
       ],
       "imdb_id": "tt0091341",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%BD-%D0%B4%D0%B7%D0%B0-%D0%B4%D0%B7%D0%B0!",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7525,6 +8528,7 @@
       ],
       "imdb_id": "tt34770550",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B8%D1%82%D0%B2%D0%B0_%D0%BC%D0%BE%D1%82%D0%BE%D1%80%D0%BE%D0%B2",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7549,6 +8553,7 @@
       ],
       "imdb_id": "tt8267604",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BF%D0%B5%D1%80%D0%BD%D0%B0%D1%83%D0%BC_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7581,6 +8586,7 @@
       ],
       "imdb_id": "tt0015648",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%BE%D0%BD%D0%B5%D0%BD%D0%BE%D1%81%D0%B5%D1%86_%C2%AB%D0%9F%D0%BE%D1%82%D1%91%D0%BC%D0%BA%D0%B8%D0%BD%C2%BB_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7609,6 +8615,7 @@
       ],
       "imdb_id": "tt26505281",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%B7%D0%B4%D1%83%D1%85_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_2023)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7640,6 +8647,7 @@
       ],
       "imdb_id": "tt0120632",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%80%D0%BE%D0%B4_%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D0%BE%D0%B2_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7668,6 +8676,7 @@
       ],
       "imdb_id": "tt0038666",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%86%D0%B2%D0%B5%D1%82%D0%BE%D0%BA_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7697,6 +8706,7 @@
       ],
       "imdb_id": "tt0067517",
       "url": "https://ru.wikipedia.org/wiki/%D0%9E%D1%84%D0%B8%D1%86%D0%B5%D1%80%D1%8B_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7723,6 +8733,7 @@
       ],
       "imdb_id": "tt0174990",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B2%D0%B0%D1%8F_%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7750,6 +8761,7 @@
       ],
       "imdb_id": "tt0051827",
       "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BC%D0%BC%D1%83%D0%BD%D0%B8%D1%81%D1%82_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7778,6 +8790,7 @@
       ],
       "imdb_id": "tt0051082",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B8%D1%85%D0%B8%D0%B9_%D0%94%D0%BE%D0%BD_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1958)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7800,6 +8813,7 @@
       "cast": [],
       "imdb_id": "tt0074002",
       "url": "https://ru.wikipedia.org/wiki/3000_Leagues_in_Search_of_Mother",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -7815,7 +8829,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm8078503",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BD%D0%B8%D0%B5%D0%BD%D0%BA%D0%BE,_%D0%92%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D1%8F_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%80%D0%BD%D0%B8%D0%B5%D0%BD%D0%BA%D0%BE,_%D0%92%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D1%8F_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0",
+      "category_hint": ""
     },
     {
       "id": "Q380252",
@@ -7833,7 +8848,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm0199381",
-      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8%D1%8F,_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D0%B9_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8%D1%8F,_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D0%B9_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q55172",
@@ -7848,7 +8864,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm0812546",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D1%83%D1%80%D0%BE%D0%B2,_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BE%D0%BA%D1%83%D1%80%D0%BE%D0%B2,_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q4065391",
@@ -7863,7 +8880,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "nm3550361",
-      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B0%D1%81%D1%8F%D0%BD,_%D0%A1%D0%B0%D1%80%D0%B8%D0%BA_%D0%93%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D0%B8%D1%87"
+      "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B0%D1%81%D1%8F%D0%BD,_%D0%A1%D0%B0%D1%80%D0%B8%D0%BA_%D0%93%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D0%B8%D1%87",
+      "category_hint": ""
     },
     {
       "id": "Q2373306",
@@ -7893,6 +8911,7 @@
       ],
       "imdb_id": "tt0134614",
       "url": "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%B2%D1%87%D0%B0%D1%82%D0%B0_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7917,6 +8936,7 @@
       ],
       "imdb_id": "tt0091334",
       "url": "https://ru.wikipedia.org/wiki/%D0%A5%D0%BE%D1%80%D0%BE%D1%88%D0%BE_%D1%81%D0%B8%D0%B4%D0%B8%D0%BC!",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7942,6 +8962,7 @@
       ],
       "imdb_id": "tt8014982",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%BB%D0%BE_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -7972,6 +8993,7 @@
       ],
       "imdb_id": "tt3006802",
       "url": "https://ru.wikipedia.org/wiki/%D0%A7%D1%83%D0%B6%D0%B5%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%BA%D0%B0_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb",
       "tvmaze_id": 43
     },
@@ -8000,6 +9022,7 @@
       ],
       "imdb_id": "tt2701582",
       "url": "https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D0%B4%D0%B5%D0%B2%D0%BE%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8028,6 +9051,7 @@
       ],
       "imdb_id": "tt0758790",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D1%8E%D0%B4%D0%BE%D1%80%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8059,6 +9083,7 @@
       ],
       "imdb_id": "tt7587890",
       "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B2%D0%B8%D1%87%D0%BE%D0%BA_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_2018)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8091,6 +9116,7 @@
       ],
       "imdb_id": "tt3647998",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B0%D0%B1%D1%83_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8117,6 +9143,7 @@
       ],
       "imdb_id": "tt2708480",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D1%80%D1%80%D0%BE%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8137,6 +9164,7 @@
       "cast": [],
       "imdb_id": "tt0086824",
       "url": "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D1%8C%D1%82%D1%80%D0%BE%D0%BD",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -8155,6 +9183,7 @@
       "cast": [],
       "imdb_id": "tt0084972",
       "url": "https://ru.wikipedia.org/wiki/%D0%AD%D0%BB%D0%B2%D0%B8%D0%BD_%D0%B8_%D0%B1%D1%83%D1%80%D1%83%D0%BD%D0%B4%D1%83%D0%BA%D0%B8_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "animation",
       "rating_source": "IMDb"
     },
     {
@@ -8178,6 +9207,7 @@
       "cast": [],
       "imdb_id": "tt0318871",
       "url": "https://ru.wikipedia.org/wiki/%D0%91%D0%B5%D1%80%D1%81%D0%B5%D1%80%D0%BA_(%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB,_1997)",
+      "category_hint": "animation",
       "rating_source": "IMDb",
       "tvmaze_id": 27
     },
@@ -8205,7 +9235,8 @@
         "Дмитрий Владимирович Нагиев"
       ],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": ""
     },
     {
       "id": "Q327773",
@@ -8224,7 +9255,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%82%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BA%D0%BB%D1%83%D0%B1_%D0%BB%D0%B8%D1%86%D0%B5%D1%8F_%D0%9E%D1%80%D0%B0%D0%BD"
+      "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%82%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BA%D0%BB%D1%83%D0%B1_%D0%BB%D0%B8%D1%86%D0%B5%D1%8F_%D0%9E%D1%80%D0%B0%D0%BD",
+      "category_hint": "animation"
     },
     {
       "id": "Q581714",
@@ -8239,7 +9271,8 @@
       "directors": [],
       "cast": [],
       "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%83%D0%BB%D1%8C%D1%82%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB"
+      "url": "https://ru.wikipedia.org/wiki/%D0%9C%D1%83%D0%BB%D1%8C%D1%82%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB",
+      "category_hint": "animation"
     },
     {
       "id": "Q131324617",
@@ -8270,6 +9303,7 @@
       ],
       "imdb_id": "tt31510819",
       "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B0%D0%BD%D0%B3%D1%81%D1%82%D0%B5%D1%80%D0%BB%D0%B5%D0%BD%D0%B4",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8297,6 +9331,7 @@
       ],
       "imdb_id": "tt7335184",
       "url": "https://ru.wikipedia.org/wiki/%D0%A2%D1%8B_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8324,6 +9359,7 @@
       ],
       "imdb_id": "tt9288030",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B8%D1%87%D0%B5%D1%80_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8354,6 +9390,7 @@
       ],
       "imdb_id": "tt3220894",
       "url": "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D0%B3%D0%B0%D0%B7_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     },
     {
@@ -8386,6 +9423,7 @@
       ],
       "imdb_id": "tt4364180",
       "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D0%BB%D0%B0%D1%87_(%D1%82%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB)",
+      "category_hint": "",
       "rating_source": "IMDb"
     }
   ],
