@@ -295,14 +295,16 @@ function discoveryCard(x,type){
  const title=type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия');
  const date=type==='tv'?x.first_air_date:x.release_date,year=date?date.slice(0,4):'';
  const poster=x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:'';
- return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+type+'"><div class="poster">'+(poster?'<img loading="lazy" decoding="async" src="'+safe(poster)+'" alt="'+safe(title)+'" onerror="this.replaceWith(makePosterFallback(\''+type+'\',\''+safe(title).replace(/\\'/g,'&#39;')+'\',\'',false))">':'<div class="poster-placeholder"><span class="poster-art-mark">YKTPULSE ANIMATION</span><span class="poster-art-title">'+safe(title)+'</span><span class="poster-art-caption">ОТКРОЙ КАРТОЧКУ</span></div>')+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+'</span></div><h3>'+safe(title)+'</h3><div class="meta">'+safe(year||'Год не указан')+'</div></article>'
+ const image=poster?'<img loading="lazy" decoding="async" src="'+safe(poster)+'" alt="'+safe(title)+'" data-type="'+type+'" data-title="'+safe(title)+'" onerror="this.replaceWith(makePosterFallback(this.dataset.type,this.dataset.title,\'\',false))">':'<div class="poster-placeholder"><span class="poster-art-mark">YKTPULSE ANIMATION</span><span class="poster-art-title">'+safe(title)+'</span><span class="poster-art-caption">ОТКРОЙ КАРТОЧКУ</span></div>';
+ return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+type+'"><div class="poster">'+image+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+'</span></div><h3>'+safe(title)+'</h3><div class="meta">'+safe(year||'Год не указан')+'</div></article>'
 }
+const discoveryVisible={animation:24,anime:24};
 function renderDiscoveryShelf(key){
- const el=document.getElementById(key+'Grid'),items=discoveryState[key]||[];
+ const el=document.getElementById(key+'Grid'),items=discoveryState[key]||[],visible=discoveryVisible[key]||24;
  if(!items.length){el.innerHTML='<div class="empty">Не удалось загрузить подборку. Попробуй обновить страницу позже.</div>';return}
- el.innerHTML=items.slice(0,24).map(x=>discoveryCard(x,x.media_type)).join('')+(items.length>24?'<button class="filter" type="button" data-discovery-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(items.length-24)+')</button>':'');
+ el.innerHTML=items.slice(0,visible).map(x=>discoveryCard(x,x.media_type)).join('')+(visible<items.length?'<button class="filter" type="button" data-discovery-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(items.length-visible)+')</button>':'');
  el.querySelectorAll('.movie').forEach(n=>n.addEventListener('click',()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id)));
- let visible=24;el.querySelector('[data-discovery-more]')?.addEventListener('click',e=>{visible=Math.min(visible+24,items.length);el.innerHTML=items.slice(0,visible).map(x=>discoveryCard(x,x.media_type)).join('')+(visible<items.length?'<button class="filter" type="button" data-discovery-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(items.length-visible)+')</button>':'');el.querySelectorAll('.movie').forEach(n=>n.addEventListener('click',()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id)));el.querySelector('[data-discovery-more]')?.addEventListener('click',()=>{visible=Math.min(visible+24,items.length);renderDiscoveryShelf(key)})});
+ el.querySelector('[data-discovery-more]')?.addEventListener('click',()=>{discoveryVisible[key]=Math.min(visible+24,items.length);renderDiscoveryShelf(key)});
  document.getElementById(key+'Count').textContent=items.length+' материалов · фильмы и сериалы';
 }
 async function loadDiscoveryShelf(key,params){
