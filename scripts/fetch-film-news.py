@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch public film-news and review RSS feeds for YKTPULSE Cinema."""
-import hashlib, json, re, time, urllib.error
+import hashlib, json, re, time, urllib.error, urllib.parse
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
