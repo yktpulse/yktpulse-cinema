@@ -39,6 +39,7 @@ function russianLayout(q){
  return Array.from(q).map(ch=>{const low=ch.toLowerCase(),ru=enToRu[low];return ru?(ch===ch.toUpperCase()?ru.toUpperCase():ru):ch}).join('');
 }
 async function search(q,n){
+ const cacheKey=q.toLocaleLowerCase('ru').trim(),cached=resultCache.get(cacheKey);if(cached&&Date.now()-cached.time<120000){renderSearchResults(cached.data,q,n);return}
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),terms=[q];
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
