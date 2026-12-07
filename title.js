@@ -79,7 +79,7 @@ async function loadCatalogFallback(){
 }
 function renderFallback(x){root.className='';root.innerHTML='<section class="hero">'+(x.poster?'<img class="poster" src="'+esc(x.poster)+'" alt="">':'')+'<div><div class="eyebrow">'+(x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(x.year||'')+'</div><h1>'+esc(x.title)+'</h1><div class="meta">'+(x.rating?'★ '+x.rating+' · '+esc(x.rating_source||'Рейтинг'):'Рейтинг не указан')+'</div><p class="overview">'+esc(x.overview||'Описание отсутствует.')+'</p><div class="facts">'+(x.genres||[]).map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div></div></section><section class="block"><h2>Где искать просмотр</h2>'+platformLinks(x.title,x.year)+'</section><section class="block"><h2>Создатели</h2>'+people((x.directors||[]).map(name=>({name})),()=>'Режиссёр')+'</section><section class="block"><h2>В ролях</h2>'+people((x.cast||[]).map(name=>({name})),()=>'Актёр')+'</section><p class="footnote">Подробная запись в TMDB пока не найдена. Сведения выше взяты из локального каталога. Ссылки открывают поиск по названию и не подтверждают доступность публикации.</p>'}
 function inlineWatchMarkup(title,y){
- return '<section class="block inline-watch" id="inlineWatch"><h2>Смотреть прямо здесь</h2><p class="block-sub">Проверяем открытые фильмы, которые разрешено встраивать. Если найдём подходящую запись, выбери её — видео запустится в плеере ниже, не покидая карточку.</p><div class="open-video-status" id="openVideoStatus"><span class="muted">Ищем доступные источники…</span></div><div class="open-video-results" id="openVideoResults"></div><div class="inline-player" id="inlinePlayer" hidden><div class="inline-player-top"><b id="inlinePlayerTitle">YKTPULSE PLAYER</b><button type="button" id="inlinePlayerClose">Закрыть</button></div><div class="inline-player-frame" id="inlinePlayerFrame"></div></div><p class="muted inline-player-note">Сейчас подключён Internet Archive: показываются только видео с подтверждённой отметкой Public Domain Mark. Современные фильмы и защищённые потоки сторонних сервисов нельзя автоматически ретранслировать без разрешения правообладателя.</p></section>';
+ return '<section class="block inline-watch" id="inlineWatch"><h2>Смотреть прямо здесь</h2><p class="block-sub">Проверяем открытые фильмы, которые разрешено встраивать. Если найдём подходящую запись, выбери её — видео запустится в плеере ниже, не покидая карточку.</p><div class="open-video-status" id="openVideoStatus"><span class="muted">Ищем доступные источники…</span></div><div class="open-video-results" id="openVideoResults"></div><div class="inline-player" id="inlinePlayer" hidden><div class="inline-player-top"><b id="inlinePlayerTitle">YKTPULSE PLAYER</b><button type="button" id="inlinePlayerClose">Закрыть</button></div><div class="inline-player-frame" id="inlinePlayerFrame"></div></div><p class="muted inline-player-note">Встроенный плеер воспроизводит открытые видео, которые разрешено встраивать. Для остальных фильмов портал показывает подтверждённые площадки и переводит на страницу выбранного сервиса — без сомнительных копий и подмены источника.</p></section>';
 }
 async function setupInlinePlayer(data,title,type,releaseYear){
  const host=document.getElementById('openVideoResults'),status=document.getElementById('openVideoStatus');
@@ -89,15 +89,15 @@ async function setupInlinePlayer(data,title,type,releaseYear){
  close?.addEventListener('click',()=>{frame.innerHTML='';player.hidden=true});
  const worker='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev';
  const renderProviders=()=>{
-  const code='RU',r=data?.results?.[code];
-  if(!r)return '';
+  const region=document.getElementById('providerRegion')?.value||'RU',r=data?.results?.[region];
+  if(!r)return '<div class="open-provider-links"><h3>Площадки для выбранного региона</h3><p class="muted">TMDB не предоставила подтверждённые данные о доступности для этого региона.</p></div>';
   const groups=[['Подписка',r.flatrate],['Бесплатно',r.free],['С рекламой',r.ads],['Аренда',r.rent],['Покупка',r.buy]].filter(x=>x[1]?.length);
-  if(!groups.length)return '';
-  return '<div class="open-provider-links"><h3>Легальные площадки по региону</h3>'+groups.map(([kind,list])=>'<div class="provider-group-label">'+kind+'</div><div class="inline-provider-list">'+list.map(p=>{
+  const links=groups.map(([kind,list])=>'<div class="provider-group-label">'+kind+'</div><div class="inline-provider-list">'+list.map(p=>{
    const match=platformList.find(x=>x[0].toLowerCase()===String(p.provider_name||'').toLowerCase()),query=encodeURIComponent(title+(releaseYear?' '+releaseYear:''));
-   const href=match?match[1]+query:(r.link||'https://www.google.com/search?q='+encodeURIComponent(p.provider_name+' '+title));
-   return '<a class="inline-provider-option" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(p.logo_path?'<img loading="lazy" decoding="async" src="'+esc(img(p.logo_path))+'" alt="">':'')+'<span><b>'+esc(p.provider_name)+'</b><small>'+kind+'</small></span><span aria-hidden="true">↗</span></a>'
-  }).join('')+'</div>').join('')+'</div>';
+   const href=match?match[1]+query:'https://www.google.com/search?q='+encodeURIComponent(p.provider_name+' '+title+' '+(releaseYear||'')+' смотреть');
+   return '<a class="inline-provider-option" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(p.logo_path?'<img loading="lazy" decoding="async" src="'+esc(img(p.logo_path))+'" alt="">':'')+'<span><b>'+esc(p.provider_name)+'</b><small>'+kind+' · открыть площадку</small></span><span aria-hidden="true">↗</span></a>'
+  }).join('')+'</div>').join('');
+  return '<div class="open-provider-links"><h3>Где доступно в выбранном регионе</h3>'+(links||'<p class="muted">Подтверждённых предложений в базе нет. Это не означает, что фильм нигде не доступен.</p>')+(r.link?'<a class="provider-open" href="'+esc(r.link)+'" target="_blank" rel="noopener noreferrer">Все варианты просмотра для этого региона ↗</a>':'')+'</div>';
  };
  const openPlayer=item=>{
   if(!item||!/^https:\/\/archive\.org\/embed\/[A-Za-z0-9._-]+$/.test(item.playerUrl||''))return;
