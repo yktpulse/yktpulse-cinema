@@ -28,7 +28,7 @@
 
 Открой:
 
-`https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search?q=The%20General&year=1927`
+`https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search?q=The%20General&year=1926`
 
 В ответе должен быть массив `results`. Каждый результат содержит название, год, лицензию, `playerUrl` и ссылку на страницу записи Internet Archive.
 
