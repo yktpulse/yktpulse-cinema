@@ -12,46 +12,58 @@
 <body>
 <header class="top"><div class="nav"><a class="brand" href="./"><span>YKT</span>PULSE</a><a class="back" href="./player.html">▶ Плеер</a><a class="back" href="./">← На главную</a></div></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">YKTPULSE CINEMA · ADD-ONS</div><h1>Расширения</h1><p>Подключай дополнительные источники поиска и полезные инструменты. Установленные дополнения сохраняются в этом браузере.</p></section>
-<div class="notice"><b>Безопасность.</b> YKTPULSE не запускает сторонний JavaScript и не встраивает неизвестные видеопотоки. Расширения этого каталога — безопасные настройки и ссылки на официальные площадки. Просмотр доступен на стороне правообладателя или в официальном плеере.</div>
-<section class="section"><h2>Lampa — отдельный видеоплеер</h2><p class="muted">Lampa работает как самостоятельное приложение. YKTPULSE не запускает её плагины на своём сайте: ссылки ниже предназначены только для добавления внутри самой Lampa.</p><div class="notice"><b>Как добавить:</b> открой Lampa → Настройки → Расширения → Добавить плагин → вставь адрес → Готово. После установки перезапусти Lampa. Для просмотра каталога YKTPULSE вход в аккаунт не нужен.</div><div class="cards"><article class="card"><span class="tag">Интерфейс и рейтинги</span><h3>Рейтинги IMDb и Кинопоиск</h3><p>Показывает рейтинги в карточках Lampa. Сторонний плагин; устанавливается отдельно в Lampa.</p><div class="actions"><button class="btn primary" type="button" data-copy-plugin="https://nb557.github.io/plugins/rating.js">Скопировать адрес</button><span class="status" aria-live="polite"></span></div></article><article class="card"><span class="tag">Исправление интерфейса</span><h3>Start</h3><p>Дополнение для случаев, когда карточки или стартовый экран Lampa загружаются некорректно.</p><div class="actions"><button class="btn primary" type="button" data-copy-plugin="https://bylampa.github.io/start.js">Скопировать адрес</button><span class="status" aria-live="polite"></span></div></article><article class="card"><span class="tag">Справочник</span><h3>Рабочие плагины Lampa</h3><p>Список с категориями и инструкцией установки. Доступность сторонних адресов может меняться.</p><div class="actions"><a class="btn primary" href="https://lampaguide.com/working-plugins" target="_blank" rel="noopener noreferrer">Открыть справочник ↗</a></div></article></div><p class="help">YKTPULSE не проверяет и не гарантирует работу сторонних плагинов. Устанавливай только те расширения, которым доверяешь. Плагины Lampa не запускаются на сайте и не дают YKTPULSE доступ к твоим аккаунтам.</p></section>
-<section class="section"><h2>Каталог дополнений</h2><p class="muted">Установи нужные источники. Они появятся в списке подключённых расширений на этом устройстве.</p><input id="extensionSearch" type="search" placeholder="Найти дополнение…" aria-label="Поиск дополнений" style="width:min(420px,100%);padding:11px 14px;border:1px solid var(--line);border-radius:24px;background:#1a121a;color:var(--text);margin:10px 0"><div class="cards" id="catalog"><div class="empty">Загружаем каталог…</div></div></section>
-<section class="section"><h2>Мои расширения</h2><div class="custom" id="installed"><div class="empty">Пока ничего не установлено.</div></div></section>
-<section class="section"><h2>Добавить своё расширение</h2><div class="custom"><p class="help">Можно импортировать JSON-манифест типа <code>search-link</code>. Он создаёт обычную ссылку поиска и не исполняет код. Адрес должен начинаться с HTTPS.</p><label for="manifest">JSON-манифест</label><textarea id="manifest" spellcheck="false" placeholder='{"id":"my-source","name":"Мой источник","description":"Поиск по названию","type":"search-link","url":"https://example.com/search?q={query}"}'></textarea><div class="actions"><button class="btn primary" id="import">Импортировать расширение</button><span class="status" id="message" aria-live="polite"></span></div></div></section>
+<section class="intro"><div class="eyebrow">YKTPULSE CINEMA · SOURCE PLUGINS</div><h1>Источники и плагины</h1><p>Подключай источники, которые умеют возвращать доступные видеопотоки. Найденные варианты появятся непосредственно в карточке фильма и запустятся во встроенном плеере YKTPULSE.</p></section>
+<div class="notice"><b>Как это работает.</b> Плагин — это JSON-манифест с HTTPS API-адресом. При поиске YKTPULSE передаёт название, год, тип и TMDB ID, получает варианты MP4/HLS или разрешённый embed-плеер и показывает их в карточке. Нужен CORS на стороне API. Сайт не обходит DRM, авторизацию или платный доступ; подключай только источники, которые вправе предоставлять и встраивать видео.</div>
+<section class="section"><h2>Встроенный источник</h2><div class="cards"><article class="card"><span class="tag">Установлен по умолчанию</span><h3>Internet Archive · Public Domain</h3><p>Поиск фильмов с подтверждённой открытой лицензией. Это не универсальный каталог новых релизов, а легальный демонстрационный источник.</p><div class="actions"><span class="status">Активен автоматически ✓</span></div></article></div></section>
+<section class="section"><h2>Мои подключённые плагины</h2><p class="muted">Список хранится локально в этом браузере. После установки открой карточку фильма и нажми «Найти источники».</p><div class="custom" id="installed"><div class="empty">Загружаем плагины…</div></div></section>
+<section class="section"><h2>Подключить источник</h2><div class="custom">
+<p class="help">Вставь JSON-манифест плагина или HTTPS-ссылку на него. Это не адрес JS-файла Lampa: YKTPULSE использует собственный безопасный контракт источников и не исполняет произвольный сторонний JavaScript.</p>
+<label for="manifestUrl">HTTPS-ссылка на JSON-манифест (необязательно)</label><input id="manifestUrl" type="url" placeholder="https://example.org/yktpulse-plugin.json" style="width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#100b10;color:var(--text);font:inherit">
+<label for="manifest">Или вставь JSON-манифест</label><textarea id="manifest" spellcheck="false" placeholder='{"id":"my-provider","name":"Мой источник","description":"Лицензированный видеокаталог","endpoint":"https://example.org/api/search","allowedDomains":["cdn.example.org"]}'></textarea>
+<div class="actions"><button class="btn primary" id="install">Подключить плагин</button><span class="status" id="message" aria-live="polite"></span></div>
+</div></section>
+<section class="section"><h2>Формат ответа источника</h2><p class="muted">API плагина получает параметры title, year, mediaType, tmdbId, season и episode. Ответ должен быть JSON такого вида:</p><pre class="custom" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e8f8;font-size:12px">{
+  "results": [{
+    "id": "movie-001",
+    "title": "Название фильма",
+    "type": "hls",
+    "url": "https://cdn.example.org/master.m3u8",
+    "quality": "1080p",
+    "audio": "Русская дорожка",
+    "subtitles": [{
+      "url": "https://cdn.example.org/subtitles/ru.vtt",
+      "label": "Русские",
+      "lang": "ru"
+    }],
+    "externalUrl": "https://example.org/title/movie-001"
+  }]
+}</pre><p class="help">Допустимые type: hls, mp4, embed. Все адреса видео и субтитров должны использовать HTTPS и домен API либо домен из allowedDomains. API должен разрешать запросы с origin https://yktpulse.github.io.</p></section>
 </main><footer>YKTPULSE CINEMA · Расширения и источники</footer>
 <script>
 (()=>{'use strict';
-const defaults=[
-{id:'youtube',name:'YouTube',description:'Поиск официальных трейлеров, интервью и материалов правообладателей.',type:'search-link',url:'https://www.youtube.com/results?search_query={query}',category:'Видео и трейлеры'},
-{id:'vk-video',name:'VK Видео',description:'Поиск видео и официальных каналов на VK Видео.',type:'search-link',url:'https://vk.com/video?q={query}',category:'Видеоплощадки'},
-{id:'rutube',name:'Rutube',description:'Поиск роликов и каналов на Rutube.',type:'search-link',url:'https://rutube.ru/search/?query={query}',category:'Видеоплощадки'},
-{id:'okko',name:'Okko',description:'Открыть поиск фильма или сериала в каталоге Okko.',type:'search-link',url:'https://okko.tv/search?text={query}',category:'Легальные онлайн-кинотеатры'},
-{id:'ivi',name:'Иви',description:'Открыть поиск по каталогу Иви.',type:'search-link',url:'https://www.ivi.ru/search/?q={query}',category:'Легальные онлайн-кинотеатры'},
-{id:'kinopoisk',name:'Кинопоиск',description:'Поиск карточки фильма и доступных вариантов просмотра.',type:'search-link',url:'https://www.kinopoisk.ru/index.php?kp_query={query}',category:'Легальные онлайн-кинотеатры'},
-{id:'wink',name:'Wink',description:'Открыть поиск в каталоге Wink.',type:'search-link',url:'https://wink.ru/search?query={query}',category:'Легальные онлайн-кинотеатры'},
-{id:'start',name:'START',description:'Открыть поиск фильмов и сериалов на START.',type:'search-link',url:'https://start.ru/search?query={query}',category:'Легальные онлайн-кинотеатры'},
-{id:'justwatch',name:'JustWatch',description:'Поиск доступности фильма и сериалов на легальных стриминговых сервисах.',type:'search-link',url:'https://www.justwatch.com/ru/search?q={query}',category:'Поиск доступности'},
-{id:'filmru',name:'Film.ru',description:'Поиск рецензий, интервью и материалов о фильме.',type:'search-link',url:'https://www.google.com/search?q=site%3Afilm.ru+{query}',category:'Киноиздания'},
-{id:'kinokadr',name:'Кинокадр',description:'Поиск обзоров, рецензий и трейлеров.',type:'search-link',url:'https://www.google.com/search?q=site%3Akinokadr.ru+{query}',category:'Киноиздания'},
-{id:'wcinema-reviews',name:'ВКИНО · Рецензии',description:'Поиск рецензий и критических материалов.',type:'search-link',url:'https://www.google.com/search?q=site%3Awcinema.ru+reviews+{query}',category:'Киноиздания'}
-];
-const key='yktpulseCinemaExtensionsV1',$=id=>document.getElementById(id);
-let installed=load();
-function load(){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.filter(valid):[]}catch{return []}}
-function save(){localStorage.setItem(key,JSON.stringify(installed));render()}
-function valid(x){return x&&typeof x.id==='string'&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(x.id)&&typeof x.name==='string'&&x.name.length<=60&&x.type==='search-link'&&typeof x.url==='string'&&x.url.startsWith('https://')&&x.url.includes('{query}')&&!/[<>"']/.test(x.url)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){const c=$('catalog'),term=$('extensionSearch').value.trim().toLowerCase(),visible=defaults.filter(x=>(x.name+' '+x.description+' '+x.category).toLowerCase().includes(term));c.innerHTML=visible.length?visible.map(x=>{const on=installed.some(y=>y.id===x.id);return '<article class="card"><span class="tag">'+esc(x.category)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><div class="actions"><button class="btn '+(on?'':'primary')+'" data-install="'+x.id+'">'+(on?'Установлено ✓':'Установить')+'</button></div></article>'}).join(''):'<div class="empty">По этому запросу ничего не найдено.</div>';
-c.querySelectorAll('[data-install]').forEach(b=>b.onclick=()=>{const id=b.dataset.install;if(installed.some(x=>x.id===id))installed=installed.filter(x=>x.id!==id);else installed.push(defaults.find(x=>x.id===id));save()});
-const el=$('installed');if(!installed.length){el.innerHTML='<div class="empty">Пока ничего не установлено. Выбери дополнения выше.</div>';return}
-el.innerHTML=installed.map(x=>'<div class="installed"><div style="flex:1;min-width:190px"><b>'+esc(x.name)+'</b><small>'+esc(x.description||'Дополнение поиска')+'</small><input type="search" data-query="'+esc(x.id)+'" placeholder="Название фильма или сериала" aria-label="Поиск через '+esc(x.name)+'" style="width:min(340px,100%);margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:20px;background:#100b10;color:var(--text)"></div><div class="actions"><button class="btn primary" data-open="'+esc(x.id)+'">Искать ↗</button><button class="btn" data-remove="'+esc(x.id)+'">Удалить</button></div></div>').join('');
-el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=installed.find(y=>y.id===b.dataset.open),input=el.querySelector('[data-query="'+b.dataset.open+'"]'),q=input?.value.trim();if(!x||!q){input?.focus();return}const url=x.url.replace('{query}',encodeURIComponent(q));window.open(url,'_blank','noopener,noreferrer')});
-el.querySelectorAll('[data-query]').forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter')el.querySelector('[data-open="'+input.dataset.query+'"]')?.click()}));
-el.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{installed=installed.filter(x=>x.id!==b.dataset.remove);save()});
+const API=window.YKTPULSEPlayer, $=id=>document.getElementById(id);
+if(!API){$('installed').innerHTML='<div class="empty">Не загрузилось ядро плагинов. Обнови страницу.</div>';return}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ const list=API.getProviders(),host=$('installed');
+ if(!list.length){host.innerHTML='<div class="empty">Пользовательские источники пока не подключены. Встроенный архив доступен без установки.</div>';return}
+ host.innerHTML=list.map(x=>'<div class="installed"><div style="flex:1;min-width:190px"><b>'+esc(x.name)+'</b><small>'+esc(x.description||'Источник видеопотоков')+'</small><small>'+esc(x.endpoint)+'</small></div><div class="actions"><button class="btn" type="button" data-remove="'+esc(x.id)+'">Отключить</button></div></div>').join('');
+ host.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{API.removeProvider(button.dataset.remove);render()}));
 }
-$('extensionSearch').addEventListener('input',render);
-$('import').onclick=()=>{const m=$('message');try{const x=JSON.parse($('manifest').value);if(!valid(x))throw Error('Проверь формат: нужен id, name, type=search-link и HTTPS url с {query}.');if(installed.some(y=>y.id===x.id)||defaults.some(y=>y.id===x.id))throw Error('Расширение с таким ID уже существует.');installed.push({id:x.id,name:x.name,description:String(x.description||'').slice(0,180),type:x.type,url:x.url,category:'Пользовательское'});save();$('manifest').value='';m.textContent='Расширение добавлено.'}catch(e){m.textContent=e.message||'Не удалось импортировать JSON.'}};
-document.querySelectorAll('[data-copy-plugin]').forEach(button=>button.addEventListener('click',async()=>{const value=button.dataset.copyPlugin,status=button.parentElement.querySelector('.status');try{await navigator.clipboard.writeText(value);status.textContent='Адрес скопирован'}catch(e){status.textContent='Скопируй адрес вручную: '+value}}));
+function install(manifest){
+ if(!manifest||typeof manifest!=='object'||!manifest.id||!manifest.name||!manifest.endpoint)throw Error('В манифесте обязательны id, name и endpoint.');
+ API.registerProvider(manifest);render();$('manifest').value='';$('manifestUrl').value='';$('message').textContent='Плагин подключён. Теперь открой карточку фильма и запусти поиск источников.';
+}
+$('install').addEventListener('click',async()=>{
+ const status=$('message'),url=$('manifestUrl').value.trim(),raw=$('manifest').value.trim();
+ status.textContent='Проверяем манифест…';
+ try{
+  let manifest;
+  if(url){if(!url.startsWith('https://'))throw Error('Адрес манифеста должен начинаться с HTTPS.');const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('Сервер манифеста ответил '+response.status);manifest=await response.json()}
+  else{if(!raw)throw Error('Вставь JSON или укажи URL манифеста.');manifest=JSON.parse(raw)}
+  install(manifest);
+ }catch(error){status.textContent=error.message||'Не удалось подключить источник.'}
+});
 render();
 })();
 </script></body></html>
