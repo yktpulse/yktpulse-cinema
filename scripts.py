@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a Russian-first catalogue from Russian Wikipedia, Wikidata claims and IMDb ratings. Daily refresh pipeline; retry-safe publish; keep fallback catalogue intact."""
-import csv, datetime, gzip, html, io, json, os, re, shutil, time, urllib.parse, urllib.request, urllib.error
+import csv, datetime, gzip, html, io, json, os, re, shutil, time, hashlib, urllib.parse, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from email.utils import parsedate_to_datetime
 
 UA="YKTPULSE-Cinema/5.2 (https://yktpulse.github.io; Russian catalogue)"
@@ -164,6 +165,42 @@ def enrich_tvmaze(series):
                 image=show.get("image") or {};item["poster"]=image.get("original") or image.get("medium") or ""
     return series
 
+
+def cache_catalogue_posters(items):
+    """Store remote catalogue posters in the site repository to avoid hotlink failures."""
+    folder=os.path.join("assets","posters")
+    os.makedirs(folder,exist_ok=True)
+    def cache(item):
+        remote=item.get("poster","")
+        if not remote.startswith("https://"):
+            return False
+        try:
+            req=urllib.request.Request(remote,headers={"User-Agent":UA,"Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"})
+            with urllib.request.urlopen(req,timeout=18) as response:
+                content_type=response.headers.get("Content-Type","").split(";")[0].lower()
+                data=response.read(2_000_001)
+            if not content_type.startswith("image/") or len(data)>2_000_000:
+                return False
+            ext={"image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif","image/avif":".avif"}.get(content_type)
+            if not ext:
+                return False
+            name=hashlib.sha256(remote.encode("utf-8")).hexdigest()[:24]+ext
+            path=os.path.join(folder,name)
+            if not os.path.isfile(path):
+                with open(path,"wb") as f:f.write(data)
+            item["poster"]="./assets/posters/"+name
+            return True
+        except Exception as exc:
+            print("Poster cache warning:",item.get("title",""),str(exc),flush=True)
+            return False
+    count=0
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        jobs=[pool.submit(cache,item) for item in items if item.get("poster","").startswith("https://")]
+        for job in as_completed(jobs):
+            count+=bool(job.result())
+    print(f"Локально сохранено постеров: {count}/{len(jobs)}",flush=True)
+    return items
+
 def main():
     with open("data/seed.json",encoding="utf-8") as f: old=json.load(f)
     seeds=[]
@@ -195,6 +232,8 @@ def main():
     movies=enrich_imdb(movies)
     series=enrich_imdb(series)
     series=enrich_tvmaze(series)
+    movies=cache_catalogue_posters(movies)
+    series=cache_catalogue_posters(series)
     movies.sort(key=lambda x:(bool(x["poster"]),bool(x["directors"]),bool(x["cast"]),bool(x["overview"])),reverse=True)
     series.sort(key=lambda x:(bool(x["poster"]),bool(x["rating"]),bool(x["cast"]),bool(x["overview"])),reverse=True)
     data={"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
