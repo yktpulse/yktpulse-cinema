@@ -1,6 +1,24 @@
 {
-  "updated_at": "2026-12-07T01:57:46.051952+00:00",
+  "updated_at": "2026-12-07T07:55:14.013060+00:00",
   "items": [
+    {
+      "title": "Виртуальный концерт Дрейка в \"Fortnite\" собрал более 19 миллионов игроков",
+      "url": "https://www.kinonews.ru/news_144514/",
+      "summary": "Концерт рэпера стал самым масштабным виртуальным событием в истории",
+      "published": "2026-12-07T07:27:19+00:00",
+      "source": "KinoNews.ru · Новости",
+      "category": "Новости кино",
+      "image": "./assets/news/19576ac2e6f24795996a.webp"
+    },
+    {
+      "title": "Финальная версия фильма Дэвида Финчера о Клиффе Буте еще не готова",
+      "url": "https://www.kinonews.ru/news_144513/",
+      "summary": "Режиссер признался. что не успел завершить монтаж к моменту премьеры в IMAX",
+      "published": "2026-12-07T07:13:11+00:00",
+      "source": "KinoNews.ru · Новости",
+      "category": "Новости кино",
+      "image": "./assets/news/c40b1f129c19a4b76a5a.webp"
+    },
     {
       "title": "\"Голодные игры\" третий уик-энд лидируют в прокате США",
       "url": "https://www.kinonews.ru/news_144510/",
@@ -189,24 +207,6 @@
       "source": "КиноПоиск · Новости",
       "category": "Новости кино",
       "image": "./assets/news/360ca465f9abc509611c.png"
-    },
-    {
-      "title": "Lucasfilm начала кинопробы актеров для новой трилогии \"Звездных войн\"",
-      "url": "https://www.kinonews.ru/news_144469/",
-      "summary": "Студия ищет исполнителей двух главных ролей среди молодых актеров",
-      "published": "2026-12-04T07:31:44+00:00",
-      "source": "KinoNews.ru · Новости",
-      "category": "Новости кино",
-      "image": "./assets/news/9433901d5dbb8a4d9aa6.webp"
-    },
-    {
-      "title": "YouTube заплатит за трансляцию \"Оскара\" значительно меньше ABC",
-      "url": "https://www.kinonews.ru/news_144468/",
-      "summary": "Стоимость права трансляции главной церемонии американской киноиндустрии подешевела",
-      "published": "2026-12-04T07:20:15+00:00",
-      "source": "KinoNews.ru · Новости",
-      "category": "Новости кино",
-      "image": "./assets/news/59dbd2f1939e26d05814.webp"
     },
     {
       "title": "Что смотреть дома: перезагрузка «Каменской», ремейк «Гордости и предубеждения», ребут Street Fighter",
@@ -489,7 +489,7 @@
     }
   ],
   "warnings": [
-    "ВКИНО.РУ · Статьи и интервью: <urlopen error [Errno 101] Network is unreachable>",
-    "ВКИНО.РУ · Рецензии: <urlopen error [Errno 101] Network is unreachable>"
+    "ВКИНО.РУ · Статьи и интервью: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1147)>",
+    "ВКИНО.РУ · Рецензии: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1147)>"
   ]
 }
