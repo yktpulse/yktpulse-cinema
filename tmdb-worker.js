@@ -37,8 +37,25 @@ export default {
     const incoming = new URL(request.url);
     const path = incoming.pathname;
 
+    // Cache TMDB poster images at the edge so visitors do not depend on direct
+    // access to image.tmdb.org. Only fixed image sizes and safe path characters.
+    if (path.startsWith("/image/t/p/")) {
+      const imagePath = path.slice("/image/t/p/".length);
+      if (!/^(w342|w500|w780|original)\/[A-Za-z0-9_./-]+$/.test(imagePath) || imagePath.includes("..")) {
+        return new Response("Invalid image path", { status: 400, headers: cors });
+      }
+      const imageUrl = "https://image.tmdb.org/t/p/" + imagePath;
+      const imageResponse = await fetch(imageUrl, { cf: { cacheTtl: 86400, cacheEverything: true } });
+      if (!imageResponse.ok) return new Response("Poster unavailable", { status: imageResponse.status, headers: cors });
+      const imageHeaders = new Headers(cors);
+      imageHeaders.set("Content-Type", imageResponse.headers.get("Content-Type") || "image/jpeg");
+      imageHeaders.set("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+      return new Response(imageResponse.body, { status: 200, headers: imageHeaders });
+    }
+
     const allowed =
       path === "/3/search/multi" ||
+      /^\/3\/find\/[A-Za-z0-9_-]+$/.test(path) ||
       path === "/3/discover/movie" ||
       path === "/3/discover/tv" ||
       /^\/3\/(movie|tv)\/\d+$/.test(path) ||
