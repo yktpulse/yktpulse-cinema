@@ -28,9 +28,9 @@
 
 Открой:
 
-`https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search?q=The%20General&year=1926`
+`https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search?q=The%20General&year=1926` (контрольный запрос для «Генерала» Бастера Китона)
 
-В ответе должен быть массив `results`. Каждый результат содержит название, год, лицензию, `playerUrl` и ссылку на страницу записи Internet Archive.
+В ответе должен быть массив `results`. Для контрольного запроса ожидается запись «The General» (1926), если Internet Archive подтверждает для неё Public Domain Mark и видеофайл. Каждый результат содержит название, год, лицензию, `playerUrl` и ссылку на страницу записи Internet Archive. Если `results` пустой, плеер не появится — проверь Worker и его ответ, а не только наличие HTML-кода.
 
 ## Ограничения
 
