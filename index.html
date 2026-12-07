@@ -394,9 +394,10 @@ document.getElementById('moodSearch')?.addEventListener('click',loadMoodPicks);
 function deferSection(id,loader){const node=document.getElementById(id);if(!node)return;if(!('IntersectionObserver'in window)){loader();return}const observer=new IntersectionObserver(entries=>{if(!entries.some(x=>x.isIntersecting))return;observer.disconnect();loader()},{rootMargin:'350px'});observer.observe(node)}
 async function fetchCatalogData(){
  const candidates=[
-  {name:'основной сайт',url:new URL('data/catalog.json',location.href).href,timeout:25000},
-  {name:'GitHub',url:'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json',timeout:18000},
-  {name:'резервный CDN',url:'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json',timeout:18000}
+  {name:'каталог GitHub Pages',url:new URL('./data/catalog.json?'+Date.now(),location.href).href,timeout:12000},
+  {name:'резервный каталог GitHub Pages',url:new URL('./data/seed.json?'+Date.now(),location.href).href,timeout:12000},
+  {name:'GitHub raw',url:'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json',timeout:12000},
+  {name:'jsDelivr',url:'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json',timeout:12000}
  ];
  const failures=[];
  for(const candidate of candidates){
@@ -406,6 +407,7 @@ async function fetchCatalogData(){
    if(!response.ok)throw Error('HTTP '+response.status);
    const data=await response.json();
    if(!data||!Array.isArray(data.movies)||!Array.isArray(data.series))throw Error('неверный формат JSON');
+   if(!data.recommendations)data.recommendations=[];
    console.info('YKTPULSE: каталог загружен, источник — '+candidate.name);
    return data;
   }catch(error){
@@ -419,6 +421,13 @@ async function fetchCatalogData(){
 }
 async function load(){
  const targets=['recommendationsGrid','moviesGrid','seriesGrid'];
+ // TMDB shelves and the news feed are independent of the local catalogue.
+ // Start them regardless of whether the catalogue request succeeds.
+ deferSection('newGrid',loadNewReleases);
+ deferSection('upcomingGrid',loadUpcoming);
+ deferSection('filmNewsGrid',loadFilmNews);
+ deferSection('animationGrid',()=>loadDiscoveryShelf('animation',{}));
+ deferSection('animeGrid',()=>loadDiscoveryShelf('anime',{with_original_language:'ja'}));
  try{
   targets.forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="loading">Загружаем каталог…</div>'});
   catalog=await fetchCatalogData();
@@ -429,15 +438,14 @@ async function load(){
   document.getElementById('metricMovies').textContent=movies.length.toLocaleString('ru-RU');
   document.getElementById('metricSeries').textContent=series.length.toLocaleString('ru-RU');
   document.getElementById('metricWorksBar').style.width='100%';
-  document.getElementById('metricMoviesBar').style.width=(movies.length/allItems.length*100)+'%';
-  document.getElementById('metricSeriesBar').style.width=(series.length/allItems.length*100)+'%';
+  document.getElementById('metricMoviesBar').style.width=(allItems.length?movies.length/allItems.length*100:0)+'%';
+  document.getElementById('metricSeriesBar').style.width=(allItems.length?series.length/allItems.length*100:0)+'%';
   render('recommendationsGrid',catalog.recommendations?.length?catalog.recommendations:allItems,8);
   renderSaved('favorite');setupCatalogControls('movies',movies);setupCatalogControls('series',series);
-  deferSection('newGrid',loadNewReleases);deferSection('upcomingGrid',loadUpcoming);deferSection('filmNewsGrid',loadFilmNews);
-  deferSection('animationGrid',()=>loadDiscoveryShelf('animation',{}));deferSection('animeGrid',()=>loadDiscoveryShelf('anime',{with_original_language:'ja'}));
+  populateHeroPosterWall();
  }catch(e){
   console.error('YKTPULSE catalogue failed:',e);
-  for(const id of [...targets,'newGrid']){const el=document.getElementById(id);if(el)el.innerHTML='<div class="empty">Каталог временно недоступен. <button type="button" class="catalog-retry">Повторить загрузку</button></div>'}
+  for(const id of targets){const el=document.getElementById(id);if(el)el.innerHTML='<div class="empty">Каталог временно недоступен. <button type="button" class="catalog-retry">Повторить загрузку</button></div>'}
   document.querySelectorAll('.catalog-retry').forEach(button=>button.addEventListener('click',load,{once:true}));
  }
 }
@@ -446,22 +454,21 @@ load();
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js"></script>
 <button class="home-to-top" id="homeToTop" type="button" aria-label="Наверх" hidden>↑</button><script>const homeTop=document.getElementById("homeToTop");addEventListener("scroll",()=>homeTop.hidden=scrollY<650,{passive:true});homeTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
 <script>
-(function(){
+function populateHeroPosterWall(){
  const wall=document.querySelector('.hero-poster-wall');
- if(!wall||window.matchMedia('(max-width:700px)').matches)return;
- const urls=[];
- ['#recommendationsGrid .movie .poster img','#moviesGrid .movie .poster img','#seriesGrid .movie .poster img'].forEach(sel=>{
-  document.querySelectorAll(sel).forEach(node=>{const src=node.getAttribute('src');if(src&&/^https?:/.test(src)&&!urls.includes(src))urls.push(src)});
- });
- if(urls.length<3)return;
+ if(!wall||wall.dataset.ready==='1')return;
+ const source=[...(catalog.recommendations||[]),...(catalog.movies||[]),...(catalog.series||[])];
+ const urls=[...new Set(source.map(item=>item&&item.poster).filter(Boolean).map(src=>{try{return new URL(src,location.href).href}catch(e){return ''}}).filter(Boolean))];
+ if(!urls.length)return;
  wall.dataset.ready='1';
- for(let c=0;c<2;c++){
+ const columns=window.matchMedia('(max-width:700px)').matches?5:4;
+ for(let c=0;c<columns;c++){
   const col=document.createElement('div');col.className='hero-poster-column';
-  for(let k=0;k<3;k++){
-   const img=document.createElement('img');img.src=urls[(c*3+k)%urls.length];img.alt='';img.loading='lazy';img.decoding='async';col.appendChild(img);
+  for(let k=0;k<7;k++){
+   const img=document.createElement('img');img.src=urls[(c*7+k)%urls.length];img.alt='';img.loading='lazy';img.decoding='async';col.appendChild(img);
   }
   wall.appendChild(col);
  }
-})();
+}
 </script>
 </body></html>
