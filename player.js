@@ -12,14 +12,15 @@ function openSource({src,title:label='',poster='',subtitles=''}={}){
  clear(u.protocol==='blob:');title.textContent=safeText(label)||'Видео';video.poster=poster&&/^https:\/\//.test(poster)?poster:'';placeholder.hidden=true;status.textContent='ЗАГРУЗКА';
  if(subtitles)addSubtitle(subtitles);
  const isHls=/\.m3u8(?:$|\?)/i.test(u.href);
- if(isHls&&video.canPlayType('application/vnd.apple.mpegurl'))video.src=u.href;
+ video.onloadedmetadata=()=>{status.textContent='ГОТОВ К ПРОСМОТРУ'};
+ video.onplaying=()=>{status.textContent='ВОСПРОИЗВЕДЕНИЕ'};
+ video.onerror=()=>fail('Браузер не смог открыть видео. Формат может не поддерживаться или источник запрещает внешнее воспроизведение.');
+ if(isHls&&video.canPlayType('application/vnd.apple.mpegurl')){video.src=u.href;video.load()}
  else if(isHls&&window.Hls&&Hls.isSupported()){
-  hls=new Hls({enableWorker:true,lowLatencyMode:false});hls.loadSource(u.href);hls.attachMedia(video);hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail('Поток не удалось воспроизвести. Проверь доступность источника и CORS.')});
- }else video.src=u.href;
- video.addEventListener('loadedmetadata',()=>{status.textContent='ГОТОВ К ПРОСМОТРУ'},{once:true});
- video.addEventListener('playing',()=>{status.textContent='ВОСПРОИЗВЕДЕНИЕ'},{once:false});
- video.addEventListener('error',()=>fail('Браузер не смог открыть видео. Формат может не поддерживаться или источник запрещает внешнее воспроизведение.'),{once:true});
- video.load();return true
+  hls=new Hls({enableWorker:true,lowLatencyMode:false});hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail('Поток не удалось воспроизвести. Проверь доступность источника и CORS.')});hls.loadSource(u.href);hls.attachMedia(video);
+ }else if(isHls){fail('Этот браузер не поддерживает HLS-потоки.');return false}
+ else{video.src=u.href;video.load()}
+ return true
 }
 window.YKTPULSEPlayer={open:openSource,stop:()=>{clear();placeholder.hidden=false;title.textContent='Ничего не воспроизводится';status.textContent='ПЛЕЕР ГОТОВ'}};
 form.addEventListener('submit',e=>{e.preventDefault();const src=urlInput.value.trim();if(!src){fail('Вставь прямую ссылку на видео.');return}openSource({src,title:titleInput.value,subtitles:subtitleInput.value.trim()})});
