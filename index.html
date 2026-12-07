@@ -397,4 +397,34 @@ async function load(){try{const r=await fetch('./data/catalog.json?'+Date.now())
 load();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js"></script>
-<button class="home-to-top" id="homeToTop" type="button" aria-label="Наверх" hidden>↑</button><script>const homeTop=document.getElementById("homeToTop");addEventListener("scroll",()=>homeTop.hidden=scrollY<650,{passive:true});homeTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script></body></html>
+<button class="home-to-top" id="homeToTop" type="button" aria-label="Наверх" hidden>↑</button><script>const homeTop=document.getElementById("homeToTop");addEventListener("scroll",()=>homeTop.hidden=scrollY<650,{passive:true});homeTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
+<script>
+(function(){
+ const wall=document.querySelector('.hero-poster-wall');if(!wall)return;
+ const selectors=['#recommendationsGrid .movie .poster img','#newGrid .movie .poster img','#moviesGrid .movie .poster img','#seriesGrid .movie .poster img','#animationGrid .movie .poster img','#animeGrid .movie .poster img'];
+ let attempts=0;
+ function fillWall(){
+   if(wall.dataset.ready==='1')return;
+   const urls=[];
+   selectors.forEach(sel=>document.querySelectorAll(sel).forEach(img=>{
+     const src=img.currentSrc||img.src;
+     if(src&&/^https?:/.test(src)&&!urls.includes(src))urls.push(src);
+   }));
+   if(urls.length<6){if(++attempts<30)setTimeout(fillWall,900);return;}
+   wall.dataset.ready='1';
+   const count=window.matchMedia('(max-width:700px)').matches?5:4;
+   for(let c=0;c<count;c++){
+     const col=document.createElement('div');col.className='hero-poster-column';
+     for(let k=0;k<4;k++){
+       const src=urls[(c*3+k*count)%urls.length];
+       const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.decoding='async';col.appendChild(img);
+     }
+     wall.appendChild(col);
+   }
+ }
+ const observer=new MutationObserver(()=>{if(wall.dataset.ready!=='1')fillWall()});
+ observer.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+ fillWall();setTimeout(()=>observer.disconnect(),30000);
+})();
+</script>
+</body></html>
