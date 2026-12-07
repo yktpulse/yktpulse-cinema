@@ -110,20 +110,30 @@
 
         function loadCurrentLampa() {
             putScript('app.min.js?v=' + cache_version, function () {
-                var attachOnlineMod = function () {
-                    if (window.__yktpulseOnlineModLoaded) return;
-                    window.__yktpulseOnlineModLoaded = true;
-                    putScript('https://nb557.github.io/plugins/online_mod.js', function () {
-                        console.log('YKTPULSE: Online_Mod loaded');
-                    }, function () {
-                        window.__yktpulseOnlineModLoaded = false;
-                        console.error('YKTPULSE: Online_Mod failed to load');
-                    });
+                var attachIntegrations = function () {
+                    if (!window.__yktpulseBridgeLoaded) {
+                        window.__yktpulseBridgeLoaded = true;
+                        putScript('./yktpulse-bridge.js?v=1', function () {
+                            console.log('YKTPULSE: TMDB bridge loaded');
+                        }, function () {
+                            window.__yktpulseBridgeLoaded = false;
+                            console.error('YKTPULSE: TMDB bridge failed to load');
+                        });
+                    }
+                    if (!window.__yktpulseOnlineModLoaded) {
+                        window.__yktpulseOnlineModLoaded = true;
+                        putScript('https://nb557.github.io/plugins/online_mod.js', function () {
+                            console.log('YKTPULSE: Online_Mod loaded');
+                        }, function () {
+                            window.__yktpulseOnlineModLoaded = false;
+                            console.error('YKTPULSE: Online_Mod failed to load');
+                        });
+                    }
                 };
-                if (window.appready) attachOnlineMod();
+                if (window.appready) attachIntegrations();
                 else if (window.Lampa && Lampa.Listener) {
                     Lampa.Listener.follow('app', function (e) {
-                        if (e.type === 'ready') attachOnlineMod();
+                        if (e.type === 'ready') attachIntegrations();
                     });
                 } else {
                     var attempts = 0;
@@ -131,7 +141,7 @@
                         attempts++;
                         if (window.appready) {
                             clearInterval(wait);
-                            attachOnlineMod();
+                            attachIntegrations();
                         } else if (attempts > 100) {
                             clearInterval(wait);
                             console.error('YKTPULSE: Lampa app:ready event was not observed');
