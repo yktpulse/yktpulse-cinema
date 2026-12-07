@@ -52,6 +52,7 @@ export default {
       path === "/3/discover/movie" ||
       path === "/3/discover/tv" ||
       /^\/3\/(movie|tv)\/\d+$/.test(path) ||
+      /^\/3\/(movie|tv)\/\d+\/(credits|external_ids|watch\/providers)$/.test(path) ||
       /^\/3\/(movie|tv)\/\d+\/videos$/.test(path) ||
       /^\/3\/tv\/\d+\/(season|episode)\/\d+$/.test(path);
 
