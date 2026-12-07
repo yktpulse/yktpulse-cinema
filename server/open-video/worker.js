@@ -38,7 +38,7 @@ export default {async fetch(request){
   const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.1"}});
   if(!search.ok)throw new Error("Internet Archive search unavailable ("+search.status+")");
   const docs=(await search.json())?.response?.docs||[];
-  const relevant=docs.map(doc=>{const title=String(doc.title||""),candidate=clean(title),exact=candidate===normalized,hasAll=tokens.every(token=>candidate.split(" ").includes(token));return {...doc,_score:(exact?100:hasAll?50:0)-(requestedYear&&String(doc.year||"")===requestedYear?0:1)};}).filter(doc=>doc._score>0).sort((a,b)=>b._score-a._score).slice(0,20);
+  const relevant=docs.map(doc=>{const title=String(doc.title||""),candidate=clean(title),exact=candidate===normalized,phraseMatch=candidate.includes(normalized);return {...doc,_score:(exact?100:phraseMatch?70:0)-(requestedYear&&String(doc.year||"")===requestedYear?0:1)};}).filter(doc=>doc._score>0).sort((a,b)=>b._score-a._score).slice(0,20);
   const checked=await mapLimit(relevant,6,async doc=>{
    if(!doc.identifier)return null;
    const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(doc.identifier),{headers:{"accept":"application/json"}});
