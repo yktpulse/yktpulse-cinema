@@ -94,13 +94,25 @@ function renderFallback(x){
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
- return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Подключённые плагины ищут видеопотоки и передают найденные варианты встроенному плееру.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подключаем источники…</b><p id="watchHubCaption">Поиск по установленным расширениям.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div><div class="watch-hub-controls"><label for="watchHubRegion">Регион просмотра</label><select id="watchHubRegion" class="region-select"><option value="RU">Россия</option><option value="SE">Швеция</option><option value="FI">Финляндия</option><option value="EE">Эстония</option></select><div id="watchHubEpisodeControls" class="ykt-episode-controls"><label>Сезон<input id="watchHubSeason" type="number" min="1" max="100" placeholder="1"></label><label>Серия<input id="watchHubEpisode" type="number" min="1" max="500" placeholder="1"></label></div><button id="watchHubSearch" class="provider-open" type="button">Найти источники</button><div id="watchHubOptions" class="watch-hub-options"><a href="./extensions.html">Управление плагинами ↗</a></div></div></div><p class="muted inline-player-note">YKTPULSE запускает встроенные MP4/HLS-потоки и разрешённые плееры источников. Для стороннего источника требуется HTTPS и разрешение на встраивание (CORS для API, если он вызывается из браузера).</p></section>'
+ return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Подключённые плагины ищут видеопотоки и передают найденные варианты встроенному плееру.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подключаем источники…</b><p id="watchHubCaption">Поиск по установленным расширениям.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div><div class="watch-hub-controls"><label for="watchHubRegion">Регион просмотра</label><select id="watchHubRegion" class="region-select"><option value="RU">Россия</option><option value="SE">Швеция</option><option value="FI">Финляндия</option><option value="EE">Эстония</option></select><div id="watchHubEpisodeControls" class="ykt-episode-controls"><label>Сезон<input id="watchHubSeason" type="number" min="1" max="100" placeholder="1"></label><label>Серия<input id="watchHubEpisode" type="number" min="1" max="500" placeholder="1"></label></div><button id="watchViaLampa" class="provider-open" type="button" style="width:100%;margin:0 0 9px">▶ Смотреть через Lampa</button><button id="watchHubSearch" class="provider-open" type="button">Найти источники</button><div id="watchHubOptions" class="watch-hub-options"><a href="./extensions.html">Управление плагинами ↗</a></div></div></div><p class="muted inline-player-note">YKTPULSE запускает встроенные MP4/HLS-потоки и разрешённые плееры источников. Для стороннего источника требуется HTTPS и разрешение на встраивание (CORS для API, если он вызывается из браузера).</p></section>'
 }
 async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tmdbId=''){
  const host=document.getElementById('watchHubOptions'),region=document.getElementById('watchHubRegion');
  const prompt=document.getElementById('watchHubPrompt'),caption=document.getElementById('watchHubCaption'),frame=document.getElementById('watchHubFrame'),matches=document.getElementById('watchHubMatches');
  const searchButton=document.getElementById('watchHubSearch');
- if(!host||!region||!window.YKTPULSEPlayer)return;
+ const lampaButton=document.getElementById('watchViaLampa');
+ if(!host||!region)return;
+ if(lampaButton)lampaButton.onclick=()=>{
+  if(!tmdbId){prompt.textContent='Для этой записи ещё не найден ID TMDB';caption.textContent='Открой карточку после загрузки метаданных и попробуй снова.';return}
+  const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,year:String(releaseYear||'')});
+  if(type==='tv'){
+   const s=Number(season?.value),e=Number(episode?.value);
+   if(Number.isInteger(s)&&s>0)params.set('season',String(s));
+   if(Number.isInteger(e)&&e>0)params.set('episode',String(e));
+  }
+  window.location.href='./lampa/?'+params.toString();
+ };
+ if(!window.YKTPULSEPlayer)return;
  const saved=(()=>{try{return localStorage.getItem('yktpulseCinemaRegionV1')||'RU'}catch(e){return 'RU'}})();
  region.value=['RU','SE','FI','EE'].includes(saved)?saved:'RU';
  const season=document.getElementById('watchHubSeason'),episode=document.getElementById('watchHubEpisode');
