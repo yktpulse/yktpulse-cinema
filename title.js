@@ -107,9 +107,14 @@ async function setupInlinePlayer(data,title,type,releaseYear){
   player.scrollIntoView({behavior:'smooth',block:'center'});
  };
  const year=String(releaseYear||'').match(/^(18|19|20)\d{2}$/)?.[0]||'';
+ if(type==='tv'){
+  status.innerHTML='<div class="open-video-heading"><b>Источники для просмотра</b></div>';
+  host.innerHTML='<div class="player-empty"><b>Для сериалов поиск в Internet Archive не подходит</b><p>Этот источник содержит преимущественно архивные фильмы. Мы не будем выдавать случайные совпадения за серии «'+esc(title)+'». Ниже доступны легальные площадки, найденные для выбранного региона.</p></div>'+renderProviders();
+  return;
+ }
  try{
   const params=new URLSearchParams({q:title});if(year)params.set('year',year);
-  const response=await fetch(worker+'/search?'+params.toString(),{headers:{'Accept':'application/json'}});
+  const response=await fetch(worker+'/search?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw new Error('Сервис поиска ответил '+response.status);
   const payload=await response.json();
   if(payload.error)throw new Error(payload.error);
