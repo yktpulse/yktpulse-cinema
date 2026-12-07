@@ -32,17 +32,37 @@ async function openPerson(person){
  open(markup);
  detail.querySelectorAll('[data-person-id]').forEach(b=>b.addEventListener('click',()=>location.href='title.html?type='+b.dataset.personType+'&id='+encodeURIComponent(b.dataset.personId)))
 }
+const enToRu={q:'й',w:'ц',e:'у',r:'к',t:'е',y:'н',u:'г',i:'ш',o:'щ',p:'з','[':'х',']':'ъ',a:'ф',s:'ы',d:'в',f:'а',g:'п',h:'р',j:'о',k:'л',l:'д',';':'ж',"'":'э',z:'я',x:'ч',c:'с',v:'м',b:'и',n:'т',m:'ь',',':'б','.':'ю'}; 
+function russianLayout(q){
+ const letters=(q.match(/[a-z]/gi)||[]).length;
+ if(!letters||/[а-яё]/i.test(q)||/https?:|@/.test(q))return '';
+ return Array.from(q).map(ch=>{const low=ch.toLowerCase(),ru=enToRu[low];return ru?(ch===ch.toUpperCase()?ru.toUpperCase():ru):ch}).join('');
+}
 async function search(q,n){
- msg('Ищем фильмы, сериалы и актёров…');
+ const converted=russianLayout(q);
+ msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
  try{
-  const d=await api('/search/multi?'+new URLSearchParams({query:q,language:'ru-RU',include_adult:'false',page:'1'}));if(n!==seq)return;
-  const items=(d.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=(d.results||[]).filter(x=>x.media_type==='person'&&x.profile_path);
+  const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
+  const requests=[api('/search/multi?'+params(q))];
+  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))requests.push(api('/search/multi?'+params(converted)));
+  const responses=await Promise.all(requests.map(p=>p.catch(()=>null)));
+  if(n!==seq)return;
+  const unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path));
+  const original=unpack(responses[0]),corrected=unpack(responses[1]);
+  const chosen=original.length?original:corrected;
+  const items=chosen.filter(x=>x.media_type==='movie'||x.media_type==='tv');
+  const people=chosen.filter(x=>x.media_type==='person');
   panel.innerHTML='';
-  if(!items.length&&!people.length){msg('Ничего не найдено. Попробуй оригинальное название.');return}
+  if(!original.length&&corrected.length){
+   const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Похоже, забыли переключить раскладку · ищем как: '+converted;panel.appendChild(hint);
+  }else if(converted&&original.length&&corrected.length){
+   const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(hint);
+  }
+  if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}
   if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Фильмы и сериалы';panel.appendChild(h);items.slice(0,12).forEach(addRow)}
   if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}
   panel.classList.add('open')
- }catch(e){msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'))}
+ }catch(e){if(n===seq)msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'))}
 }
 function discoveryBlock(title,year){const q='"'+title+'"'+(year?' '+year:'')+' смотреть';const sites=[['VK Видео','vk.com/video'],['YouTube','youtube.com'],['Rutube','rutube.ru/video'],['Одноклассники Видео','ok.ru/video'],['Кинопоиск','kinopoisk.ru'],['Иви','ivi.ru'],['Okko','okko.tv'],['Wink','wink.ru'],['КИОН','kion.ru'],['START','start.ru'],['PREMIER','premier.one'],['Amediateka','amediateka.ru'],['Netflix','netflix.com']];const links=sites.map(([name,domain])=>'<a class="btn" style="min-height:36px;padding:0 12px;font-size:12px" href="https://www.google.com/search?q='+encodeURIComponent(q+' site:'+domain)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join('');return '<div class="detail-section"><h3>Поиск на видеоплощадках</h3><p class="note">Ссылки открывают поиск по названию на выбранной площадке. Это результаты поиска, а не подтверждение наличия фильма или прав на публикацию.</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+links+'</div><p class="note" style="margin-top:12px">Перед просмотром проверь канал, правообладателя и доступность в своём регионе. YKTPULSE не размещает и не транслирует видео.</p></div>'}
 function providersBlock(data,title,year){const r=data?.results?.RU;const groups=r?[['Подписка',r.flatrate],['Бесплатно',r.free],['С рекламой',r.ads],['Аренда',r.rent],['Покупка',r.buy]]:[];const body=groups.filter(g=>g[1]?.length).map(([name,list])=>'<div style="margin:12px 0"><b>'+name+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+list.map(p=>'<span style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #4a3441;border-radius:9px;background:#241923">'+(p.logo_path?'<img src="'+esc(img(p.logo_path))+'" style="width:22px;height:22px;object-fit:contain" alt="">':'')+esc(p.provider_name)+'</span>').join('')+'</div></div>').join('');return '<div class="detail-section"><h3>Где смотреть в России</h3>'+(body||'<p class="note">TMDB не нашла подтверждённые предложения для России. Ниже можно отдельно поискать название на видеоплощадках.</p>')+(r?.link?'<p><a class="btn btn-primary" href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть варианты просмотра ↗</a></p>':'')+'<p class="note">Данные о подписке, аренде и покупке предоставляются TMDB/JustWatch и могут меняться.</p></div>'+discoveryBlock(title,year)}
