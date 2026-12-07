@@ -26,31 +26,37 @@ export default {async fetch(request){
  if(request.method!=="GET")return response({error:"Method not allowed"},405,origin);
  if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed"},200,origin);
  if(url.pathname!=="/search")return response({error:"Not found",hint:"Use /search?q=Film+title&year=1927"},404,origin);
- const query=(url.searchParams.get("q")||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,100);
- const requestedYear=(url.searchParams.get("year")||"").match(/^(18|19|20)\d{2}$/)?.[0]||"";
- const normalized=clean(query),tokens=normalized.split(" ").filter(Boolean);
- if(!tokens.length)return response({error:"Введите название фильма"},400,origin);
+ const query=(url.searchParams.get("q")||"").replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,100);
+ const alternatives=(url.searchParams.get("alt")||"").split("|").map(x=>x.replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,100)).filter(Boolean);
+ const requestedYear=(url.searchParams.get("year")||"").match(/^(18|19|20)\\d{2}$/)?.[0]||"";
+ const aliases=[...new Set([query,...alternatives].map(clean).filter(Boolean))];
+ if(!aliases.length)return response({error:"Введите название фильма"},400,origin);
  try{
-  const phrase='mediatype:movies AND title:'+JSON.stringify(query)+' AND licenseurl:http*publicdomain*';
-  const apiUrl=new URL("https://archive.org/advancedsearch.php");apiUrl.searchParams.set("q",phrase);
-  for(const field of ["identifier","title","year","licenseurl"])apiUrl.searchParams.append("fl[]",field);
-  apiUrl.searchParams.set("rows","50");apiUrl.searchParams.set("page","1");apiUrl.searchParams.set("output","json");
-  const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.1"},signal:AbortSignal.timeout(8000)});
-  if(!search.ok)throw new Error("Internet Archive search unavailable ("+search.status+")");
-  const docs=(await search.json())?.response?.docs||[];
-  const relevant=docs.map(doc=>{const candidate=clean(doc.title||""),exact=candidate===normalized;return {...doc,_score:exact?100:0};}).filter(doc=>doc._score>0&&(!requestedYear||!doc.year||String(doc.year)===requestedYear)).sort((a,b)=>Number(String(b.year||"")===requestedYear)-Number(String(a.year||"")===requestedYear)).slice(0,8);
+  const searches=await Promise.all(aliases.map(async alias=>{
+   const phrase='mediatype:movies AND title:'+JSON.stringify(alias)+' AND licenseurl:http*publicdomain*';
+   const apiUrl=new URL("https://archive.org/advancedsearch.php");apiUrl.searchParams.set("q",phrase);
+   for(const field of ["identifier","title","year","licenseurl"])apiUrl.searchParams.append("fl[]",field);
+   apiUrl.searchParams.set("rows","50");apiUrl.searchParams.set("page","1");apiUrl.searchParams.set("output","json");
+   const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.2"},signal:AbortSignal.timeout(8000)});
+   if(!search.ok)throw new Error("Internet Archive search unavailable ("+search.status+")");
+   return (await search.json())?.response?.docs||[];
+  }));
+  const byId=new Map();for(const doc of searches.flat())if(doc.identifier&&!byId.has(doc.identifier))byId.set(doc.identifier,doc);
+  const docs=[...byId.values()];
+  const matchesAlias=value=>aliases.includes(clean(value));
+  const relevant=docs.filter(doc=>matchesAlias(doc.title)&&(!requestedYear||!doc.year||String(doc.year)===requestedYear)).slice(0,12);
   const checked=await mapLimit(relevant,4,async doc=>{
-   if(!doc.identifier)return null;
    const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(doc.identifier),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(7000)});
    if(!mr.ok)return null;
    const meta=await mr.json(),license=String(meta?.metadata?.licenseurl||doc.licenseurl||"");
    if(!PD_MARK.test(license))return null;
    const files=Array.isArray(meta.files)?meta.files:[];
    if(!files.some(file=>VIDEO_FORMAT.test(String(file.format||""))&&!String(file.name||"").startsWith("__")))return null;
-   const title=String(meta?.metadata?.title||doc.title||doc.identifier).slice(0,220),year=String(meta?.metadata?.year||doc.year||"").slice(0,4);if(clean(title)!==normalized||(requestedYear&&year&&year!==requestedYear))return null;
-   return {identifier:doc.identifier,title,year,license,match:clean(title)===normalized?"Точное совпадение":(requestedYear&&year===requestedYear?"Совпадает год":"Проверено по названию"),playerUrl:"https://archive.org/embed/"+encodeURIComponent(doc.identifier),itemUrl:"https://archive.org/details/"+encodeURIComponent(doc.identifier)};
+   const title=String(meta?.metadata?.title||doc.title||doc.identifier).slice(0,220),year=String(meta?.metadata?.year||doc.year||"").slice(0,4);
+   if(!matchesAlias(title)||(requestedYear&&year&&year!==requestedYear))return null;
+   return {identifier:doc.identifier,title,year,license,match:aliases[0]===clean(title)?"Точное совпадение":"Совпадение по оригинальному названию",playerUrl:"https://archive.org/embed/"+encodeURIComponent(doc.identifier),itemUrl:"https://archive.org/details/"+encodeURIComponent(doc.identifier)};
   });
   const results=checked.filter(Boolean).sort((a,b)=>Number(!!requestedYear&&b.year===requestedYear)-Number(!!requestedYear&&a.year===requestedYear)).slice(0,8);
-  return response({query,year:requestedYear||null,source:"Internet Archive",licensePolicy:"Public Domain Mark only",results},200,origin);
+  return response({query,alternatives,year:requestedYear||null,source:"Internet Archive",licensePolicy:"Public Domain Mark only",checked:docs.length,results},200,origin);
  }catch(error){return response({error:"Не удалось выполнить поиск открытых фильмов",detail:String(error?.message||error)},502,origin);}
 }};
