@@ -35,7 +35,7 @@ async function metadataCandidate(identifier, aliases, requestedYear, matchLabel)
 }
 export default {async fetch(request){
  const url=new URL(request.url),origin=request.headers.get("Origin")||"";
- if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin===ORIGIN?ORIGIN:"null","access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"});
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin===ORIGIN?ORIGIN:"null","access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"}});
  if(origin&&origin!==ORIGIN)return response({error:"Origin not allowed"},403,origin);
  if(request.method!=="GET")return response({error:"Method not allowed"},405,origin);
  if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed"},200,origin);
