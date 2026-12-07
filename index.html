@@ -111,10 +111,24 @@ main{padding-top:28px}
 @media(max-width:560px){main{padding:18px 14px 55px}.nav{padding:10px 14px}.brand{font-size:17px}.search-wrap{width:min(56vw,260px)}.welcome{padding:26px 20px;border-radius:21px}.welcome h1{font-size:clamp(37px,10vw,48px);letter-spacing:-2.7px}.welcome p{font-size:13px}.welcome-stat{padding:15px 17px}.welcome-stat strong{font-size:42px}.quicknav{margin:12px 0 20px;padding:8px}.quicknav a{padding:8px 11px;font-size:11px}.cinema-metrics{gap:7px;margin:20px 0 32px}.metric-lead{min-height:116px;padding:16px}.metric-lead strong{font-size:23px}.metric-tile{padding:11px 9px;min-height:112px}.metric-tile>span{font-size:8px;letter-spacing:1px}.metric-tile strong{font-size:26px;letter-spacing:-1px}.metric-tile small{font-size:9px;line-height:1.2}.metric-tile i{margin-top:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 11px}.movie h3{font-size:12px;min-height:32px}.poster-placeholder{padding:12px}.poster-art-title{font-size:14px}.poster-art-mark{font-size:8px}.section{margin:34px 0 44px}.section-head h2{font-size:27px}.news-grid{grid-template-columns:1fr}.news-card{min-height:0;padding:14px}.news-card .news-image,.news-image-fallback{height:190px}.news-modal{padding:6px;align-items:flex-end}.news-modal-panel{max-height:96dvh;padding:18px 16px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 12px 12px}.news-modal h2{font-size:27px;margin-right:44px}.news-modal-image{max-height:300px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Discovery shelves: animation and anime */
+.discovery-section{position:relative;padding:clamp(20px,3vw,34px);border:1px solid #2b526f;border-radius:22px;background:radial-gradient(ellipse at 92% 0%,#1d6a7840,transparent 35%),linear-gradient(135deg,#10263a,#0a1422 72%);box-shadow:0 20px 55px #0004}
+.discovery-section .section-head h2{font-size:clamp(30px,4vw,46px);letter-spacing:-2px}
+.discovery-meta{display:flex;justify-content:space-between;gap:12px;margin:-8px 0 20px;color:#8da9c0;font-size:10px;font-weight:750;letter-spacing:.8px;text-transform:uppercase}
+.discovery-meta span:first-child{color:#52dce7}
+.anime-section{background:radial-gradient(ellipse at 90% 5%,#813f8a42,transparent 37%),linear-gradient(135deg,#211c39,#0a1422 75%);border-color:#5a4778}
+.anime-section .discovery-meta span:first-child{color:#e4a4ff}
+.discovery-section .movie{cursor:pointer}
+.discovery-section .poster{background:#0b1524}
+.discovery-section .kind{background:linear-gradient(110deg,#3dd7e6,#b7f16b);color:#07111b}
+.anime-section .kind{background:linear-gradient(110deg,#d9a1ff,#ff9bba);color:#201329}
+@media(max-width:560px){.discovery-section{padding:16px 12px;border-radius:17px}.discovery-meta{font-size:9px;flex-direction:column;gap:5px;margin-bottom:14px}.discovery-section .section-head h2{font-size:30px}}
+
 </style>
 </head>
 <body>
-<header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Подборки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="extensions.html">Расширения</a></nav><div class="grow"></div><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" placeholder="Найти фильм или сериал…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
+<header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Подборки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="#animation">Мультфильмы</a><a href="#anime">Аниме</a><a href="extensions.html">Расширения</a></nav><div class="grow"></div><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" placeholder="Найти фильм или сериал…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
 <main id="top">
 <section class="welcome"><div class="welcome-copy"><div class="eyebrow">YKTPULSE CINEMA</div><h1>Кино начинается с выбора</h1><p>Ищи фильмы и сериалы по названию, знакомься с подробностями и переходи к площадкам, где можно найти просмотр.</p></div><div class="welcome-stat"><strong id="totalCount">—</strong>произведений в каталоге</div></section>
 <nav class="quicknav" aria-label="Разделы каталога"><a href="#recommendations">Выбор редакции</a><a href="#upcoming">Скоро</a><a href="#new">Новинки</a><a href="#myCinema">Моё кино</a><a href="#filmNews">Новости кино</a><a href="#watchTips">Лайфхаки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="extensions.html">Расширения</a></nav>
@@ -130,6 +144,8 @@ main{padding-top:28px}
 
 <section class="section" id="movies"><div class="section-head"><div><div class="kicker">Большой экран</div><h2>Фильмы</h2><p>Полнометражное кино</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="grid" id="moviesGrid"><div class="loading">Загружаем фильмы…</div></div></section>
 <section class="section" id="series"><div class="section-head"><div><div class="kicker">Истории по сериям</div><h2>Сериалы</h2><p>Сезоны, эпизоды и подробная информация</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="grid" id="seriesGrid"><div class="loading">Загружаем сериалы…</div></div></section>
+<section class="section discovery-section" id="animation"><div class="section-head"><div><div class="kicker">МИР АНИМАЦИИ</div><h2>Мультфильмы</h2><p>Полнометражная и сериальная анимация со всего мира</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="discovery-meta"><span id="animationCount">Подбираем мультфильмы…</span><span>Обновляется автоматически</span></div><div class="grid" id="animationGrid"><div class="loading">Загружаем анимацию…</div></div></section>
+<section class="section discovery-section anime-section" id="anime"><div class="section-head"><div><div class="kicker">JAPAN · ANIMATION</div><h2>Аниме</h2><p>Японская анимация: фильмы и сериалы</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="discovery-meta"><span id="animeCount">Подбираем аниме…</span><span>Фильмы и сериалы</span></div><div class="grid" id="animeGrid"><div class="loading">Загружаем аниме…</div></div></section>
 <p class="note">YKTPULSE не хранит и не транслирует видео. Ссылки на видеоплощадки открывают поиск по названию; наличие конкретной публикации нужно проверять на самой площадке.</p>
 <section class="section install-guide" id="installGuide"><div class="section-head"><div><div class="kicker">YKTPULSE НА ТВОЁМ ТЕЛЕФОНЕ</div><h2>Как добавить на главный экран</h2><p>Иконку нельзя установить автоматически: её добавляет сам телефон через меню браузера. Открывай сайт именно в Safari или Chrome, не во встроенном окне приложения.</p></div></div><div class="install-guide-grid"><article><h3>iPhone</h3><ol><li>Открой эту страницу в Safari. Если сайт открыт внутри другого приложения, сначала выбери «Открыть в Safari».</li><li>В Safari нажми «Поделиться» (квадрат со стрелкой вверх).</li><li>Прокрути меню и выбери «На экран Домой».</li><li>Проверь название YKTPULSE и нажми «Добавить».</li></ol></article><article><h3>Android</h3><ol><li>Открой сайт в Google Chrome.</li><li>Нажми меню ⋮.</li><li>Выбери «Добавить на главный экран» или «Установить приложение».</li><li>Подтверди добавление.</li></ol></article></div></section></main>
 <footer>YKTPULSE CINEMA · Поиск фильмов и сериалов · Подробности и ссылки на видеоплощадки</footer>
@@ -272,7 +288,49 @@ function renderFilmNews(filter=filmNewsFilter){
  document.getElementById('newsMore')?.addEventListener('click',()=>{filmNewsVisible+=18;renderFilmNews()});
 }
 document.getElementById('newsSearch')?.addEventListener('input',()=>{filmNewsVisible=18;renderFilmNews()});
-async function load(){try{const r=await fetch('./data/catalog.json?'+Date.now());if(!r.ok)throw Error('catalog');catalog=await r.json();const movies=catalog.movies||[],series=catalog.series||[];allItems=[...movies,...series];$('#totalCount').textContent=allItems.length;document.getElementById('metricWorks').textContent=allItems.length.toLocaleString('ru-RU');document.getElementById('metricMovies').textContent=movies.length.toLocaleString('ru-RU');document.getElementById('metricSeries').textContent=series.length.toLocaleString('ru-RU');document.getElementById('metricWorksBar').style.width='100%';document.getElementById('metricMoviesBar').style.width=(movies.length/allItems.length*100)+'%';document.getElementById('metricSeriesBar').style.width=(series.length/allItems.length*100)+'%';render('recommendationsGrid',catalog.recommendations?.length?catalog.recommendations:allItems,12);loadNewReleases();loadUpcoming();loadFilmNews();renderSaved('favorite');render('moviesGrid',movies,12);render('seriesGrid',series,12)}catch(e){for(const id of ['recommendationsGrid','newGrid','moviesGrid','seriesGrid'])document.getElementById(id).innerHTML='<div class="empty">Не удалось загрузить каталог. Обнови страницу позже.</div>'}}
+
+const DISCOVERY_API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
+const discoveryState={animation:[],anime:[]};
+function discoveryCard(x,type){
+ const title=type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия');
+ const date=type==='tv'?x.first_air_date:x.release_date,year=date?date.slice(0,4):'';
+ const poster=x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:'';
+ return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+type+'"><div class="poster">'+(poster?'<img loading="lazy" decoding="async" src="'+safe(poster)+'" alt="'+safe(title)+'" onerror="this.replaceWith(makePosterFallback(\''+type+'\',\''+safe(title).replace(/\\'/g,'&#39;')+'\',\'',false))">':'<div class="poster-placeholder"><span class="poster-art-mark">YKTPULSE ANIMATION</span><span class="poster-art-title">'+safe(title)+'</span><span class="poster-art-caption">ОТКРОЙ КАРТОЧКУ</span></div>')+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+'</span></div><h3>'+safe(title)+'</h3><div class="meta">'+safe(year||'Год не указан')+'</div></article>'
+}
+function renderDiscoveryShelf(key){
+ const el=document.getElementById(key+'Grid'),items=discoveryState[key]||[];
+ if(!items.length){el.innerHTML='<div class="empty">Не удалось загрузить подборку. Попробуй обновить страницу позже.</div>';return}
+ el.innerHTML=items.slice(0,24).map(x=>discoveryCard(x,x.media_type)).join('')+(items.length>24?'<button class="filter" type="button" data-discovery-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(items.length-24)+')</button>':'');
+ el.querySelectorAll('.movie').forEach(n=>n.addEventListener('click',()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id)));
+ let visible=24;el.querySelector('[data-discovery-more]')?.addEventListener('click',e=>{visible=Math.min(visible+24,items.length);el.innerHTML=items.slice(0,visible).map(x=>discoveryCard(x,x.media_type)).join('')+(visible<items.length?'<button class="filter" type="button" data-discovery-more style="grid-column:1/-1;justify-self:center">Показать ещё ('+(items.length-visible)+')</button>':'');el.querySelectorAll('.movie').forEach(n=>n.addEventListener('click',()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id)));el.querySelector('[data-discovery-more]')?.addEventListener('click',()=>{visible=Math.min(visible+24,items.length);renderDiscoveryShelf(key)})});
+ document.getElementById(key+'Count').textContent=items.length+' материалов · фильмы и сериалы';
+}
+async function loadDiscoveryShelf(key,params){
+ const el=document.getElementById(key+'Grid');
+ try{
+  const types=['movie','tv'];
+  const jobs=types.flatMap(type=>[1,2].map(page=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'5',with_genres:'16',page:String(page),...params});return fetch(DISCOVERY_API+'/discover/'+type+'?'+p).then(r=>{if(!r.ok)throw Error('TMDB '+r.status);return r.json()}).then(d=>(d.results||[]).map(x=>({...x,media_type:type})))}));
+  const results=await Promise.all(jobs),seen=new Set();
+  discoveryState[key]=results.flat().filter(x=>{const id=x.media_type+':'+x.id;if(seen.has(id))return false;seen.add(id);return !!x.poster_path}).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  renderDiscoveryShelf(key);
+  const known=new Set(allItems.map(x=>String(x.media_type)+':'+String(x.id)));
+  const extras=[...discoveryState.animation,...discoveryState.anime].filter(x=>!known.has(x.media_type+':'+x.id));
+  const unique=new Map(extras.map(x=>[x.media_type+':'+x.id,x]));
+  const totalMovies=catalog.movies.length+[...unique.values()].filter(x=>x.media_type==='movie').length;
+  const totalSeries=catalog.series.length+[...unique.values()].filter(x=>x.media_type==='tv').length;
+  const total=totalMovies+totalSeries;
+  document.getElementById('totalCount').textContent=total.toLocaleString('ru-RU');
+  document.getElementById('metricWorks').textContent=total.toLocaleString('ru-RU');
+  document.getElementById('metricMovies').textContent=totalMovies.toLocaleString('ru-RU');
+  document.getElementById('metricSeries').textContent=totalSeries.toLocaleString('ru-RU');
+  document.getElementById('metricWorksBar').style.width='100%';
+  document.getElementById('metricMoviesBar').style.width=(totalMovies/total*100)+'%';
+  document.getElementById('metricSeriesBar').style.width=(totalSeries/total*100)+'%';
+ }catch(e){el.innerHTML='<div class="empty">Подборка временно недоступна. Основной каталог продолжает работать.</div>';document.getElementById(key+'Count').textContent='Временно недоступно'}
+}
+async function loadDiscoveries(){await Promise.all([loadDiscoveryShelf('animation',{}),loadDiscoveryShelf('anime',{with_original_language:'ja'})])}
+
+async function load(){try{const r=await fetch('./data/catalog.json?'+Date.now());if(!r.ok)throw Error('catalog');catalog=await r.json();const movies=catalog.movies||[],series=catalog.series||[];allItems=[...movies,...series];$('#totalCount').textContent=allItems.length;document.getElementById('metricWorks').textContent=allItems.length.toLocaleString('ru-RU');document.getElementById('metricMovies').textContent=movies.length.toLocaleString('ru-RU');document.getElementById('metricSeries').textContent=series.length.toLocaleString('ru-RU');document.getElementById('metricWorksBar').style.width='100%';document.getElementById('metricMoviesBar').style.width=(movies.length/allItems.length*100)+'%';document.getElementById('metricSeriesBar').style.width=(series.length/allItems.length*100)+'%';render('recommendationsGrid',catalog.recommendations?.length?catalog.recommendations:allItems,12);loadNewReleases();loadUpcoming();loadFilmNews();renderSaved('favorite');render('moviesGrid',movies,12);render('seriesGrid',series,12);loadDiscoveries()}catch(e){for(const id of ['recommendationsGrid','newGrid','moviesGrid','seriesGrid'])document.getElementById(id).innerHTML='<div class="empty">Не удалось загрузить каталог. Обнови страницу позже.</div>'}}
 load();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js"></script>
