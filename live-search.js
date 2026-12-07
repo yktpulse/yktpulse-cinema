@@ -19,9 +19,9 @@ const close=()=>modal.classList.remove('open');
 document.getElementById('close')?.addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.remove('open');close()}});
 function addRow(x){
- const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=img(isPerson?x.profile_path:x.poster_path),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм';
+ const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=img(isPerson?x.profile_path:x.poster_path),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
  const b=document.createElement('button');b.type='button';b.className='live-result';b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
- b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div style="width:48px;height:68px;flex:none;background:#30232d;border-radius:6px"></div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';
+ b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div style="width:48px;height:68px;flex:none;background:#30232d;border-radius:6px"></div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';
  b.onclick=()=>isPerson?openPerson(x).catch(()=>msg('Не удалось загрузить фильмографию. Попробуй ещё раз.')):openTitle(x).catch(()=>msg('Не удалось загрузить карточку. Попробуй ещё раз.'));
  panel.appendChild(b)
 }
@@ -40,27 +40,39 @@ function russianLayout(q){
 }
 async function search(q,n){
  const converted=russianLayout(q);
- msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
+ const normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+ const koreanSubstitute=/подмен|вступительн|daelisuneung|대리수능|the substitute/i.test(normalized);
+ const terms=[q];
+ if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
+ if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
+ msg(koreanSubstitute?'Проверяем варианты названия, включая корейскую дораму…':converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
-  const requests=[api('/search/multi?'+params(q))];
-  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))requests.push(api('/search/multi?'+params(converted)));
-  const responses=await Promise.all(requests.map(p=>p.catch(()=>null)));
+  const responses=await Promise.all([...new Set(terms)].map(term=>api('/search/multi?'+params(term)).catch(()=>null)));
   if(n!==seq)return;
   const unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path));
-  const original=unpack(responses[0]),corrected=unpack(responses[1]);
-  const chosen=original.length?original:corrected;
-  const items=chosen.filter(x=>x.media_type==='movie'||x.media_type==='tv');
-  const people=chosen.filter(x=>x.media_type==='person');
-  panel.innerHTML='';
-  if(!original.length&&corrected.length){
-   const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Похоже, забыли переключить раскладку · ищем как: '+converted;panel.appendChild(hint);
-  }else if(converted&&original.length&&corrected.length){
-   const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(hint);
+  const merged=[],seen=new Set();
+  responses.forEach(response=>unpack(response).forEach(item=>{const key=item.media_type+':'+item.id;if(seen.has(key))return;seen.add(key);merged.push(item)}));
+  if(koreanSubstitute){
+   const korean=merged.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));
+   const rest=merged.filter(x=>!korean.includes(x));
+   korean.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+   merged.splice(0,merged.length,...korean,...rest);
   }
-  if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}
-  if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Фильмы и сериалы';panel.appendChild(h);items.slice(0,12).forEach(addRow)}
+  const items=merged.filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=merged.filter(x=>x.media_type==='person');
+  panel.innerHTML='';
+  if(koreanSubstitute){
+   const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Проверены варианты: Daerisuneung · The Substitute · 대리수능 · Вступительный экзамен';panel.appendChild(hint);
+   const korean=items.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));
+   if(korean.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Южнокорейские дорамы';panel.appendChild(h);korean.slice(0,8).forEach(addRow)}
+   const other=items.filter(x=>!korean.includes(x));
+   if(other.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Другие фильмы и сериалы';panel.appendChild(h);other.slice(0,10).forEach(addRow)}
+  }else{
+   if(converted&&items.length){const hint=document.createElement('div');hint.className='live-heading';hint.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(hint)}
+   if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Фильмы и сериалы';panel.appendChild(h);items.slice(0,12).forEach(addRow)}
+  }
   if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}
+  if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}
   panel.classList.add('open')
  }catch(e){if(n===seq)msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'))}
 }
