@@ -116,6 +116,49 @@ def make_item(seed,page,entity,people):
         "url":page.get("fullurl") or seed.get("url","")
     }
 
+def discover_animation_seeds():
+    """Add animation and anime titles from public Russian Wikipedia categories."""
+    categories = [
+        ("Категория:Мультфильмы", "movie"),
+        ("Категория:Анимационные фильмы", "movie"),
+        ("Категория:Аниме-фильмы", "movie"),
+        ("Категория:Мультсериалы", "tv"),
+        ("Категория:Анимационные телесериалы", "tv"),
+        ("Категория:Аниме-сериалы", "tv"),
+    ]
+    found = []
+    seen = set()
+    for category, media_type in categories:
+        params = {
+            "action": "query", "format": "json", "formatversion": "2",
+            "list": "categorymembers", "cmtitle": category,
+            "cmtype": "page", "cmnamespace": "0", "cmlimit": "100",
+        }
+        try:
+            data = get_json(WIKI + "?" + urllib.parse.urlencode(params), attempts=3)
+            members = data.get("query", {}).get("categorymembers", [])
+            for page in members:
+                page_id = str(page.get("pageid", ""))
+                title = page.get("title", "").strip()
+                if not page_id or not title or page_id in seen:
+                    continue
+                seen.add(page_id)
+                found.append({
+                    "id": page_id, "source": "Русская Википедия",
+                    "media_type": media_type, "title": title,
+                    "overview": "", "poster": "", "year": "",
+                    "genres": [], "rating": None,
+                    "url": "https://ru.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
+                    "category_hint": "animation",
+                })
+            print(f"Категория {category}: найдено {len(members)} страниц", flush=True)
+        except Exception as exc:
+            print(f"Категория {category} временно недоступна: {exc}", flush=True)
+        time.sleep(0.5)
+    print(f"Дополнительно найдено страниц анимации: {len(found)}", flush=True)
+    return found
+
+
 def is_movie(x):
     title=x["title"].casefold()
     if any(w in title for w in ("художественный фильм","игровое кино","кинематограф","актёр","режиссёр","кинотеатр")): return False
@@ -124,7 +167,7 @@ def is_movie(x):
 def is_series(x):
     title=x["title"].casefold()
     if title in ("телесериал","телесериалы","телевизионный сериал") or title.startswith(("список персонажей","список серий","список эпизодов")): return False
-    return bool(re.search(r"телесериал|телесериала|сериал",x.get("overview",""),re.I) or "телесериал" in title)
+    return bool(re.search(r"телесериал|телесериала|сериал|мультсериал|анимационн.{0,30}сериал|аниме[- ]сериал",x.get("overview","")+" "+title,re.I) or "телесериал" in title or x.get("category_hint")=="animation" and re.search(r"мультсериал|анимационн|аниме",x.get("overview","")+" "+title,re.I))
 
 def enrich_imdb(items):
     wanted={x.get("imdb_id") for x in items if str(x.get("imdb_id","")).startswith("tt")}
@@ -208,6 +251,11 @@ def main():
         for x in old.get(kind,[]):
             if x.get("source")=="Русская Википедия" and x.get("id"):
                 seeds.append(dict(x))
+    seeds.extend(discover_animation_seeds())
+    deduped = {}
+    for item in seeds:
+        deduped.setdefault(str(item.get("id")), item)
+    seeds = list(deduped.values())
     pages=wiki_pages(seeds)
     qids=[(p.get("pageprops") or {}).get("wikibase_item") for p in pages.values()]
     entities=wd_entities(qids)
