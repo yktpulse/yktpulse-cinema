@@ -283,29 +283,38 @@ async function loadMissingPoster(node){
  const key=imdb||type+':'+title.toLocaleLowerCase('ru-RU');
  if(posterLookupCache.has(key))return posterLookupCache.get(key);
  const task=(async()=>{
+  const storageKey='yktpulsePosterLookupV2:'+key;
   try{
-   let results=[];
-   if(imdb){
-    const found=await fetch(TMDB_API+'/find/'+encodeURIComponent(imdb)+'?'+new URLSearchParams({external_source:'imdb_id',language:'ru-RU'})).then(r=>r.ok?r.json():null);
-    if(found)results=type==='tv'?(found.tv_results||[]):(found.movie_results||[]);
+   let remembered=null;
+   try{remembered=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){}
+   if(remembered&&remembered.expires>Date.now()){
+    if(!remembered.path)return;
+    const savedImage=document.createElement('img');savedImage.className='catalog-poster';savedImage.loading='lazy';savedImage.decoding='async';savedImage.alt=title;savedImage.src=TMDB_IMAGE+'/w342'+remembered.path;
+    savedImage.onerror=()=>savedImage.replaceWith(makePosterFallback(type,title,'',false));
+    if(node.isConnected)node.replaceWith(savedImage);
+    return;
    }
-   if(!results.length&&title){
-    const found=await fetch(TMDB_API+'/search/multi?'+new URLSearchParams({query:title,language:'ru-RU',include_adult:'false'})).then(r=>r.ok?r.json():null);
-    if(found){
-     const normalize=value=>String(value||'').toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
-     results=(found.results||[]).filter(x=>x.media_type===type&&normalize(x.title||x.name)===normalize(title));
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5500);
+   try{
+    let results=[];
+    if(imdb){
+     const found=await fetch(TMDB_API+'/find/'+encodeURIComponent(imdb)+'?'+new URLSearchParams({external_source:'imdb_id',language:'ru-RU'}),{signal:controller.signal}).then(r=>r.ok?r.json():null);
+     if(found)results=type==='tv'?(found.tv_results||[]):(found.movie_results||[]);
     }
-   }
-   const match=results.find(x=>x.poster_path)||null;
-   if(!match?.poster_path)return;
-   const img=document.createElement('img');
-   img.className='catalog-poster';img.loading='lazy';img.decoding='async';img.alt=title;
-   img.src=TMDB_IMAGE+'/w342'+match.poster_path;
-   img.onerror=()=>{
-    if(!img.dataset.directFallback){img.dataset.directFallback='1';img.src='https://image.tmdb.org/t/p/w342'+match.poster_path}
-    else img.replaceWith(makePosterFallback(type,title,'',false));
-   };
-   if(node.isConnected)node.replaceWith(img);
+    if(!results.length&&title){
+     const found=await fetch(TMDB_API+'/search/multi?'+new URLSearchParams({query:title,language:'ru-RU',include_adult:'false'}),{signal:controller.signal}).then(r=>r.ok?r.json():null);
+     if(found){
+      const normalize=value=>String(value||'').toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+      results=(found.results||[]).filter(x=>x.media_type===type&&normalize(x.title||x.name)===normalize(title));
+     }
+    }
+    const match=results.find(x=>x.poster_path)||null;
+    try{localStorage.setItem(storageKey,JSON.stringify({path:match?.poster_path||'',expires:Date.now()+7*86400000}))}catch(e){}
+    if(!match?.poster_path)return;
+    const img=document.createElement('img');img.className='catalog-poster';img.loading='lazy';img.decoding='async';img.alt=title;img.src=TMDB_IMAGE+'/w342'+match.poster_path;
+    img.onerror=()=>img.replaceWith(makePosterFallback(type,title,'',false));
+    if(node.isConnected)node.replaceWith(img);
+   }finally{clearTimeout(timer)}
   }catch(error){console.warn('YKTPULSE: не удалось найти постер',title,error)}
  })();
  posterLookupCache.set(key,task);
@@ -316,24 +325,27 @@ let newReleaseItems=[],newReleaseFilter='all',newReleasePeriod=365,newReleaseGen
 const releaseGenres={movie:[[28,'Боевик'],[12,'Приключения'],[16,'Мультфильм'],[35,'Комедия'],[80,'Криминал'],[99,'Документальный'],[18,'Драма'],[10751,'Семейный'],[14,'Фэнтези'],[36,'История'],[27,'Ужасы'],[10402,'Музыка'],[9648,'Детектив'],[10749,'Мелодрама'],[878,'Фантастика'],[53,'Триллер'],[10752,'Военный'],[37,'Вестерн']],tv:[[10759,'Боевик и приключения'],[16,'Мультфильм'],[35,'Комедия'],[80,'Криминал'],[99,'Документальный'],[18,'Драма'],[10751,'Семейный'],[10762,'Детский'],[9648,'Детектив'],[10763,'Новости'],[10764,'Реалити-шоу'],[10765,'Фантастика и фэнтези'],[10766,'Мыльная опера'],[10767,'Ток-шоу'],[10768,'Военный и политический'],[37,'Вестерн']]};
 function updateReleaseGenres(){const select=document.getElementById('newGenre'),types=newReleaseFilter==='all'?['movie','tv']:[newReleaseFilter],ids=new Set(types.flatMap(type=>releaseGenres[type].map(x=>x[0]))),options=types.length===1?releaseGenres[types[0]]:releaseGenres.movie.filter(x=>releaseGenres.tv.some(y=>y[0]===x[0]));if(newReleaseGenre&&!ids.has(Number(newReleaseGenre)))newReleaseGenre='';select.innerHTML='<option value="">Все жанры</option>'+options.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');select.value=newReleaseGenre}
 const dateDaysAgo=days=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10)};
-async function loadUpcoming(){const el=document.getElementById('upcomingGrid');if(!el)return;try{const d=new Date(),from=d.toISOString().slice(0,10),to=new Date(d.getTime()+1000*60*60*24*180).toISOString().slice(0,10);const p=new URLSearchParams({language:'ru-RU',region:'RU',sort_by:'primary_release_date.asc',include_adult:'false',page:'1','primary_release_date.gte':from,'primary_release_date.lte':to});const data=await fetch(TMDB_API+'/discover/movie?'+p).then(r=>{if(!r.ok)throw Error('TMDB '+r.status);return r.json()});const items=(data.results||[]).filter(x=>x.poster_path&&x.release_date).slice(0,12);el.innerHTML=items.length?items.map(x=>'<article class="movie" data-id="'+safe(x.id)+'" data-type="movie"><div class="poster"><img loading="lazy" decoding="async" fetchpriority="low" src="'+TMDB_IMAGE+'/w342'+safe(x.poster_path)+'" alt="'+safe(x.title)+'"><span class="kind">СКОРО</span></div><h3>'+safe(x.title||'Без названия')+'</h3><div class="meta">Премьера: '+safe(x.release_date.split('-').reverse().join('.'))+'</div></article>').join(''):'<div class="empty">Ближайшие даты премьер пока не опубликованы.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>location.href='title.html?type=movie&id='+encodeURIComponent(n.dataset.id))}catch(e){el.innerHTML='<div class="empty">Не удалось загрузить ближайшие премьеры. Попробуй позже.</div>'}}
+function readSectionCache(key,maxAge,allowStale=false){try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&Array.isArray(x.items)&&(allowStale||Date.now()-x.savedAt<maxAge))return x.items}catch(e){}return null}
+function writeSectionCache(key,items){try{localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),items}))}catch(e){}}
+async function fetchFastJson(url,timeout=6500){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
+function renderUpcomingItems(el,items){el.innerHTML=items.length?items.map(x=>'<article class="movie" data-id="'+safe(x.id)+'" data-type="movie"><div class="poster"><img loading="lazy" decoding="async" fetchpriority="low" src="'+TMDB_IMAGE+'/w342'+safe(x.poster_path)+'" alt="'+safe(x.title)+'"><span class="kind">СКОРО</span></div><h3>'+safe(x.title||'Без названия')+'</h3><div class="meta">Премьера: '+safe(x.release_date.split('-').reverse().join('.'))+'</div></article>').join(''):'<div class="empty">Ближайшие даты премьер пока не опубликованы.</div>';el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>location.href='title.html?type=movie&id='+encodeURIComponent(n.dataset.id))}
+async function loadUpcoming(){const el=document.getElementById('upcomingGrid');if(!el)return;const key='yktpulseUpcomingV2',cached=readSectionCache(key,6*3600000,true);if(cached)renderUpcomingItems(el,cached);try{const d=new Date(),from=d.toISOString().slice(0,10),to=new Date(d.getTime()+1000*60*60*24*180).toISOString().slice(0,10);const p=new URLSearchParams({language:'ru-RU',region:'RU',sort_by:'primary_release_date.asc',include_adult:'false',page:'1','primary_release_date.gte':from,'primary_release_date.lte':to});const data=await fetchFastJson(TMDB_API+'/discover/movie?'+p,6000);const items=(data.results||[]).filter(x=>x.poster_path&&x.release_date).slice(0,12);writeSectionCache(key,items);renderUpcomingItems(el,items)}catch(e){if(!cached)el.innerHTML='<div class="empty">Премьеры временно недоступны. Попробуй позже — остальные разделы сайта работают.</div>'}}
 async function loadNewReleases(){
  const el=document.getElementById('newGrid');
  const today=new Date().toISOString().slice(0,10),from=dateDaysAgo(Number(newReleasePeriod));
  newReleaseVisible=24;
- el.innerHTML='<div class="loading">Загружаем премьеры за выбранный период…</div>';
- const makeParams=(dateKey,page)=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:dateKey+'.desc',[dateKey+'.gte']:from,[dateKey+'.lte']:today,'vote_count.gte':'2',page:String(page)});if(newReleaseGenre)p.set('with_genres',newReleaseGenre);return p};
+ const cacheKey='yktpulseNewV2:'+newReleaseFilter+':'+newReleasePeriod+':'+newReleaseGenre;
+ const cached=readSectionCache(cacheKey,2*3600000,true);
+ if(cached){newReleaseItems=cached;renderNewReleases()}else el.innerHTML='<div class="loading">Загружаем премьеры за выбранный период…</div>';
+ const makeParams=dateKey=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:dateKey+'.desc',[dateKey+'.gte']:from,[dateKey+'.lte']:today,'vote_count.gte':'2',page:'1'});if(newReleaseGenre)p.set('with_genres',newReleaseGenre);return p};
  try{
   const types=newReleaseFilter==='all'?['movie','tv']:[newReleaseFilter];
-  const requests=types.flatMap(type=>[1,2,3].map(page=>fetch(TMDB_API+'/discover/'+type+'?'+makeParams(type==='movie'?'primary_release_date':'first_air_date',page))));
-  const responses=await Promise.all(requests);
-  if(responses.some(r=>!r.ok))throw Error('TMDB '+responses.find(r=>!r.ok).status);
-  const datasets=await Promise.all(responses.map(r=>r.json()));
-  newReleaseItems=datasets.flatMap((data,i)=>{const type=types[Math.floor(i/3)];return (data.results||[]).map(x=>({...x,media_type:type,display_title:type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия'),display_date:type==='tv'?x.first_air_date:x.release_date})).filter(x=>x.display_date&&x.display_date>=from&&x.display_date<=today)});
-  const seen=new Set();newReleaseItems=newReleaseItems.filter(x=>{const key=x.media_type+':'+x.id;if(seen.has(key))return false;seen.add(key);return true});
+  const datasets=await Promise.all(types.map(type=>fetchFastJson(TMDB_API+'/discover/'+type+'?'+makeParams(type==='movie'?'primary_release_date':'first_air_date'),6500)));
+  newReleaseItems=datasets.flatMap((data,i)=>{const type=types[i];return (data.results||[]).map(x=>({...x,media_type:type,display_title:type==='tv'?(x.name||x.original_name||'Без названия'):(x.title||x.original_title||'Без названия'),display_date:type==='tv'?x.first_air_date:x.release_date})).filter(x=>x.display_date&&x.display_date>=from&&x.display_date<=today)});
+  const seen=new Set();newReleaseItems=newReleaseItems.filter(x=>{const key= x.media_type+':'+x.id;if(seen.has(key))return false;seen.add(key);return true});
   newReleaseItems.sort((a,b)=>b.display_date.localeCompare(a.display_date));
-  renderNewReleases();
- }catch(e){el.innerHTML='<div class="empty">Не удалось загрузить новинки. Попробуй изменить фильтры или обновить страницу.</div>'}
+  writeSectionCache(cacheKey,newReleaseItems);renderNewReleases();
+ }catch(e){if(!cached)el.innerHTML='<div class="empty">Новинки временно недоступны. Остальные разделы сайта работают.</div>'}
 }
 function renderNewReleases(){
  const el=document.getElementById('newGrid'),items=newReleaseItems.slice(0,newReleaseVisible);
@@ -410,13 +422,14 @@ function renderDiscoveryShelf(key){
  document.getElementById(key+'Count').textContent=items.length+' материалов · фильмы и сериалы';
 }
 async function loadDiscoveryShelf(key,params){
- const el=document.getElementById(key+'Grid');
+ const el=document.getElementById(key+'Grid'),cacheKey='yktpulseDiscoveryV2:'+key,cached=readSectionCache(cacheKey,12*3600000,true);
+ if(cached){discoveryState[key]=cached;renderDiscoveryShelf(key)}else el.innerHTML='<div class="loading">Подбираем подборку…</div>';
  try{
   const types=['movie','tv'];
-  const jobs=types.flatMap(type=>[1,2].map(page=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'5',with_genres:'16',page:String(page),...params});return fetch(DISCOVERY_API+'/discover/'+type+'?'+p).then(r=>{if(!r.ok)throw Error('TMDB '+r.status);return r.json()}).then(d=>(d.results||[]).map(x=>({...x,media_type:type})))}));
+  const jobs=types.map(type=>{const p=new URLSearchParams({language:'ru-RU',include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'5',with_genres:'16',page:'1',...params});return fetchFastJson(DISCOVERY_API+'/discover/'+type+'?'+p,6500).then(d=>(d.results||[]).map(x=>({...x,media_type:type})))});
   const results=await Promise.all(jobs),seen=new Set();
   discoveryState[key]=results.flat().filter(x=>{const id=x.media_type+':'+x.id;if(seen.has(id))return false;seen.add(id);return !!x.poster_path}).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-  renderDiscoveryShelf(key);
+  writeSectionCache(cacheKey,discoveryState[key]);renderDiscoveryShelf(key);
   const known=new Set(allItems.map(x=>String(x.media_type)+':'+String(x.id)));
   const extras=[...discoveryState.animation,...discoveryState.anime].filter(x=>!known.has(x.media_type+':'+x.id));
   const unique=new Map(extras.map(x=>[x.media_type+':'+x.id,x]));
@@ -430,7 +443,7 @@ async function loadDiscoveryShelf(key,params){
   document.getElementById('metricWorksBar').style.width='100%';
   document.getElementById('metricMoviesBar').style.width=(totalMovies/total*100)+'%';
   document.getElementById('metricSeriesBar').style.width=(totalSeries/total*100)+'%';
- }catch(e){el.innerHTML='<div class="empty">Подборка временно недоступна. Основной каталог продолжает работать.</div>';document.getElementById(key+'Count').textContent='Временно недоступно'}
+ }catch(e){if(!cached){el.innerHTML='<div class="empty">Подборка временно недоступна. Основной каталог продолжает работать.</div>';document.getElementById(key+'Count').textContent='Временно недоступно'}}
 }
 async function loadDiscoveries(){await Promise.all([loadDiscoveryShelf('animation',{}),loadDiscoveryShelf('anime',{with_original_language:'ja'})])}
 
@@ -449,38 +462,29 @@ async function loadMoodPicks(){
 document.getElementById('moodSearch')?.addEventListener('click',loadMoodPicks);
 function deferSection(id,loader){const node=document.getElementById(id);if(!node)return;if(!('IntersectionObserver'in window)){loader();return}const observer=new IntersectionObserver(entries=>{if(!entries.some(x=>x.isIntersecting))return;observer.disconnect();loader()},{rootMargin:'350px'});observer.observe(node)}
 async function fetchCatalogData(){
+ const cacheKey='yktpulseCatalogCacheV2';
  const validate=data=>{
   if(!data||!Array.isArray(data.movies)||!Array.isArray(data.series))throw Error('неверный формат JSON');
   if(!Array.isArray(data.recommendations))data.recommendations=[];
   return data;
  };
- const request=async(url,timeout=8000)=>{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
-  try{
-   const response=await fetch(url,{cache:'default',signal:controller.signal,headers:{'Accept':'application/json'}});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   return validate(await response.json());
-  }finally{clearTimeout(timer)}
+ let cached=null;try{cached=validate(JSON.parse(localStorage.getItem(cacheKey)||'null'))}catch(e){}
+ const urls=[new URL('./data/catalog.json',location.href).href,'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json','https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json'];
+ const request=async url=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5500);
+  try{const response=await fetch(url,{cache:'default',signal:controller.signal,headers:{Accept:'application/json'}});if(!response.ok)throw Error('HTTP '+response.status);return validate(await response.json())}
+  finally{clearTimeout(timer)}
  };
  try{
-  const data=await request(new URL('./data/catalog.json',location.href).href,8000);
-  console.info('YKTPULSE: каталог загружен с GitHub Pages');
+  const data=await Promise.any(urls.map(request));
+  try{localStorage.setItem(cacheKey,JSON.stringify(data))}catch(e){}
+  console.info('YKTPULSE: каталог загружен; источник доступен');
   return data;
- }catch(primaryError){
-  console.warn('YKTPULSE: основной адрес каталога недоступен, проверяем резервные CDN',primaryError);
-  const mirrors=[
-   'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json',
-   'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json'
-  ];
-  try{
-   const data=await Promise.any(mirrors.map(url=>request(url,7000)));
-   console.info('YKTPULSE: каталог загружен через резервный CDN');
-   return data;
-  }catch(mirrorError){
-   console.error('YKTPULSE: все источники каталога недоступны',mirrorError);
-   throw Error('Каталог не ответил с основного адреса и резервных CDN');
-  }
- } 
+ }catch(error){
+  if(cached){console.warn('YKTPULSE: сеть недоступна — используем сохранённый каталог',error);return cached}
+  console.error('YKTPULSE: все источники каталога недоступны',error);
+  throw Error('Каталог пока недоступен. Проверь соединение и повтори загрузку.');
+ }
 }
 async function load(){
  const targets=['recommendationsGrid','moviesGrid','seriesGrid'];
