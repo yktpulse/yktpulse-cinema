@@ -392,7 +392,48 @@ async function loadMoodPicks(){
 }
 document.getElementById('moodSearch')?.addEventListener('click',loadMoodPicks);
 function deferSection(id,loader){const node=document.getElementById(id);if(!node)return;if(!('IntersectionObserver'in window)){loader();return}const observer=new IntersectionObserver(entries=>{if(!entries.some(x=>x.isIntersecting))return;observer.disconnect();loader()},{rootMargin:'350px'});observer.observe(node)}
-async function load(){try{const r=await fetch('./data/catalog.json');if(!r.ok)throw Error('catalog');catalog=await r.json();const movies=catalog.movies||[],series=catalog.series||[];allItems=[...movies,...series];$('#totalCount').textContent=allItems.length;document.getElementById('metricWorks').textContent=allItems.length.toLocaleString('ru-RU');document.getElementById('metricMovies').textContent=movies.length.toLocaleString('ru-RU');document.getElementById('metricSeries').textContent=series.length.toLocaleString('ru-RU');document.getElementById('metricWorksBar').style.width='100%';document.getElementById('metricMoviesBar').style.width=(movies.length/allItems.length*100)+'%';document.getElementById('metricSeriesBar').style.width=(series.length/allItems.length*100)+'%';render('recommendationsGrid',catalog.recommendations?.length?catalog.recommendations:allItems,8);renderSaved('favorite');setupCatalogControls('movies',movies);setupCatalogControls('series',series);deferSection('newGrid',loadNewReleases);deferSection('upcomingGrid',loadUpcoming);deferSection('filmNewsGrid',loadFilmNews);deferSection('animationGrid',()=>loadDiscoveryShelf('animation',{}));deferSection('animeGrid',()=>loadDiscoveryShelf('anime',{with_original_language:'ja'}))}catch(e){for(const id of ['recommendationsGrid','newGrid','moviesGrid','seriesGrid'])document.getElementById(id).innerHTML='<div class="empty">Не удалось загрузить каталог. Обнови страницу позже.</div>'}}
+async function fetchCatalogData(){
+ const candidates=[
+  new URL('./data/catalog.json?updated='+encodeURIComponent(document.lastModified||''),document.baseURI).href,
+  new URL('/yktpulse-cinema/data/catalog.json',location.origin).href,
+  'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json'
+ ];
+ let lastError;
+ for(const url of [...new Set(candidates)]){
+  try{
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw Error('HTTP '+response.status+' · '+url);
+   const data=await response.json();
+   if(!data||!Array.isArray(data.movies)||!Array.isArray(data.series))throw Error('Некорректный формат каталога');
+   return data;
+  }catch(error){lastError=error;console.warn('YKTPULSE catalog source failed:',url,error)}
+ }
+ throw lastError||Error('Каталог недоступен');
+}
+async function load(){
+ const targets=['recommendationsGrid','moviesGrid','seriesGrid'];
+ try{
+  targets.forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="loading">Загружаем каталог…</div>'});
+  catalog=await fetchCatalogData();
+  const movies=catalog.movies||[],series=catalog.series||[];
+  allItems=[...movies,...series];
+  $('#totalCount').textContent=allItems.length;
+  document.getElementById('metricWorks').textContent=allItems.length.toLocaleString('ru-RU');
+  document.getElementById('metricMovies').textContent=movies.length.toLocaleString('ru-RU');
+  document.getElementById('metricSeries').textContent=series.length.toLocaleString('ru-RU');
+  document.getElementById('metricWorksBar').style.width='100%';
+  document.getElementById('metricMoviesBar').style.width=(movies.length/allItems.length*100)+'%';
+  document.getElementById('metricSeriesBar').style.width=(series.length/allItems.length*100)+'%';
+  render('recommendationsGrid',catalog.recommendations?.length?catalog.recommendations:allItems,8);
+  renderSaved('favorite');setupCatalogControls('movies',movies);setupCatalogControls('series',series);
+  deferSection('newGrid',loadNewReleases);deferSection('upcomingGrid',loadUpcoming);deferSection('filmNewsGrid',loadFilmNews);
+  deferSection('animationGrid',()=>loadDiscoveryShelf('animation',{}));deferSection('animeGrid',()=>loadDiscoveryShelf('anime',{with_original_language:'ja'}));
+ }catch(e){
+  console.error('YKTPULSE catalogue failed:',e);
+  for(const id of [...targets,'newGrid']){const el=document.getElementById(id);if(el)el.innerHTML='<div class="empty">Каталог временно недоступен. <button type="button" class="catalog-retry">Повторить загрузку</button></div>'}
+  document.querySelectorAll('.catalog-retry').forEach(button=>button.addEventListener('click',load,{once:true}));
+ }
+}
 load();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js"></script>
