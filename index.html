@@ -393,34 +393,29 @@ async function loadMoodPicks(){
 document.getElementById('moodSearch')?.addEventListener('click',loadMoodPicks);
 function deferSection(id,loader){const node=document.getElementById(id);if(!node)return;if(!('IntersectionObserver'in window)){loader();return}const observer=new IntersectionObserver(entries=>{if(!entries.some(x=>x.isIntersecting))return;observer.disconnect();loader()},{rootMargin:'350px'});observer.observe(node)}
 async function fetchCatalogData(){
- const stamp=Date.now();
  const candidates=[
-  {url:new URL('./data/catalog.json?v='+stamp,document.baseURI).href},
-  {url:'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json?v='+stamp},
-  {url:'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json?v='+stamp},
-  {url:'https://api.github.com/repos/yktpulse/yktpulse-cinema/contents/data/catalog.json?ref=main',github:true}
+  {name:'основной сайт',url:new URL('data/catalog.json',location.href).href,timeout:25000},
+  {name:'GitHub',url:'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json',timeout:18000},
+  {name:'резервный CDN',url:'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json',timeout:18000}
  ];
- async function readCandidate(candidate){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),12000);
+ const failures=[];
+ for(const candidate of candidates){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),candidate.timeout);
   try{
-   const response=await fetch(candidate.url,{cache:'no-store',signal:controller.signal,headers:{'Accept':candidate.github?'application/vnd.github+json':'application/json'}});
+   const response=await fetch(candidate.url,{cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});
    if(!response.ok)throw Error('HTTP '+response.status);
-   let data;
-   if(candidate.github){
-    const file=await response.json();
-    if(!file.content||file.encoding!=='base64')throw Error('GitHub API не вернул содержимое каталога');
-    const binary=atob(file.content.replace(/\s/g,''));
-    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-    data=JSON.parse(new TextDecoder('utf-8').decode(bytes));
-   }else data=await response.json();
-   if(!data||!Array.isArray(data.movies)||!Array.isArray(data.series))throw Error('Некорректный формат каталога');
+   const data=await response.json();
+   if(!data||!Array.isArray(data.movies)||!Array.isArray(data.series))throw Error('неверный формат JSON');
+   console.info('YKTPULSE: каталог загружен, источник — '+candidate.name);
    return data;
+  }catch(error){
+   const reason=error.name==='AbortError'?'превышено время ожидания':(error.message||'ошибка сети');
+   failures.push(candidate.name+': '+reason);
+   console.warn('YKTPULSE: не сработал источник каталога '+candidate.name,error);
   }finally{clearTimeout(timer)}
  }
- const attempts=candidates.map(c=>readCandidate(c).catch(error=>{console.warn('YKTPULSE catalog source failed:',c.url,error);throw error}));
- try{return await Promise.any(attempts)}
- catch(error){console.error('Все источники каталога недоступны:',error);throw Error('Не удалось получить каталог из доступных источников')}
+ console.error('YKTPULSE: не удалось загрузить каталог',failures);
+ throw Error(failures.join('; '));
 }
 async function load(){
  const targets=['recommendationsGrid','moviesGrid','seriesGrid'];
