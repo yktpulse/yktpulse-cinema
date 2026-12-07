@@ -396,7 +396,8 @@ async function fetchCatalogData(){
  const candidates=[
   new URL('./data/catalog.json?updated='+encodeURIComponent(document.lastModified||''),document.baseURI).href,
   new URL('/yktpulse-cinema/data/catalog.json',location.origin).href,
-  'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json'
+  'https://raw.githubusercontent.com/yktpulse/yktpulse-cinema/main/data/catalog.json',
+  'https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/data/catalog.json'
  ];
  let lastError;
  for(const url of [...new Set(candidates)]){
