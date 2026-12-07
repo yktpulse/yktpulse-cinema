@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch public film-news and review RSS feeds for YKTPULSE Cinema."""
-import json, re, time, urllib.error
+import hashlib, json, re, time, urllib.error
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -111,6 +111,23 @@ def sort_key(item):
     try: return datetime.fromisoformat(item["published"].replace("Z","+00:00")).timestamp()
     except Exception: return 0
 unique.sort(key=sort_key, reverse=True)
+# Cache thumbnails locally so cards do not depend on remote hotlink permissions.
+image_dir=Path("assets/news"); image_dir.mkdir(parents=True,exist_ok=True)
+for item in unique[:60]:
+    remote=item.get("image","")
+    if not remote.startswith("https://"): item["image"]=""; continue
+    try:
+        req=Request(remote,headers={"User-Agent":"Mozilla/5.0 (compatible; YKTPULSE-Cinema/1.0)","Accept":"image/avif,image/webp,image/png,image/jpeg,*/*"})
+        with urlopen(req,timeout=12) as response:
+            content_type=response.headers.get("Content-Type","").split(";")[0].lower()
+            data=response.read(1_500_001)
+        if not content_type.startswith("image/") or len(data)>1_500_000: item["image"]=""; continue
+        ext={"image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif"}.get(content_type,".img")
+        filename=hashlib.sha256(remote.encode("utf-8")).hexdigest()[:20]+ext
+        (image_dir/filename).write_bytes(data)
+        item["image"]="./assets/news/"+filename
+    except Exception as exc:
+        print("IMAGE WARN:",remote,str(exc),flush=True); item["image"]=""
 payload={"updated_at":datetime.now(timezone.utc).isoformat(),"items":unique[:60],"sources":[{"name":f[0],"url":f[1],"category":f[2]} for f in FEEDS],"warnings":errors}
 out=Path("data/film-news.json"); out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
