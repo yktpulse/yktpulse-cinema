@@ -178,6 +178,19 @@ main{padding-top:28px}
 
 
 .mood-panel{padding:18px;border:1px solid #29445f;border-radius:18px;background:linear-gradient(130deg,#10263b,#101a2b 68%,#211b35)}.mood-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.mood-controls label{display:grid;gap:6px;color:#a9bbce;font-size:12px}.mood-controls .filter{min-height:42px}.mood-controls button{min-height:42px;padding:8px 18px}@media(max-width:600px){.mood-panel{padding:13px}.mood-controls{display:grid;grid-template-columns:1fr 1fr}.mood-controls label:first-child{grid-column:1/-1}.mood-controls button{grid-column:1/-1}}
+
+/* Unified YKTPULSE Cinema palette: remove leftover burgundy/purple surfaces */
+:root{--bg:#071321;--panel:#0d1d2e;--panel2:#14263a;--line:#29445f;--text:#f2f6fb;--muted:#a9bbce;--gold:#e5c27b;--red:#ff6677;--cyan:#39cbd5}
+body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 34%),radial-gradient(ellipse at 88% 48%,#15314a30,transparent 38%),linear-gradient(180deg,#071321,#0a1422 52%,#071321)!important}
+.live-results{background:#0d1d2e!important;border-color:#31516b!important;color:var(--text)}
+.live-result:hover{background:#17314a!important}
+.live-result small,.live-empty{color:var(--muted)!important}
+.quicknav a,.quicknav button,.filter,.news-filter,.save-tabs button,.save-actions button{background:#102238!important;border-color:#31516b!important;color:#dceaf5!important}
+.quicknav a:hover,.quicknav button:hover,.filter.active,.filter:hover,.news-filter.active,.news-filter:hover,.save-tabs button.active,.save-actions button.active{background:#16404a!important;border-color:#39cbd5!important;color:#e6fbff!important}
+.news-card,.tip-card,.install-guide,.install-guide-grid article,.how-it-works,.mood-panel,.discovery-section,.anime-section,.portal-value,.value-card,.steps-grid article,.catalog-controls{background:linear-gradient(145deg,#102338,#0d1d2e)!important;border-color:#29445f!important}
+.anime-section{background:linear-gradient(145deg,#14243b,#0d1d2e)!important}
+.news-type{border-color:#31516b!important;color:var(--muted)!important}
+.home-to-top{background:#0b1c2cef!important;border-color:var(--cyan)!important;color:var(--cyan)!important}
 </style>
 </head>
 <body>
