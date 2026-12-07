@@ -158,7 +158,7 @@ document.getElementById('newsModalClose').addEventListener('click',closeNewsArti
 document.getElementById('newsModal').addEventListener('click',e=>{if(e.target.id==='newsModal')closeNewsArticle()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNewsArticle()});
 function renderFilmNews(filter=filmNewsFilter){
- filmNewsFilter=filter;const el=document.getElementById('filmNewsGrid'),query=(document.getElementById('newsSearch')?.value||'').trim().toLocaleLowerCase('ru-RU');
+ filmNewsFilter=filter;const el=document.getElementById('filmNewsGrid');const query=String(document.getElementById('newsSearch')?.value||'').trim().toLocaleLowerCase('ru-RU');
  const matches=filmNewsItems.filter(x=>(filter==='all'||x.category===filter)&&(!query||[x.title,x.summary,x.source,x.category].join(' ').toLocaleLowerCase('ru-RU').includes(query))),items=matches.slice(0,filmNewsVisible);
  if(!items.length){el.innerHTML='<div class="news-state">'+(query?'По этому запросу публикаций не найдено.':'Публикаций в этой категории пока нет.')+'</div>';return}
  el.innerHTML=items.map(x=>{
