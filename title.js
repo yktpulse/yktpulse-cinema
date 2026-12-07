@@ -1,8 +1,9 @@
 (()=>{'use strict';
 const API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3',q=new URLSearchParams(location.search),root=document.getElementById('content');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const img=p=>p?'https://image.tmdb.org/t/p/w500'+p:'';
-const api=async p=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(API+p,{signal:controller.signal});if(!r.ok)throw Error('Ошибка загрузки данных ('+r.status+')');return await r.json()}catch(e){if(e.name==='AbortError')throw Error('Сервис отвечает слишком долго. Попробуй обновить страницу.');throw e}finally{clearTimeout(timer)}};
+const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
+const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
+const api=async p=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);try{const r=await fetch(API+p,{signal:controller.signal});if(!r.ok)throw Error('Ошибка загрузки данных ('+r.status+')');return await r.json()}catch(e){if(e.name==='AbortError')throw Error('Сервис отвечает слишком долго. Попробуй обновить страницу.');throw e}finally{clearTimeout(timer)}};
 const year=x=>(x.release_date||x.first_air_date||'').slice(0,4);
 const platformList=[['VK Видео','https://vk.com/video?q=','Поиск видеозаписей'],['YouTube','https://www.youtube.com/results?search_query=','Поиск видео'],['Rutube','https://rutube.ru/search/?query=','Поиск видео'],['Одноклассники Видео','https://ok.ru/video/search?st.query=','Поиск видео'],['Кинопоиск','https://www.kinopoisk.ru/index.php?kp_query=','Карточки и просмотр'],['Иви','https://www.ivi.ru/search/?q=','Каталог Иви'],['Okko','https://okko.tv/search?text=','Каталог Okko'],['Wink','https://wink.ru/search?query=','Каталог Wink'],['КИОН','https://kion.ru/search?query=','Каталог КИОН'],['START','https://start.ru/search?query=','Каталог START'],['PREMIER','https://premier.one/search?query=','Каталог PREMIER'],['Amediateka','https://amediateka.ru/search/?q=','Каталог Amediateka'],['Netflix','https://www.netflix.com/search?q=','Каталог Netflix']];
 function platformLinks(title,y){const query=title+(y?' '+y:'');return '<div class="platforms">'+platformList.map(([name,url,desc])=>'<a class="platform" href="'+esc(url+encodeURIComponent(query))+'" target="_blank" rel="noopener noreferrer"><span><b>'+esc(name)+'</b><small>'+esc(desc)+'</small></span><span>↗</span></a>').join('')+'</div>'}
@@ -49,33 +50,39 @@ async function loadRussianReviews(type,id){
 }
 function people(items,role){if(!items?.length)return '';return '<div class="people">'+items.slice(0,18).map(p=>'<div class="person"><b>'+esc(p.name||p.original_name)+'</b><small>'+esc(role(p))+'</small></div>').join('')+'</div>'}
 async function loadCatalogFallback(){
- const response=await fetch('./data/catalog.json?'+Date.now());
- if(!response.ok)throw Error('Каталог временно недоступен');
- const data=await response.json(),all=[...(data.movies||[]),...(data.series||[])],item=all.find(x=>String(x.id)===q.get('catalog')&&(!q.get('source')||x.source===q.get('source'))) || all.find(x=>String(x.id)===q.get('catalog'));
+ // Render the local, bundled catalogue immediately. Never leave a blank card
+ // while waiting for a third-party metadata proxy that may be unreachable.
+ const response=await fetch('./data/catalog.json',{cache:'force-cache'});
+ if(!response.ok)throw Error('Локальный каталог временно недоступен');
+ const data=await response.json(),all=[...(data.movies||[]),...(data.series||[])];
+ const item=all.find(x=>String(x.id)===q.get('catalog')&&(!q.get('source')||x.source===q.get('source'))) || all.find(x=>String(x.id)===q.get('catalog'));
  if(!item)throw Error('Запись не найдена в каталоге');
- const media=item.media_type==='tv'?'tv':'movie';
- let match=null;
- if(item.imdb_id){
-  try{
-   const found=await api('/find/'+encodeURIComponent(item.imdb_id)+'?'+new URLSearchParams({external_source:'imdb_id'}));
-   match=(media==='tv'?found.tv_results:found.movie_results)?.[0]||null;
-  }catch(e){}
- }
- if(!match){
-  const cleanTitle=String(item.title||'').replace(/\s*\((?:фильм|сериал)\)\s*$/i,'').trim();
-  try{
-   const params=new URLSearchParams({query:cleanTitle,language:'ru-RU',include_adult:'false',page:'1'});
-   const results=await api('/search/multi?'+params);
-   const normalize=v=>String(v||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
-   const candidates=(results.results||[]).filter(x=>x.media_type===media&&normalize(x.title||x.name)===normalize(cleanTitle));
-   match=candidates.sort((a,b)=>Math.abs(Number(year(a)||item.year)-Number(item.year||year(a)||0))-Math.abs(Number(year(b)||item.year)-Number(item.year||year(b)||0)))[0]||null;
-  }catch(e){}
- }
- if(match){
-  history.replaceState(null,'','?type='+media+'&id='+match.id);
-  try{return await loadTitle(media,match.id,item)}catch(e){renderFallback(item);return}
- }
  renderFallback(item);
+ const media=item.media_type==='tv'?'tv':'movie';
+ // Enrichment is optional and happens only after the usable local card is visible.
+ (async()=>{
+  let match=null;
+  if(item.imdb_id){
+   try{
+    const found=await api('/find/'+encodeURIComponent(item.imdb_id)+'?'+new URLSearchParams({external_source:'imdb_id'}));
+    match=(media==='tv'?found.tv_results:found.movie_results)?.[0]||null;
+   }catch(e){}
+  }
+  if(!match){
+   const cleanTitle=String(item.title||'').replace(/\\s*\\((?:фильм|сериал)\\)\\s*$/i,'').trim();
+   try{
+    const params=new URLSearchParams({query:cleanTitle,language:'ru-RU',include_adult:'false',page:'1'});
+    const results=await api('/search/multi?'+params);
+    const normalize=v=>String(v||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+    const candidates=(results.results||[]).filter(x=>x.media_type===media&&normalize(x.title||x.name)===normalize(cleanTitle));
+    match=candidates.sort((a,b)=>Math.abs(Number(year(a)||item.year)-Number(item.year||year(a)||0))-Math.abs(Number(year(b)||item.year)-Number(item.year||year(b)||0)))[0]||null;
+   }catch(e){}
+  }
+  if(match){
+   history.replaceState(null,'','?type='+media+'&id='+match.id);
+   try{await loadTitle(media,match.id,item)}catch(e){/* keep the already rendered local card */}
+  }
+ })();
 }
 function renderFallback(x){root.className='';root.innerHTML='<section class="hero">'+(x.poster?'<img class="poster" src="'+esc(x.poster)+'" alt="">':'')+'<div><div class="eyebrow">'+(x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(x.year||'')+'</div><h1>'+esc(x.title)+'</h1><div class="meta">'+(x.rating?'★ '+x.rating+' · '+esc(x.rating_source||'Рейтинг'):'Рейтинг не указан')+'</div><p class="overview">'+esc(x.overview||'Описание отсутствует.')+'</p><div class="facts">'+(x.genres||[]).map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div></div></section><section class="block"><h2>Где искать просмотр</h2>'+platformLinks(x.title,x.year)+'</section><section class="block"><h2>Создатели</h2>'+people((x.directors||[]).map(name=>({name})),()=>'Режиссёр')+'</section><section class="block"><h2>В ролях</h2>'+people((x.cast||[]).map(name=>({name})),()=>'Актёр')+'</section><p class="footnote">Подробная запись в TMDB пока не найдена. Сведения выше взяты из локального каталога. Ссылки открывают поиск по названию и не подтверждают доступность публикации.</p>'}
 function inlineWatchMarkup(title,y){
@@ -144,7 +151,7 @@ async function loadTitle(type,id,fallback){
  const tv=type==='tv',endpoint=tv?'tv/':'movie/';
  const x=await api('/'+endpoint+id+'?'+new URLSearchParams({language:'ru-RU'}));
  const title=x.title||x.name||fallback?.title||'Без названия',poster=img(x.poster_path)||fallback?.poster||'',genres=(x.genres||[]).map(g=>g.name),countries=(x.production_countries||[]).map(c=>c.name),companies=(x.production_companies||[]).map(c=>c.name),runtime=tv?(x.episode_run_time||[]).filter(Boolean).join('–')+' мин/серия':(x.runtime?x.runtime+' мин':'');
- const facts=[...genres,...countries,runtime,x.status].filter(Boolean),backdrop=x.backdrop_path?'https://image.tmdb.org/t/p/w780'+x.backdrop_path:'';
+ const facts=[...genres,...countries,runtime,x.status].filter(Boolean),backdrop=x.backdrop_path?IMAGE_PROXY+'/w780'+x.backdrop_path:'';
  root.className='';
  root.innerHTML='<section class="hero" style="'+(backdrop?'background-image:linear-gradient(90deg,rgba(7,19,33,.96),rgba(7,19,33,.82)),url('+esc(backdrop)+');background-size:cover;background-position:center':'')+'">'+(poster?'<img class="poster" loading="eager" fetchpriority="high" src="'+esc(poster)+'" alt="'+esc(title)+'">':'')+'<div><div class="eyebrow">'+(tv?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(year(x)||'Год не указан')+'</div><h1>'+esc(title)+'</h1><div class="meta">'+(x.vote_average?'★ '+Number(x.vote_average).toFixed(1)+' / 10 · ':'Рейтинг не указан · ')+'TMDB'+(x.vote_count?' · '+Number(x.vote_count).toLocaleString('ru-RU')+' оценок':'')+'</div><p class="overview">'+esc(x.overview||fallback?.overview||'Описание на русском пока отсутствует.')+'</p><div class="facts">'+facts.map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+'</div>'+(tv?'<p class="muted">Сезонов: '+(x.number_of_seasons||'—')+' · Серий: '+(x.number_of_episodes||'—')+'</p>':'')+'<p><a class="tmdb-link" href="https://www.themoviedb.org/'+endpoint+id+'" target="_blank" rel="noopener noreferrer">Открыть на TMDB ↗</a></p><div class="save-actions" id="saveActions" aria-label="Мои списки"><span class="save-hint">Добавь фильм или сериал в свой список:</span></div></div></section><section class="block" id="trailerBlock"><h2>Трейлер</h2><p class="block-sub">Официальный трейлер, если он доступен в TMDB</p><div id="trailerContent"><p class="muted">Загрузим трейлер отдельно, чтобы карточка открылась быстрее…</p></div></section>'+inlineWatchMarkup(title,year(x))+'<section class="block"><h2>Поиск на видеоплощадках</h2><p class="block-sub">Поиск по названию'+(year(x)?' и году выпуска':'')+'. Проверяй, что публикация официальная и доступна в твоём регионе.</p>'+platformLinks(title,year(x))+'</section><section class="block"><h2>Мои расширения</h2><p class="block-sub">Поиск по названию через подключённые тобой источники.</p>'+customExtensionLinks(title,year(x))+'</section><section class="block" id="creditsBlock"><h2>'+(tv?'Создатели и актёры':'Режиссёр и актёры')+'</h2><p class="muted">Загружаем сведения о съёмочной группе…</p></section>'+(companies.length?'<section class="block"><h2>Производство</h2><p class="muted">'+companies.map(esc).join(' · ')+'</p></section>':'')+(tv?'<section class="block"><h2>Сезоны и серии</h2><p class="block-sub">Выбери сезон, чтобы открыть список эпизодов и их описания.</p><div class="season-controls" id="seasonControls"></div><div id="episodes" class="episodes"><p class="muted">Загружаем сезоны…</p></div></section>':'')+criticsAwardsMarkup(title,year(x),'',tv?'tv':'movie')+'<p class="footnote">Метаданные и рейтинг: The Movie Database (TMDB). Доступность платформ: TMDB/JustWatch. Видеоплагины подключаются отдельно; YKTPULSE не хранит видеозаписи на своём сервере.</p>';
  renderSaveButtons({id:String(id),type,title,year:year(x),poster,source:'tmdb'});
