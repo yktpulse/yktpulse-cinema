@@ -47,7 +47,7 @@ export default {async fetch(request){
    if(!PD_MARK.test(license))return null;
    const files=Array.isArray(meta.files)?meta.files:[];
    if(!files.some(file=>VIDEO_FORMAT.test(String(file.format||""))&&!String(file.name||"").startsWith("__")))return null;
-   const title=String(meta?.metadata?.title||doc.title||doc.identifier).slice(0,220),year=String(meta?.metadata?.year||doc.year||"").slice(0,4);
+   const title=String(meta?.metadata?.title||doc.title||doc.identifier).slice(0,220),year=String(meta?.metadata?.year||doc.year||"").slice(0,4);if(clean(title)!==normalized||(requestedYear&&year&&year!==requestedYear))return null;
    return {identifier:doc.identifier,title,year,license,match:clean(title)===normalized?"Точное совпадение":(requestedYear&&year===requestedYear?"Совпадает год":"Проверено по названию"),playerUrl:"https://archive.org/embed/"+encodeURIComponent(doc.identifier),itemUrl:"https://archive.org/details/"+encodeURIComponent(doc.identifier)};
   });
   const results=checked.filter(Boolean).sort((a,b)=>Number(!!requestedYear&&b.year===requestedYear)-Number(!!requestedYear&&a.year===requestedYear)).slice(0,8);
