@@ -72,7 +72,7 @@ def fetch(feed):
             el=item.find("{http://www.w3.org/2005/Atom}link")
             if el is not None: link=el.attrib.get("href","")
         desc=child_text(item, ["description", "{http://www.w3.org/2005/Atom}summary", "{http://purl.org/rss/1.0/modules/content/}encoded"])
-        desc=plain(desc)[:360]
+        desc=plain(desc)[:900]
         date=child_text(item, ["pubDate", "{http://www.w3.org/2005/Atom}published", "{http://www.w3.org/2005/Atom}updated"])
         image=""
         enclosure=item.find("enclosure")
