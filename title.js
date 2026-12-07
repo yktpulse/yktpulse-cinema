@@ -176,7 +176,7 @@ async function loadTitle(type,id,fallback){
   api('/'+endpoint+id+'/external_ids')
  ]);
  const credits=requests[0].status==='fulfilled'?requests[0].value:{},providers=requests[1].status==='fulfilled'?requests[1].value:null,external=requests[2].status==='fulfilled'?requests[2].value:{};
- if(providers)setupInlinePlayer(providers,title,tv?'tv':'movie',year(x),x.original_title||x.original_name||title);
+ if(providers)setupInlinePlayer(providers,title,tv?'tv':'movie',year(x),x.original_title||x.original_name||title,id);
  const cast=tv?(credits.cast||[]):(credits.cast||[]),crew=tv?(credits.crew||[]):(credits.crew||[]),directors=tv?(x.created_by||crew.filter(p=>p.job==='Creator'||p.job==='Executive Producer').slice(0,5)):crew.filter(p=>p.job==='Director');
  const creditHost=document.getElementById('creditsBlock');
  if(creditHost)creditHost.innerHTML='<h2>'+(tv?'Создатели и актёры':'Режиссёр и актёры')+'</h2>'+(directors.length?'<h3>'+(tv?'Создатели':'Режиссёр')+'</h3>'+people(directors,p=>p.job||'Создатель'):'')+(cast.length?'<h3>В ролях</h3>'+people(cast.slice(0,20),p=>p.character||'Актёр'):'')+(!directors.length&&!cast.length?'<p class="muted">Сведения о съёмочной группе пока недоступны.</p>':'');
