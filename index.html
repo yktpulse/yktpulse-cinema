@@ -410,7 +410,7 @@ async function fetchCatalogData(){
    if(candidate.github){
     const file=await response.json();
     if(!file.content||file.encoding!=='base64')throw Error('GitHub API не вернул содержимое каталога');
-    const binary=atob(file.content.replace(/\\s/g,''));
+    const binary=atob(file.content.replace(/\s/g,''));
     const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
     data=JSON.parse(new TextDecoder('utf-8').decode(bytes));
    }else data=await response.json();
