@@ -7,6 +7,10 @@ on:
       - ".github/workflows/lampa-build-check.yml"
       - "lampa-runtime/**"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/lampa-build-check.yml"
 
 permissions:
   contents: read
