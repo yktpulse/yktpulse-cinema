@@ -1,97 +1,117 @@
 /**
- * YKTPULSE Cinema — legal open-film discovery API
- * Searches Internet Archive items explicitly marked Public Domain.
- * It does not proxy, download, or retransmit video bytes: playback stays
- * in Internet Archive's own embeddable player.
+ * YKTPULSE Cinema — legal public-domain video discovery.
+ * Finds Internet Archive films with Public Domain Mark metadata.
+ * Playback is embedded from Internet Archive; this Worker never proxies
+ * or retransmits third-party video bytes.
  */
 const ORIGIN = "https://yktpulse.github.io";
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
-  "cache-control": "public, max-age=300"
+  "cache-control": "public, max-age=180"
 };
-const PD_MARK = /creativecommons\.org\/publicdomain\/mark\/1\.0|creativecommons\.org\/licenses\/publicdomain/i;
-const VIDEO_FORMAT = /mpeg4|h\.264|h264|matroska|quicktime|webm|mpeg movie/i;
-
-function response(data, status=200) {
-  return new Response(JSON.stringify(data), {status, headers: JSON_HEADERS});
-}
-function cors(headers, origin) {
-  const h = new Headers(headers);
+const PD_MARK = /creativecommons\\.org\\/(?:publicdomain\\/mark\\/1\\.0|licenses\\/publicdomain)/i;
+const VIDEO_FORMAT = /mpeg4|h\\.?264|matroska|quicktime|webm|mpeg movie|avi/i;
+const clean = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ru")
+  .replace(/[ё]/g, "е").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+function response(data, status=200, origin="") {
+  const headers = new Headers(JSON_HEADERS);
   if (origin === ORIGIN) {
-    h.set("access-control-allow-origin", ORIGIN);
-    h.set("vary", "Origin");
-    h.set("access-control-allow-methods", "GET, OPTIONS");
-    h.set("access-control-allow-headers", "Content-Type");
+    headers.set("access-control-allow-origin", ORIGIN);
+    headers.set("vary", "Origin");
+    headers.set("access-control-allow-methods", "GET, OPTIONS");
+    headers.set("access-control-allow-headers", "Content-Type");
   }
-  return h;
+  return new Response(JSON.stringify(data), {status, headers});
+}
+async function mapLimit(items, limit, fn) {
+  const out = [];
+  let next = 0;
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, async () => {
+    while (next < items.length) {
+      const i = next++;
+      try { out[i] = await fn(items[i]); } catch (_) { out[i] = null; }
+    }
+  }));
+  return out;
 }
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
-      return new Response(null, {status:204, headers:cors({
+      return new Response(null, {status:204, headers:{
         "access-control-allow-origin": origin === ORIGIN ? ORIGIN : "null",
         "access-control-allow-methods":"GET, OPTIONS",
         "access-control-allow-headers":"Content-Type",
         "access-control-max-age":"86400",
         "vary":"Origin"
-      }, origin)});
+      }});
     }
-    if (origin && origin !== ORIGIN) return response({error:"Origin not allowed"},403);
+    if (origin && origin !== ORIGIN) return response({error:"Origin not allowed"},403,origin);
+    if (request.method !== "GET") return response({error:"Method not allowed"},405,origin);
     if (url.pathname === "/health") {
-      const r=response({ok:true,service:"YKTPULSE Cinema Open Film Search",source:"Internet Archive",mode:"public-domain-only"});
-      return new Response(r.body,{status:r.status,headers:cors(r.headers,origin)});
+      return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed"},200,origin);
     }
-    if (url.pathname !== "/search" || request.method !== "GET") {
-      const r=response({error:"Not found"},404);
-      return new Response(r.body,{status:r.status,headers:cors(r.headers,origin)});
-    }
-    const query=(url.searchParams.get("q")||"").trim().replace(/[\u0000-\u001f]/g," ").slice(0,100);
-    if (query.length < 2) {
-      const r=response({error:"Введите название минимум из двух символов"},400);
-      return new Response(r.body,{status:r.status,headers:cors(r.headers,origin)});
-    }
+    if (url.pathname !== "/search") return response({error:"Not found",hint:"Use /search?q=Film+title&year=1927"},404,origin);
+
+    const query=(url.searchParams.get("q")||"").replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,100);
+    const requestedYear=(url.searchParams.get("year")||"").match(/^(18|19|20)\\d{2}$/)?.[0] || "";
+    const normalized=clean(query);
+    const tokens=normalized.split(" ").filter(Boolean);
+    if (tokens.length === 0) return response({error:"Введите название фильма"},400,origin);
+
     try {
-      const terms=query.split(/\s+/).filter(Boolean).map(x=>x.replace(/[^\p{L}\p{N}'-]/gu,"")).filter(Boolean);
-      if (!terms.length) throw new Error("Некорректный запрос");
-      const titleQuery=terms.map(x=>'title:'+JSON.stringify(x)).join(" AND ");
-      const q='mediatype:movies AND licenseurl:http*publicdomain* AND ('+titleQuery+')';
+      // Search exact phrase first; the local relevance check below prevents
+      // broad token matches such as "General Mills" for "The General".
+      const phrase='mediatype:movies AND title:' + JSON.stringify(query) + ' AND licenseurl:http*publicdomain*';
       const apiUrl=new URL("https://archive.org/advancedsearch.php");
-      apiUrl.searchParams.set("q",q);
-      for (const f of ["identifier","title","year","licenseurl","description"]) apiUrl.searchParams.append("fl[]",f);
-      apiUrl.searchParams.set("rows","12");
+      apiUrl.searchParams.set("q",phrase);
+      for (const field of ["identifier","title","year","licenseurl"]) apiUrl.searchParams.append("fl[]",field);
+      apiUrl.searchParams.set("rows","50");
       apiUrl.searchParams.set("page","1");
       apiUrl.searchParams.set("output","json");
-      const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.0"}});
+      const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.1"}});
       if(!search.ok) throw new Error("Internet Archive search unavailable ("+search.status+")");
-      const payload=await search.json();
-      const docs=payload?.response?.docs||[];
-      const results=[];
-      for (const doc of docs.slice(0,8)) {
-        if(!doc.identifier) continue;
+      const docs=(await search.json())?.response?.docs||[];
+      const relevant=docs.map(doc=>{
+        const title=String(doc.title||"");
+        const candidate=clean(title);
+        const exact=candidate===normalized;
+        const hasAll=tokens.every(token=>candidate.split(" ").includes(token));
+        const score=(exact?100:hasAll?50:0) - (requestedYear && String(doc.year||"")===requestedYear ? 0 : 1);
+        return {...doc,_score:score};
+      }).filter(doc=>doc._score>0)
+        .sort((a,b)=>b._score-a._score)
+        .slice(0,20);
+
+      const checked=await mapLimit(relevant,6,async doc=>{
+        if(!doc.identifier) return null;
         const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(doc.identifier),{headers:{"accept":"application/json"}});
-        if(!mr.ok) continue;
+        if(!mr.ok) return null;
         const meta=await mr.json();
         const license=String(meta?.metadata?.licenseurl||doc.licenseurl||"");
-        if(!PD_MARK.test(license)) continue;
+        if(!PD_MARK.test(license)) return null;
         const files=Array.isArray(meta.files)?meta.files:[];
-        const playable=files.some(f=>VIDEO_FORMAT.test(String(f.format||"")) && !String(f.name||"").startsWith("__"));
-        if(!playable) continue;
-        results.push({
-          identifier:doc.identifier,
-          title:String(doc.title||meta?.metadata?.title||doc.identifier).slice(0,220),
-          year:String(doc.year||meta?.metadata?.year||"").slice(0,12),
-          license,
+        const playable=files.some(file=>VIDEO_FORMAT.test(String(file.format||"")) && !String(file.name||"").startsWith("__"));
+        if(!playable) return null;
+        const title=String(meta?.metadata?.title||doc.title||doc.identifier).slice(0,220);
+        const year=String(meta?.metadata?.year||doc.year||"").slice(0,4);
+        const exact=clean(title)===normalized;
+        const yearMatch=!!(requestedYear && year===requestedYear);
+        return {
+          identifier:doc.identifier,title,year,license,
+          match:exact?"Точное совпадение":(yearMatch?"Совпадает год":"Проверено по названию"),
           playerUrl:"https://archive.org/embed/"+encodeURIComponent(doc.identifier),
           itemUrl:"https://archive.org/details/"+encodeURIComponent(doc.identifier)
-        });
-      }
-      const r=response({query,source:"Internet Archive",licensePolicy:"Public Domain Mark only",results});
-      return new Response(r.body,{status:r.status,headers:cors(r.headers,origin)});
-    } catch (error) {
-      const r=response({error:"Не удалось выполнить поиск открытых фильмов",detail:String(error?.message||error)},502);
-      return new Response(r.body,{status:r.status,headers:cors(r.headers,origin)});
+        };
+      });
+      const results=checked.filter(Boolean).sort((a,b)=>
+        Number(clean(b.title)===normalized)-Number(clean(a.title)===normalized) ||
+        Number(!!requestedYear && b.year===requestedYear)-Number(!!requestedYear && a.year===requestedYear)
+      ).slice(0,8);
+      return response({query,year:requestedYear||null,source:"Internet Archive",licensePolicy:"Public Domain Mark only",results},200,origin);
+    } catch(error) {
+      return response({error:"Не удалось выполнить поиск открытых фильмов",detail:String(error?.message||error)},502,origin);
     }
   }
 };
