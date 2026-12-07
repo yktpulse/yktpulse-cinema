@@ -27,13 +27,6 @@ export default {
       return new Response("Method not allowed", { status: 405, headers: cors });
     }
 
-    if (!env.TMDB_TOKEN) {
-      return new Response(JSON.stringify({ error: "TMDB_TOKEN is not configured" }), {
-        status: 503,
-        headers: { ...cors, "Content-Type": "application/json" }
-      });
-    }
-
     const incoming = new URL(request.url);
     const path = incoming.pathname;
 
@@ -64,6 +57,13 @@ export default {
 
     if (!allowed) {
       return new Response("Endpoint not allowed", { status: 404, headers: cors });
+    }
+
+    if (!env.TMDB_TOKEN) {
+      return new Response(JSON.stringify({ error: "TMDB_TOKEN is not configured" }), {
+        status: 503,
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
     }
 
     const target = new URL("https://api.themoviedb.org" + path);
