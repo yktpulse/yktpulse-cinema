@@ -139,6 +139,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
       url:payload.url,
       type:payload.type||'auto',
       title:payload.title||ctx.title,
+      poster:document.querySelector('.poster')?.src||'',
       quality:payload.quality||'',
       subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]
      });
@@ -213,8 +214,8 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  }
  region.addEventListener('change',()=>{try{localStorage.setItem('yktpulseCinemaRegionV1',region.value)}catch(e){}});
  searchButton?.addEventListener('click',runSearch);
- prompt.textContent='Подключаем источники…';
- runSearch();
+ prompt.textContent='Готово к поиску источников';
+ caption.textContent='Нажми «Найти источники», чтобы открыть подключённые видеоплагины Lampa.';
 }
 async function loadTitle(type,id,fallback){
  const tv=type==='tv',endpoint=tv?'tv/':'movie/';
