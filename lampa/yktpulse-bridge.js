@@ -197,45 +197,58 @@
 
     var activityInitAttempted = false;
 
-    function ensureActivityReady() {
+    function unwrapElement(value) {
+        if (!value) return null;
+        if (value.nodeType === 1) return value;
+        if (value[0] && value[0].nodeType === 1) return value[0];
+        if (typeof value.get === 'function') {
+            var first = value.get(0);
+            if (first && first.nodeType === 1) return first;
+        }
+        return null;
+    }
+
+    function getActivitySlides() {
         var activity = window.Lampa && Lampa.Activity;
-        if (!activity || typeof activity.init !== 'function' || typeof activity.render !== 'function') return false;
+        if (!activity || typeof activity.render !== 'function') return null;
+        var rendered = unwrapElement(activity.render());
+        if (rendered) {
+            var slides = rendered.querySelector('.activitys__slides');
+            if (slides) return { root: rendered, slides: slides };
+        }
+        var mounted = document.querySelector('.activitys');
+        var mountedSlides = mounted && mounted.querySelector('.activitys__slides');
+        return mountedSlides ? { root: mounted, slides: mountedSlides } : null;
+    }
 
-        // Activity.push() writes to a private "slides" reference inside Lampa.
-        // A matching element elsewhere in the DOM is not proof that this
-        // internal reference belongs to the currently active Activity module.
-        var rendered = activity.render();
-        var slides = rendered && typeof rendered.querySelector === 'function'
-            ? rendered.querySelector('.activitys__slides') : null;
+    function ensureActivityReady(forceInit) {
+        var activity = window.Lampa && Lampa.Activity;
+        if (!activity || typeof activity.init !== 'function' || typeof activity.render !== 'function') {
+            throw new Error('Модуль Activity Lampa недоступен');
+        }
 
-        if (!slides) {
-            if (activityInitAttempted) return false;
-            activityInitAttempted = true;
+        var state = getActivitySlides();
+        if (!state || forceInit) {
             try {
                 activity.init();
-                rendered = activity.render();
-                slides = rendered && typeof rendered.querySelector === 'function'
-                    ? rendered.querySelector('.activitys__slides') : null;
             } catch (error) {
-                console.error('YKTPULSE: player activity initialization failed', error);
-                return false;
+                console.warn('YKTPULSE: Activity.init failed', error);
             }
+            state = getActivitySlides();
         }
 
-        if (!rendered || !slides) return false;
+        if (!state || !state.slides) {
+            throw new Error('Lampa не создала контейнер Activity для запуска источника');
+        }
 
-        // If a stale activity shell exists, mount the exact element returned
-        // by Activity.render(); its slides node is the one Activity.push uses.
         var current = document.querySelector('.activitys');
-        if (current !== rendered) {
-            if (current && current.parentNode) {
-                current.parentNode.replaceChild(rendered, current);
-            } else {
-                (document.querySelector('#app') || document.body).appendChild(rendered);
-            }
+        if (current && current !== state.root && current.parentNode) {
+            current.parentNode.replaceChild(state.root, current);
+        } else if (!state.root.isConnected) {
+            (document.querySelector('#app') || document.body).appendChild(state.root);
         }
 
-        return rendered.querySelector('.activitys__slides') === slides;
+        return true;
     }
 
     function launchPlugin(index) {
