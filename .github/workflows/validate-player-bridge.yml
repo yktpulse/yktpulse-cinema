@@ -35,16 +35,33 @@ jobs:
           node --check title.js
           node --check live-search.js
           node --check lampa/yktpulse-bridge.js
-      - name: Verify no unreviewed Lampa JavaScript is auto-installed
+      - name: Verify the requested Lampa plugin allowlist and diagnostics
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          source = Path("lampa/index.html").read_text()
-          if "YKTPULSE_LAMPA_PLUGINS" in source:
-              raise SystemExit("Unreviewed third-party plugin auto-installation must stay disabled.")
-          if "function ensurePluginsInstalled() { return; }" not in source:
-              raise SystemExit("Expected safe no-op plugin installer is missing.")
-          print("Unreviewed third-party Lampa JavaScript is not auto-installed.")
+          bridge = Path("lampa/yktpulse-bridge.js").read_text()
+          core = Path("player-core.js").read_text()
+          expected = [
+              "https://bylampa.github.io/cinema.js",
+              "https://lampa.stream/modss",
+              "https://nb557.github.io/plugins/online_mod.js",
+              "https://showy.online/m.js",
+              "https://llpp.in/v/vod.js",
+              "https://nb557.github.io/plugins/free.js",
+              "https://num.jac-red.ru/plugin/nmprs.js",
+              "https://smotret24.ru/online.js",
+              "https://and7ey.github.io/lampa/synology_nas.js",
+          ]
+          missing = [url for url in expected if url not in bridge]
+          if missing:
+              raise SystemExit("Missing requested plugin URLs: " + ", ".join(missing))
+          if "Lampa.Plugins.add({ url: item.url, status: 1 })" not in bridge:
+              raise SystemExit("Lampa's official Plugins API is not used.")
+          if "item.status === 'blocked'" not in bridge:
+              raise SystemExit("Blocked plugin status is not reported.")
+          if "pluginStatuses" not in bridge or "pluginStatuses" not in core:
+              raise SystemExit("Per-plugin diagnostics are not passed to the cinema UI.")
+          print("All nine requested URLs are tracked; the upstream-blocked URL is not force-loaded.")
           PY
       - name: Check player scripts and source discovery
         run: |
