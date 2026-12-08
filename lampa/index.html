@@ -121,6 +121,7 @@
             { name: 'Synology NAS', url: 'https://and7ey.github.io/lampa/synology_nas.js' }
         ];
         window.__YKTPULSE_LAMPA_PLUGIN_CONFIG = YKTPULSE_LAMPA_PLUGINS;
+        window.__YKTPULSE_LAMPA_BLOCKED_PLUGINS = [{ name: 'Cinema', url: 'https://bylampa.github.io/cinema.js', reason: 'bylampa.github.io находится в чёрном списке Lampa' }];
 
         function ensurePluginsInstalled() {
             var manager = window.Lampa && Lampa.Plugins;
