@@ -308,8 +308,22 @@
         if (announce() || attempts >= 60) {
             clearInterval(timer);
             if (attempts >= 60 && !readySent) {
+                var pluginManager = window.Lampa && Lampa.Plugins;
+                var activityModule = window.Lampa && Lampa.Activity;
                 send('YKT_LAMPA_ERROR', {
-                    message: 'Не удалось получить состояние видеоплагинов Lampa. Проверь доступность расширений и повтори попытку.'
+                    message: 'Не удалось получить состояние видеоплагинов Lampa.',
+                    diagnostics: {
+                        appready: !!window.appready,
+                        lampaPresent: !!window.Lampa,
+                        pluginsPresent: !!pluginManager,
+                        pluginGet: !!(pluginManager && typeof pluginManager.get === 'function'),
+                        pluginAdd: !!(pluginManager && typeof pluginManager.add === 'function'),
+                        pluginLoaded: !!(pluginManager && typeof pluginManager.loaded === 'function'),
+                        pluginAwaits: !!(pluginManager && typeof pluginManager.awaits === 'function'),
+                        activityPresent: !!activityModule,
+                        manifestPresent: !!(window.Lampa && Lampa.Manifest),
+                        elapsedMs: Date.now() - startedAt
+                    }
                 });
             }
         }
