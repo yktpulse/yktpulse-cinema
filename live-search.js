@@ -40,19 +40,25 @@ function russianLayout(q){
  if(!letters||/[а-яё]/i.test(q)||/https?:|@/.test(q))return '';
  return Array.from(q).map(ch=>{const low=ch.toLowerCase(),ru=enToRu[low];return ru?(ch===ch.toUpperCase()?ru.toUpperCase():ru):ch}).join('');
 }
-async function search(q,n){
- const cacheKey=q.toLocaleLowerCase('ru').trim(),cached=resultCache.get(cacheKey);if(cached&&Date.now()-cached.time<120000){renderSearchResults(cached.data,q,n);return}
+async function search(q,n,controller){
+ const cacheKey=q.toLocaleLowerCase('ru').trim(),cached=resultCache.get(cacheKey);
+ if(cached&&Date.now()-cached.time<120000){if(n===seq)renderSearchResults(cached.data,q,n);return}
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),terms=[q];
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
  msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
+ const timeout=setTimeout(()=>controller.abort(),9000);
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
-  const responses=await Promise.all([...new Set(terms)].map(term=>api('/search/multi?'+params(term),activeController?.signal).catch(()=>null)));
+  const responses=await Promise.all([...new Set(terms)].map(term=>api('/search/multi?'+params(term),controller.signal)));
   if(n!==seq)return;
-  resultCache.set(q.toLocaleLowerCase('ru').trim(),{time:Date.now(),data:responses});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
+  resultCache.set(cacheKey,{time:Date.now(),data:responses});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
   renderSearchResults(responses,q,n);
- }catch(e){if(n===seq&&e.name!=='AbortError')msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'))}
+ }catch(e){
+  if(n!==seq)return;
+  if(e.name==='AbortError')msg('Поиск не ответил за 9 секунд. Проверь соединение и попробуй ещё раз.');
+  else msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'));
+ }finally{clearTimeout(timeout);if(activeController===controller)activeController=null}
 }
 function renderSearchResults(responses,q,n){
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path)),merged=[],seen=new Set();responses.forEach(response=>unpack(response).forEach(item=>{const key=item.media_type+':'+item.id;if(!seen.has(key)){seen.add(key);merged.push(item)}}));if(koreanSubstitute){const korean=merged.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));merged.splice(0,merged.length,...korean.sort((a,b)=>(b.popularity||0)-(a.popularity||0)),...merged.filter(x=>!korean.includes(x)))}const items=merged.filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=merged.filter(x=>x.media_type==='person');panel.innerHTML='';if(converted&&items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(h)}if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent=koreanSubstitute?'Южнокорейские дорамы и другие совпадения':'Фильмы и сериалы';panel.appendChild(h);items.slice(0,14).forEach(addRow)}if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}panel.classList.add('open')
@@ -61,6 +67,23 @@ function discoveryBlock(title,year){const q='"'+title+'"'+(year?' '+year:'')+' �
 function providersBlock(data,title,year){const r=data?.results?.RU;const groups=r?[['Подписка',r.flatrate],['Бесплатно',r.free],['С рекламой',r.ads],['Аренда',r.rent],['Покупка',r.buy]]:[];const body=groups.filter(g=>g[1]?.length).map(([name,list])=>'<div style="margin:12px 0"><b>'+name+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+list.map(p=>'<span style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #4a3441;border-radius:9px;background:#241923">'+(p.logo_path?'<img src="'+esc(img(p.logo_path))+'" style="width:22px;height:22px;object-fit:contain" alt="">':'')+esc(p.provider_name)+'</span>').join('')+'</div></div>').join('');return '<div class="detail-section"><h3>Где смотреть в России</h3>'+(body||'<p class="note">TMDB не нашла подтверждённые предложения для России. Ниже можно отдельно поискать название на видеоплощадках.</p>')+(r?.link?'<p><a class="btn btn-primary" href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть варианты просмотра ↗</a></p>':'')+'<p class="note">Данные о подписке, аренде и покупке предоставляются TMDB/JustWatch и могут меняться.</p></div>'+discoveryBlock(title,year)}
 async function openTitle(item){const type=item.media_type==='tv'?'tv':'movie';location.href='title.html?type='+type+'&id='+encodeURIComponent(item.id)}
 
-input.addEventListener('input',()=>{clearTimeout(timer);const q=input.value.trim();if(activeController)activeController.abort();if(q.length<2){panel.classList.remove('open');return}const n=++seq;timer=setTimeout(()=>search(q,n),220)});
+function scheduleSearch(immediate){
+ clearTimeout(timer);
+ const q=input.value.trim();
+ if(activeController){activeController.abort();activeController=null}
+ if(q.length<2){seq++;panel.classList.remove('open');return}
+ const n=++seq,controller=new AbortController();activeController=controller;
+ const run=()=>{if(n===seq&&!controller.signal.aborted)search(q,n,controller)};
+ if(immediate)run();else timer=setTimeout(run,180);
+}
+input.addEventListener('input',()=>scheduleSearch(false));
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scheduleSearch(true)}});
+input.setAttribute('autocomplete','off');
+input.setAttribute('autocorrect','off');
+input.setAttribute('autocapitalize','none');
+input.setAttribute('spellcheck','false');
+const mobileSearchStyle=document.createElement('style');
+mobileSearchStyle.textContent='@media(max-width:560px){.live-results{position:fixed!important;top:calc(env(safe-area-inset-top) + 58px)!important;left:10px!important;right:10px!important;width:auto!important;max-height:min(58vh,calc(100dvh - 135px))!important;z-index:100!important;border-radius:12px!important}.live-result{min-height:76px}.live-result img,.live-poster-fallback{width:44px;height:62px}}';
+document.head.appendChild(mobileSearchStyle);
 document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))panel.classList.remove('open')});
 })();
