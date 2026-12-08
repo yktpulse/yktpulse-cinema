@@ -67,7 +67,7 @@ function ensureLampa(context){
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.style.cssText='position:fixed;left:-12000px;top:0;width:1280px;height:720px;opacity:0;pointer-events:none;border:0;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не передала итоговый статус расширений за 16 секунд.'))}},16000);
