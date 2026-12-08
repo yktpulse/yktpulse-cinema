@@ -4,7 +4,7 @@ const OPEN_VIDEO_API='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev
 const $=id=>document.getElementById(id);
 const LAMPA_ORIGIN='https://yktpulse.github.io';
 const LAMPA_BASE=new URL('./lampa/',document.baseURI).href;
-let lampaFrame=null,lampaReadyPromise=null,lampaResolve=null,lampaReject=null,lampaReadyTimer=null,lampaPlugins=[],lampaContext=null;
+let lampaFrame=null,lampaReadyPromise=null,lampaResolve=null,lampaReject=null,lampaReadyTimer=null,lampaPlugins=[],lampaPluginStatuses=[],lampaContext=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u:null}catch{return null}};
 const validProvider=x=>!!x&&typeof x.id==='string'&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(x.id)&&typeof x.name==='string'&&x.name.length<=60&&typeof x.endpoint==='string'&&!!safeUrl(x.endpoint)&&Array.isArray(x.allowedDomains||[])&&(x.allowedDomains||[]).every(d=>typeof d==='string'&&/^[a-z0-9.-]+$/i.test(d));
@@ -31,6 +31,7 @@ function handleLampaMessage(event){
  const payload=message.payload||{};
  if(message.type==='YKT_LAMPA_READY'){
   lampaPlugins=Array.isArray(payload.plugins)?payload.plugins:[];
+  lampaPluginStatuses=Array.isArray(payload.pluginStatuses)?payload.pluginStatuses:[];
   if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
   const resolve=lampaResolve;lampaResolve=null;lampaReject=null;
   if(resolve)resolve({
@@ -58,7 +59,7 @@ function ensureLampa(context){
  if(lampaFrame&&lampaReadyPromise&&sameLampaContext(lampaContext,context))return lampaReadyPromise;
  if(lampaFrame){try{lampaFrame.remove()}catch(e){}}
  if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
- lampaFrame=null;lampaReadyPromise=null;lampaPlugins=[];lampaContext={...context};
+ lampaFrame=null;lampaReadyPromise=null;lampaPlugins=[];lampaPluginStatuses=[];lampaContext={...context};
  lampaReadyPromise=new Promise((resolve,reject)=>{lampaResolve=resolve;lampaReject=reject});
  const params=new URLSearchParams({tmdb:String(context.tmdbId||''),type:context.type==='tv'?'tv':'movie',title:String(context.title||''),originalTitle:String(context.originalTitle||context.title||''),year:String(context.year||''),poster:String(context.poster||'')});
  if(context.season)params.set('season',String(context.season));
@@ -110,12 +111,23 @@ async function search(context){
    }
   }catch(error){errors.push(provider.name+': '+error.message)}
  });
+ let lampaStatus={pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:true,pluginStatuses:[]};
+ const lampaPromise=refreshLampa(context).then(found=>{
+  results.push(...found.results);
+  errors.push(...found.errors);
+  lampaStatus=found.lampaStatus;
+  return true;
+ }).catch(error=>{
+  errors.push('Lampa: '+(error.message||'Не удалось запустить среду расширений'));
+  lampaStatus={pluginCount:0,loadedCount:0,errorCount:1,pendingCount:0,timedOut:true,loading:false,pluginStatuses:lampaPluginStatuses};
+  return false;
+ });
  let settled=false;
- const allProviders=Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true;return true}).finally(()=>clearTimeout(timeout));
+ const allProviders=Promise.allSettled([archivePromise,...providerPromises,lampaPromise]).then(()=>{settled=true;return true}).finally(()=>clearTimeout(timeout));
  const early=await Promise.race([allProviders.then(()=> 'done'),new Promise(resolve=>setTimeout(()=>resolve('partial'),1800))]);
  return {
   results,errors,searchState:early,providersComplete:settled,_pending:allProviders,
-  lampaStatus:{pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:false,unsupported:true}
+  lampaStatus
  };
 }
 async function refreshLampa(context){
@@ -126,9 +138,9 @@ async function refreshLampa(context){
   quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
  }));
  return {results,errors:status.errors||[],lampaStatus:{
-  pluginCount:(status.plugins||[]).length,loadedCount:(status.loaded||[]).length,
-  errorCount:(status.errors||[]).length,pendingCount:Number(status.pending||0),
-  timedOut:!!status.timedOut,loading:false
+  pluginCount:(status.plugins||[]).length,loadedCount:(status.pluginStatuses||[]).filter(x=>x.status==='loaded').length,
+  errorCount:(status.pluginStatuses||[]).filter(x=>x.status==='error').length,pendingCount:(status.pluginStatuses||[]).filter(x=>x.status==='pending'||x.status==='timeout').length,
+  timedOut:!!status.timedOut,loading:false,pluginStatuses:status.pluginStatuses||[]
  }};
 }
 let currentArtPlayer=null;
