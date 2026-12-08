@@ -312,7 +312,7 @@
         }
         if (launched) return;
         launched = true;
-        send('YKT_LAMPA_PROGRESS', { message: 'Подготавливаем поиск…' });
+        send('YKT_LAMPA_PROGRESS', { stage: 'preparing', message: 'Подготавливаем поиск…' });
 
         waitForRuntimeReady(30000).then(function () {
             try {
@@ -331,31 +331,46 @@
 
             function run(imdbId) {
                 if (imdbId) card.imdb_id = imdbId;
-                try {
-                    invokePlugin();
+
+                // Some extensions return a Promise from their context entry point.
+                // Treat a rejected async launch exactly like a synchronous failure,
+                // and retry once if the Activity container caused the known append error.
+                Promise.resolve().then(function () {
+                    return invokePlugin();
+                }).then(function () {
                     console.info('YKTPULSE: source search launched', plugin.name);
-                    send('YKT_LAMPA_PROGRESS', { message: 'Поиск выполняется. Ожидаем видеопоток…' });
-                } catch (error) {
+                    send('YKT_LAMPA_PROGRESS', {
+                        stage: 'searching',
+                        message: 'Поиск выполняется. Ожидаем видеопоток…'
+                    });
+                }).catch(function (error) {
                     var appendFailure = /append/i.test(String(error && error.message || error));
                     if (appendFailure && !activityInitAttempted) {
                         activityInitAttempted = true;
                         try {
                             ensureActivityReady(true);
-                            invokePlugin();
-                            console.info('YKTPULSE: recovered Activity and retried source', plugin.name);
-                            send('YKT_LAMPA_PROGRESS', { message: 'Поиск выполняется. Ожидаем видеопоток…' });
-                            return;
+                            return Promise.resolve().then(function () {
+                                return invokePlugin();
+                            }).then(function () {
+                                console.info('YKTPULSE: recovered Activity and retried source', plugin.name);
+                                send('YKT_LAMPA_PROGRESS', {
+                                    stage: 'searching',
+                                    message: 'Поиск выполняется. Ожидаем видеопоток…'
+                                });
+                            });
                         } catch (retryError) {
                             error = retryError;
                         }
                     }
+                    throw error;
+                }).catch(function (error) {
                     launched = false;
                     send('YKT_LAMPA_ERROR', {
                         message: 'Не удалось запустить поиск в выбранном источнике.',
                         reason: String(error && (error.stack || error.message) || error).slice(0, 500)
                     });
                     console.error('YKTPULSE: source launch failed', plugin.name, error);
-                }
+                });
             }
 
             if (!card.imdb_id && Lampa.TMDB && typeof Lampa.TMDB.external_imdb_id === 'function') {
