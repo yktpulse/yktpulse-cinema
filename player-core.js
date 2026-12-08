@@ -54,7 +54,13 @@ function handleLampaMessage(event){
   if(caption)caption.textContent=String(payload.message||'Подготавливаем поиск…').replace(/lampa/gi,'источник');
   return;
  }
- if(message.type==='YKT_LAMPA_CHOICES'){return} // The source's native choice UI stays inside the embedded Lampa frame.
+ if(message.type==='YKT_LAMPA_CHOICES'){
+  showLampaChoices(payload);
+  const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
+  if(prompt)prompt.textContent=String(payload.title||'Выберите вариант видео');
+  if(caption)caption.textContent='Выбери нужную озвучку или видеопоток — список открыт в YKTPULSE.';
+  return;
+ }
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
   hideLampaRuntime();
   const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
@@ -283,9 +289,11 @@ async function play(stream){
  const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
  if(stream.type==='lampa-plugin'){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
-  showLampaRuntime(content);
+  // Keep the Lampa runtime mounted but invisible. Its DOM is used only as a
+  // provider engine; source choices and the final video are rendered by YKTPULSE.
+  hideLampaRuntime();
+  content.innerHTML='<p class="ykt-lampa-message">Запускаем поиск источника…</p>';
   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
-  // Online Mod is rendered inside the YKTPULSE player; a direct stream replaces this frame.
   return;
  }
  await playStreamInto(content,stream);
