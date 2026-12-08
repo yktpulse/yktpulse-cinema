@@ -72,8 +72,10 @@
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         if (!Array.isArray(plugins)) return [];
         return plugins.filter(function (plugin) {
-            return plugin && plugin.type === 'video' &&
-                typeof plugin.onContextLauch === 'function';
+            // Some source extensions register their context launcher under a
+            // plugin type other than "video". Only expose extensions that
+            // explicitly implement Lampa's context-launch callback.
+            return plugin && typeof plugin.onContextLauch === 'function';
         }).map(function (plugin, index) {
             return {
                 index: index,
@@ -86,7 +88,7 @@
     function launchPlugin(index) {
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         var available = Array.isArray(plugins) ? plugins.filter(function (plugin) {
-            return plugin && plugin.type === 'video' && typeof plugin.onContextLauch === 'function';
+            return plugin && typeof plugin.onContextLauch === 'function';
         }) : [];
         var plugin = available[Number(index)];
         if (!plugin) {
