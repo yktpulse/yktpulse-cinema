@@ -134,7 +134,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    const bar=document.createElement('div');
    bar.className='inline-player-top';
    const name=document.createElement('b');
-   name.textContent='YKTPULSE PLAYER · '+(stream.title||title);
+   name.textContent='YKTPULSE PLAYER · '+(stream.source||stream.title||'Источник');
    const expand=document.createElement('button');
    expand.type='button';expand.className='inline-player-expand';expand.textContent='⛶ На весь экран';
    const setExpanded=async expanded=>{
@@ -147,7 +147,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    const close=document.createElement('button');close.type='button';close.textContent='Закрыть';
    close.addEventListener('click',()=>{setExpanded(false);window.YKTPULSEPlayer.stop();frame.hidden=true;prompt.textContent='Поиск завершён';caption.textContent='Чтобы повторить поиск, обнови карточку фильма.'});
    bar.append(name,expand,close);frame.prepend(bar);frame.hidden=false;
-   setStatus('Воспроизведение',(stream.source||'Источник')+' · '+(stream.title||title)+(stream.quality?' · '+stream.quality:''));
+   setStatus('Воспроизведение','Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:''));
    frame.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток.')}
  };
@@ -156,7 +156,13 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const status=found.lampaStatus||{};
   const streams=results.filter(stream=>stream.type!=='lampa-plugin');
   const launchers=results.filter(stream=>stream.type==='lampa-plugin');
-  const renderButton=stream=>'<button type="button" class="watch-hub-option" data-stream-index="'+results.indexOf(stream)+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">'+(stream.type==='lampa-plugin'?'Запустить поиск →':'Смотреть →')+'</span></button>';
+  const renderButton=stream=>{
+    const source=String(stream.source||'Видеоплеер').trim();
+    const itemTitle=String(stream.title||title).trim();
+    const showTitle=itemTitle&&itemTitle.toLowerCase()!==source.toLowerCase()&&!source.toLowerCase().includes(itemTitle.toLowerCase());
+    const details=[showTitle?itemTitle:'',stream.quality||''].filter(Boolean).join(' · ');
+    return '<button type="button" class="watch-hub-option" data-stream-index="'+results.indexOf(stream)+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(source)+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'</span></span><span class="watch-hub-arrow">'+(stream.type==='lampa-plugin'?'Запустить поиск →':'Смотреть →')+'</span></button>';
+   };
   matches.innerHTML=(streams.length?'<div class="watch-hub-source-group"><b>Готовые видеопотоки ('+streams.length+')</b>'+streams.map(renderButton).join('')+'</div>':'')+
    (launchers.length?'<div class="watch-hub-source-group"><b>Плагины для поиска видео ('+launchers.length+')</b><p class="block-sub">Это подключённые инструменты поиска, а не найденные видеопотоки. Запусти плагин — он выполнит собственный поиск.</p>'+launchers.map(renderButton).join('')+'</div>':'');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
