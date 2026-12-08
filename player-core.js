@@ -48,6 +48,12 @@ function handleLampaMessage(event){
   });
   return;
  }
+ if(message.type==='YKT_LAMPA_PROGRESS'){
+  const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
+  if(prompt)prompt.textContent='Поиск запущен';
+  if(caption)caption.textContent=String(payload.message||'Подготавливаем источник…');
+  return;
+ }
  if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
   hideLampaRuntime();
@@ -77,7 +83,7 @@ function handleLampaMessage(event){
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
   const reason=String(payload.reason||'').trim();
-  const visibleMessage=String(payload.message||'Не удалось запустить источник.');
+  const visibleMessage=String(payload.message||'Не удалось запустить источник.').replace(/Lampa/gi,'источник');
   if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(visibleMessage+(reason?' — '+reason:''));launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
   const content=playerContent();
   if(content){
