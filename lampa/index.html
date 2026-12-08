@@ -164,6 +164,14 @@
                 var bridgeStarted = false;
                 var readyListenerAttached = false;
                 var attempts = 0;
+                var pluginInstallAttempts = 0;
+                var pluginInstallWait = setInterval(function () {
+                    pluginInstallAttempts++;
+                    if (ensurePluginsInstalled() || pluginInstallAttempts >= 300) {
+                        clearInterval(pluginInstallWait);
+                        if (pluginInstallAttempts >= 300) console.warn('YKTPULSE: extension installation wait expired');
+                    }
+                }, 100);
 
                 // Do not rely only on Lampa's one-time "ready" event: app.min.js
                 // can finish loading after that event has already fired.
@@ -172,7 +180,7 @@
                     bridgeStarted = true;
                     window.__yktpulseBridgeLoaded = true;
                     ensurePluginsInstalled();
-                    putScript('./yktpulse-bridge.js?v=21', function () {
+                    putScript('./yktpulse-bridge.js?v=22', function () {
                         console.log('YKTPULSE: TMDB/player bridge loaded');
                     }, function () {
                         window.__yktpulseBridgeLoaded = false;
