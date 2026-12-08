@@ -76,7 +76,7 @@ function ensureLampa(context){
 
 async function search(context){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),6000);
+ const timeout=setTimeout(()=>controller.abort(),11000);
  const results=[],errors=[],providers=getProviders();
  const archivePromise=(async()=>{
   if(context.type==='tv')return;
