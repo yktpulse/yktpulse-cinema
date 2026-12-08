@@ -63,8 +63,8 @@
                 var rawType = String(data.type || data.format || data.mime || data.mimeType || '').toLowerCase();
                 // Many providers return signed URLs without a file extension. Preserve the
                 // format supplied by Lampa instead of misclassifying every such URL as MP4.
-                var isHls = /m3u8|mpegurl|application\\/vnd\\.apple\\.mpegurl|application\\/x-mpegurl|hls/.test(rawType) || cleanUrl.slice(-5) === '.m3u8';
-                var isMp4 = /mp4|video\\//.test(rawType) || cleanUrl.slice(-4) === '.mp4';
+                var isHls = rawType.indexOf('m3u8') >= 0 || rawType.indexOf('mpegurl') >= 0 || rawType.indexOf('hls') >= 0 || cleanUrl.slice(-5) === '.m3u8';
+                var isMp4 = rawType.indexOf('mp4') >= 0 || rawType.indexOf('video/') >= 0 || cleanUrl.slice(-4) === '.mp4';
                 var streamType = isHls ? 'hls' : (isMp4 ? 'mp4' : 'auto');
                 var subtitles = Array.isArray(data.subtitles) ? data.subtitles.slice(0, 8).filter(function (item) {
                     return item && typeof item.url === 'string' &&
