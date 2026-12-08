@@ -39,7 +39,12 @@ function handleLampaMessage(event){
    errors:Array.isArray(payload.errors)?payload.errors:[],
    pending:Number(payload.pending||0),
    timedOut:!!payload.timedOut,
-   elapsedMs:Number(payload.elapsedMs||0)
+   elapsedMs:Number(payload.elapsedMs||0),
+   managerReady:!!payload.managerReady,
+   configuredPlugins:Array.isArray(payload.configuredPlugins)?payload.configuredPlugins:[],
+   manifestPluginCount:Number(payload.manifestPluginCount||0),
+   manifestPluginNames:Array.isArray(payload.manifestPluginNames)?payload.manifestPluginNames:[],
+   playerBridge:!!payload.playerBridge
   });
   return;
  }
@@ -140,7 +145,12 @@ async function refreshLampa(context){
   pluginCount:(status.plugins||[]).length,loadedCount:(status.loaded||[]).length,
   errorCount:(status.errors||[]).length,pendingCount:Number(status.pending||0),
   timedOut:!!status.timedOut,loading:false,pluginNames:(status.plugins||[]).map(x=>String(x.name||'Видеоплагин')),
-  configuredPlugins:Array.isArray(status.configuredPlugins)?status.configuredPlugins:[]
+  configuredPlugins:Array.isArray(status.configuredPlugins)?status.configuredPlugins:[],
+  manifestPluginCount:Number(status.manifestPluginCount||0),
+  manifestPluginNames:Array.isArray(status.manifestPluginNames)?status.manifestPluginNames:[],
+  managerReady:!!status.managerReady,
+  playerBridge:!!status.playerBridge,
+  elapsedMs:Number(status.elapsedMs||0)
  }};
 }
 let currentArtPlayer=null;
