@@ -177,32 +177,32 @@
     function announce() {
         if (readySent) return true;
         if (!window.Lampa) return false;
+
         wrapPlayer();
         wrapSelect();
 
         var plugins = getVideoPlugins();
-        var manager = Lampa.Plugins || {};
-        var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
-        var errors = typeof manager.errors === 'function' ? manager.errors() : [];
-        var pending = typeof manager.awaits === 'function' ? manager.awaits() : [];
-        loaded = Array.isArray(loaded) ? loaded : [];
-        errors = Array.isArray(errors) ? errors : [];
-        pending = Array.isArray(pending) ? pending : [];
-        var settled = pending.length > 0 && (loaded.length + errors.length >= pending.length);
-        var timedOut = Date.now() - startedAt >= 18000;
+        var diagnostic = getPluginDiagnostics();
+        var elapsed = Date.now() - startedAt;
+        var settled = diagnostic.pending.length > 0 &&
+            diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
+        var timedOut = elapsed >= 22000;
 
-        // Always return a definitive status after 18 seconds. A failed
-        // extension host must never leave the parent page spinning forever.
-        if (!plugins.length && !settled && !timedOut) return false;
+        // Wait for plugin loading to settle, not merely for the first plugin
+        // to register. This prevents Online_Mod from being the only reported
+        // extension when the remaining plugins are still loading.
+        if (!settled && !timedOut) return false;
 
         readySent = true;
         send('YKT_LAMPA_READY', {
             plugins: plugins,
-            loaded: loaded,
-            errors: errors,
-            pending: pending.length,
+            loaded: diagnostic.loaded,
+            errors: diagnostic.errors,
+            pending: diagnostic.pending.length,
             playerBridge: playerWrapped,
-            timedOut: timedOut
+            timedOut: timedOut,
+            elapsedMs: elapsed,
+            pluginNames: plugins.map(function (plugin) { return plugin.name; })
         });
         return true;
     }
@@ -210,10 +210,12 @@
     var attempts = 0;
     var timer = setInterval(function () {
         attempts++;
-        if (announce() || attempts > 60) {
+        if (announce() || attempts > 56) {
             clearInterval(timer);
-            if (attempts > 60 && !readySent) {
-                send('YKT_LAMPA_ERROR', { message: 'Не удалось получить состояние видеоплагинов Lampa. Проверь доступность расширений и повтори попытку.' });
+            if (attempts > 56 && !readySent) {
+                send('YKT_LAMPA_ERROR', {
+                    message: 'Не удалось получить состояние видеоплагинов Lampa. Проверь доступность расширений и повтори попытку.'
+                });
             }
         }
     }, 500);
