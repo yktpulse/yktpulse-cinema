@@ -100,16 +100,25 @@
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         if (!Array.isArray(plugins)) return [];
         return plugins.filter(function (plugin) {
-            // Lampa's historical API spells this callback "Lauch"; accept
-            // the correctly-spelled variant too for newer extensions.
             return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
-        }).map(function (plugin, index) {
+        }).map(function (plugin) {
             return {
-                index: index,
-                name: String(plugin.name || plugin.title || 'Источник ' + (index + 1)),
+                name: String(plugin.name || plugin.title || 'Видеоплагин'),
                 subtitle: String(plugin.subtitle || plugin.description || '')
             };
         });
+    }
+
+    function getPluginDiagnostics() {
+        var manager = window.Lampa && Lampa.Plugins || {};
+        var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
+        var errors = typeof manager.errors === 'function' ? manager.errors() : [];
+        var pending = typeof manager.awaits === 'function' ? manager.awaits() : [];
+        return {
+            loaded: Array.isArray(loaded) ? loaded : [],
+            errors: Array.isArray(errors) ? errors : [],
+            pending: Array.isArray(pending) ? pending : []
+        };
     }
 
     function launchPlugin(index) {
