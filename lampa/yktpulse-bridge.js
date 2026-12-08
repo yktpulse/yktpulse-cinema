@@ -268,7 +268,7 @@
         var configuredSettled = diagnostic.configuredPending === 0;
         var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
-        var timedOut = elapsed >= 25000;
+        var timedOut = elapsed >= 14000;
 
         if (!settled && !emptyQueueStable && !timedOut) return false;
 
@@ -297,9 +297,9 @@
     var attempts = 0;
     var timer = setInterval(function () {
         attempts++;
-        if (announce() || attempts > 52) {
+        if (announce() || attempts >= 60) {
             clearInterval(timer);
-            if (attempts > 56 && !readySent) {
+            if (attempts >= 60 && !readySent) {
                 send('YKT_LAMPA_ERROR', {
                     message: 'Не удалось получить состояние видеоплагинов Lampa. Проверь доступность расширений и повтори попытку.'
                 });
