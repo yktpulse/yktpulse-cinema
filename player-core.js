@@ -67,19 +67,57 @@ function ensureLampa(context){
  return lampaReadyPromise;
 }
 
-async function search(context){const found=[],errors=[];
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
- const lampaTask=ensureLampa(context).catch(error=>{errors.push('Дополнительные источники: '+error.message);return {plugins:[]}});
- try{
-  const p=new URLSearchParams({q:context.title,year:String(context.year||'')});if(context.originalTitle&&context.originalTitle!==context.title)p.set('alt',context.originalTitle);
-  if(context.type!=='tv'){try{const data=await fetchJson(OPEN_VIDEO_API+'?'+p,controller.signal);if(Array.isArray(data.errors))errors.push(...data.errors.map(x=>'Internet Archive: '+String(x)));for(const x of (Array.isArray(data.results)?data.results:[])){const u=safeUrl(x.playerUrl);if(!u||u.hostname!=='archive.org'||!/^\/embed\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;found.push({id:'archive-'+found.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'})}}catch(e){errors.push('Internet Archive: '+e.message)}}
-  const providers=getProviders();
-  const jobs=providers.map(async provider=>{try{const u=new URL(provider.endpoint);u.searchParams.set('title',context.title);u.searchParams.set('year',String(context.year||''));u.searchParams.set('mediaType',context.type||'movie');if(context.tmdbId)u.searchParams.set('tmdbId',String(context.tmdbId));if(context.season)u.searchParams.set('season',String(context.season));if(context.episode)u.searchParams.set('episode',String(context.episode));const data=await fetchJson(u.href,controller.signal);const items=Array.isArray(data.results)?data.results:[];for(const item of items){const normalized=normalizeStream(item,provider);if(normalized)found.push(normalized)}}catch(e){errors.push(provider.name+': '+e.message)}});
-  await Promise.allSettled(jobs);
-  const lampa=await lampaTask;
-  (lampa.plugins||[]).forEach((plugin,index)=>found.push({id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),source:'YKTPULSE · '+String(plugin.name||'Источник'),quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index}));
-  return {results:found,errors,lampaStatus:{pluginCount:(lampa.plugins||[]).length,loadedCount:(lampa.loaded||[]).length,errorCount:(lampa.errors||[]).length,pendingCount:Number(lampa.pending||0),timedOut:!!lampa.timedOut}};
- }finally{clearTimeout(timer)}
+async function search(context){
+ const found=[],errors=[],lampaStatus={pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:true};
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),9000);
+ const tasks=[];
+ const lampaTask=ensureLampa(context).then(status=>{
+  Object.assign(lampaStatus,status,{loading:false});
+  (status.plugins||[]).forEach((plugin,index)=>found.push({id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),source:'YKTPULSE · '+String(plugin.name||'Источник'),quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index}));
+ }).catch(error=>{
+  lampaStatus.loading=false;
+  errors.push('Lampa: '+error.message);
+ });
+ tasks.push(lampaTask);
+ const providers=getProviders();
+ providers.forEach(provider=>{
+  const task=(async()=>{
+   try{
+    const u=new URL(provider.endpoint);
+    u.searchParams.set('title',context.title);
+    u.searchParams.set('year',String(context.year||''));
+    u.searchParams.set('mediaType',context.type||'movie');
+    if(context.tmdbId)u.searchParams.set('tmdbId',String(context.tmdbId));
+    if(context.season)u.searchParams.set('season',String(context.season));
+    if(context.episode)u.searchParams.set('episode',String(context.episode));
+    const data=await fetchJson(u.href,controller.signal);
+    for(const item of (Array.isArray(data.results)?data.results:[])){
+     const normalized=normalizeStream(item,provider);
+     if(normalized)found.push(normalized);
+    }
+   }catch(error){errors.push(provider.name+': '+error.message)}
+  })();
+  tasks.push(task);
+ });
+ if(context.type!=='tv'){
+  tasks.push((async()=>{
+   try{
+    const params=new URLSearchParams({q:context.title,year:String(context.year||'')});
+    if(context.originalTitle&&context.originalTitle!==context.title)params.set('alt',context.originalTitle);
+    const data=await fetchJson(OPEN_VIDEO_API+'?'+params,controller.signal);
+    if(Array.isArray(data.errors))errors.push(...data.errors.map(x=>'Internet Archive: '+String(x)));
+    for(const x of (Array.isArray(data.results)?data.results:[])){
+     const u=safeUrl(x.playerUrl);
+     if(!u||u.hostname!=='archive.org'||!/^\\/embed\\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
+     found.push({id:'archive-'+found.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
+    }
+   }catch(error){errors.push('Internet Archive: '+error.message)}
+  })());
+ }
+ await Promise.allSettled(tasks);
+ clearTimeout(timeout);
+ return {results:found,errors,lampaStatus:{...lampaStatus,providerCount:providers.length,archiveChecked:context.type!=='tv'}};
 }
 let currentArtPlayer=null;
 function loadScriptOnce(src,readyKey,globalName){
