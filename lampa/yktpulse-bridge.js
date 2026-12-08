@@ -33,65 +33,6 @@
         delete card.original_name;
     }
 
-    // User-requested Lampa extensions. The upstream Lampa core hard-blocks bylampa.github.io;
-    // do not bypass that block. The other eight are installed through the official Plugins API.
-    var configuredPlugins = [
-        { name: 'ByLampa Cinema', url: 'https://bylampa.github.io/cinema.js', blocked: true, reason: 'Заблокирован встроенным чёрным списком Lampa' },
-        { name: 'Lampa Stream Mod', url: 'https://lampa.stream/modss' },
-        { name: 'Online Mod', url: 'https://nb557.github.io/plugins/online_mod.js' },
-        { name: 'Showy', url: 'https://showy.online/m.js' },
-        { name: 'LLPP VOD', url: 'https://llpp.in/v/vod.js' },
-        { name: 'Free', url: 'https://nb557.github.io/plugins/free.js' },
-        { name: 'NMPRS', url: 'https://num.jac-red.ru/plugin/nmprs.js' },
-        { name: 'Smotret24', url: 'https://smotret24.ru/online.js' },
-        { name: 'Synology NAS', url: 'https://and7ey.github.io/lampa/synology_nas.js' }
-    ];
-    var pluginInstallStarted = false;
-    var pluginInstallReady = false;
-    var pluginInstallStartedAt = 0;
-
-    function pluginList() {
-        var manager = window.Lampa && Lampa.Plugins;
-        if (!manager || typeof manager.get !== 'function') return [];
-        var list = manager.get();
-        return Array.isArray(list) ? list : [];
-    }
-
-    function installConfiguredPlugins() {
-        if (pluginInstallStarted || !window.Lampa || !Lampa.Plugins ||
-            typeof Lampa.Plugins.add !== 'function' || typeof Lampa.Plugins.get !== 'function') return;
-        pluginInstallStarted = true;
-        pluginInstallStartedAt = Date.now();
-        var existing = pluginList();
-        configuredPlugins.forEach(function (item) {
-            if (item.blocked) return;
-            var found = existing.find(function (entry) { return entry && entry.url === item.url; });
-            if (found) {
-                if (found.status === 0) {
-                    found.status = 1;
-                    if (typeof Lampa.Plugins.save === 'function') Lampa.Plugins.save();
-                    if (typeof Lampa.Plugins.push === 'function') Lampa.Plugins.push(found);
-                }
-            } else {
-                Lampa.Plugins.add({ url: item.url, status: 1 });
-            }
-        });
-        pluginInstallReady = true;
-        console.info('YKTPULSE: requested Lampa extensions queued', configuredPlugins.length - 1);
-    }
-
-    function getConfiguredPluginStatuses(diagnostic) {
-        var loaded = diagnostic.loaded || [];
-        var errors = diagnostic.errors || [];
-        return configuredPlugins.map(function (item) {
-            if (item.blocked) return { name: item.name, url: item.url, status: 'blocked', message: item.reason };
-            if (loaded.indexOf(item.url) >= 0) return { name: item.name, url: item.url, status: 'loaded', message: 'JS загружен Lampa' };
-            if (errors.indexOf(item.url) >= 0) return { name: item.name, url: item.url, status: 'error', message: 'Lampa не смогла загрузить JS' };
-            if (Date.now() - pluginInstallStartedAt > 14000) return { name: item.name, url: item.url, status: 'timeout', message: 'Нет подтверждения загрузки за 14 секунд' };
-            return { name: item.name, url: item.url, status: 'pending', message: 'Ожидаем ответ Lampa' };
-        });
-    }
-
     var launched = false;
     var playerWrapped = false;
     var readySent = false;
@@ -244,18 +185,15 @@
         wrapPlayer();
         wrapSelect();
 
-        var diagnostic = getPluginDiagnostics();
-        if (!diagnostic.managerReady) return false;
-        installConfiguredPlugins();
         var plugins = getVideoPlugins();
+        var diagnostic = getPluginDiagnostics();
         var elapsed = Date.now() - startedAt;
-        var pluginStatuses = getConfiguredPluginStatuses(diagnostic);
-        var configuredSettled = pluginStatuses.every(function (item) { return item.status === 'loaded' || item.status === 'error' || item.status === 'blocked' || item.status === 'timeout'; });
-        var managerSettled = diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
+        if (!diagnostic.managerReady) return false;
+        var settled = diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && elapsed >= 6500;
         var timedOut = elapsed >= 14000;
 
-        if (!configuredSettled && !managerSettled && !emptyQueueStable && !timedOut) return false;
+        if (!settled && !emptyQueueStable && !timedOut) return false;
 
         var manifestPlugins = window.Lampa && Lampa.Manifest && Array.isArray(Lampa.Manifest.plugins)
             ? Lampa.Manifest.plugins : [];
@@ -273,10 +211,7 @@
             playerBridge: playerWrapped,
             timedOut: timedOut,
             elapsedMs: elapsed,
-            pluginNames: plugins.map(function (plugin) { return plugin.name; }),
-            pluginStatuses: pluginStatuses,
-            configuredPluginCount: configuredPlugins.length,
-            configuredLoadedCount: pluginStatuses.filter(function (item) { return item.status === 'loaded'; }).length
+            pluginNames: plugins.map(function (plugin) { return plugin.name; })
         });
         return true;
     }
