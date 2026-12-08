@@ -1,0 +1,32 @@
+name: Browser smoke test YKTPULSE Cinema
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "title.html"
+      - "live-search.js"
+      - "title.js"
+      - "player-core.js"
+      - "tests/**"
+      - ".github/workflows/browser-smoke-cinema.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test live search images, title poster and actual video playback
+        run: node tests/smoke-cinema.mjs
