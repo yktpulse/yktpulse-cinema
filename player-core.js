@@ -63,7 +63,7 @@ function handleLampaMessage(event){
  }
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
-  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;reject(Error(payload.message||'Lampa не смогла запустить среду источников.'));}
+  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(payload.message||'Lampa не смогла запустить среду источников.');launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
   const content=playerContent();if(content){const stack=String(payload.stack||'').trim();content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>'+(stack?'<details class="ykt-lampa-error-details" open><summary>Техническая ошибка (стек вызовов)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(stack)+'</pre></details>':'')+(payload.diagnostics?'<details class="ykt-lampa-error-details" open><summary>Диагностика запуска Lampa</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(JSON.stringify(payload.diagnostics,null,2))+'</pre></details>':'<p class="ykt-lampa-message">Стек ошибки и диагностика не переданы средой Lampa.</p>');}
  }
 }
@@ -79,7 +79,7 @@ function ensureLampa(context){
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=9&yktpulse_build=20261208v19&yktpulse_build=20261208v18';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=10&yktpulse_build=20261208v20';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не ответила за 45 секунд. Приложение или его основной скрипт не успели запуститься.'))}},45000);
