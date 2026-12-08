@@ -88,7 +88,7 @@ async function search(context){
    const data=await fetchJson(OPEN_VIDEO_API+'?'+params,controller.signal);
    for(const x of (Array.isArray(data.results)?data.results:[])){
     const u=safeUrl(x.playerUrl);
-    if(!u||u.hostname!=='archive.org'||!/^\\/embed\\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
+    if(!u||u.hostname!=='archive.org'||!/^\/embed\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
     results.push({id:'archive-'+results.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
    }
    if(Array.isArray(data.errors))errors.push(...data.errors.map(String));
@@ -110,6 +110,8 @@ async function search(context){
    }
   }catch(error){errors.push(provider.name+': '+error.message)}
  });
+ let settled=false;
+ Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true});
  const early=await Promise.race([
   Promise.allSettled([archivePromise,...providerPromises]).then(()=> 'done'),
   new Promise(resolve=>setTimeout(()=>resolve('partial'),2500))
@@ -134,7 +136,7 @@ async function search(context){
    quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
   }));
  }
- return {results,errors,lampaStatus,searchState:early};
+ return {results,errors,lampaStatus,searchState:early,providersComplete:settled};
 }
 async function refreshLampa(context){
  const status=await ensureLampa(context);
