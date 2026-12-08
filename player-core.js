@@ -109,11 +109,10 @@ async function search(context){
   }catch(error){errors.push(provider.name+': '+error.message)}
  });
  let settled=false;
- const allProviders=Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true});
+ const allProviders=Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true;return true}).finally(()=>clearTimeout(timeout));
  const early=await Promise.race([allProviders.then(()=> 'done'),new Promise(resolve=>setTimeout(()=>resolve('partial'),1800))]);
- clearTimeout(timeout);
  return {
-  results,errors,searchState:early,providersComplete:settled,
+  results,errors,searchState:early,providersComplete:settled,_pending:allProviders,
   lampaStatus:{pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:false,unsupported:true}
  };
 }
