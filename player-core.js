@@ -2,6 +2,9 @@
 const STORAGE_KEY='yktpulseCinemaProvidersV2';
 const OPEN_VIDEO_API='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search';
 const $=id=>document.getElementById(id);
+const LAMPA_ORIGIN='https://cdn.jsdelivr.net';
+const LAMPA_BASE='https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/lampa/';
+let lampaFrame=null,lampaReadyPromise=null,lampaResolve=null,lampaReject=null,lampaReadyTimer=null,lampaPlugins=[],lampaContext=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u:null}catch{return null}};
 const validProvider=x=>!!x&&typeof x.id==='string'&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(x.id)&&typeof x.name==='string'&&x.name.length<=60&&typeof x.endpoint==='string'&&!!safeUrl(x.endpoint)&&Array.isArray(x.allowedDomains||[])&&(x.allowedDomains||[]).every(d=>typeof d==='string'&&/^[a-z0-9.-]+$/i.test(d));
@@ -12,15 +15,69 @@ function removeProvider(id){saveProviders(getProviders().filter(x=>x.id!==id))}
 function permittedUrl(raw,provider){const u=safeUrl(raw);if(!u)return false;const allowed=[new URL(provider.endpoint).hostname,...(provider.allowedDomains||[])];return allowed.some(d=>u.hostname===d||u.hostname.endsWith('.'+d))}
 function normalizeStream(x,provider){if(!x||!['hls','mp4','embed'].includes(x.type)||!permittedUrl(x.url,provider))return null;const subtitles=Array.isArray(x.subtitles)?x.subtitles.slice(0,8).filter(s=>s&&typeof s.url==='string'&&permittedUrl(s.url,provider)).map(s=>({url:s.url,label:String(s.label||'Субтитры').slice(0,60),lang:String(s.lang||'ru').slice(0,8)})):[];return {id:String(x.id||provider.id+'-'+Math.random().toString(36).slice(2,8)),title:String(x.title||provider.name).slice(0,160),source:provider.name,quality:String(x.quality||'Авто').slice(0,40),audio:String(x.audio||'Оригинал').slice(0,60),type:x.type,url:x.url,subtitles,externalUrl:safeUrl(x.externalUrl)?.href||'',providerId:provider.id}}
 async function fetchJson(url,signal){const r=await fetch(url,{signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function sameLampaContext(a,b){return !!a&&!!b&&String(a.tmdbId||'')===String(b.tmdbId||'')&&(a.type||'movie')===(b.type||'movie')&&String(a.season||'')===String(b.season||'')&&String(a.episode||'')===String(b.episode||'')}
+function sendLampa(type,payload){if(!lampaFrame||!lampaFrame.contentWindow)return;try{lampaFrame.contentWindow.postMessage({yktpulse:true,type:type,payload:payload||{}},LAMPA_ORIGIN)}catch(e){}}
+function playerContent(){return $('watchHubFrame')?.querySelector('.ykt-player-content')||null}
+function showLampaChoices(payload){
+ const content=playerContent();if(!content)return;
+ const items=Array.isArray(payload.items)?payload.items:[];
+ if(!items.length){content.innerHTML='<p class="ykt-lampa-message">Источник открыл дополнительный шаг, но не предоставил список вариантов.</p>';return}
+ content.innerHTML='<div class="ykt-lampa-native"><h3>'+esc(payload.title||'Выберите вариант')+'</h3><div class="ykt-lampa-options">'+items.map((item,index)=>'<button type="button" class="watch-hub-option" data-lampa-choice="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(item.title||('Вариант '+(index+1)))+'</b>'+(item.subtitle?'<small>'+esc(item.subtitle)+'</small>':'')+'</span></span><span class="watch-hub-arrow">Выбрать →</span></button>').join('')+'</div></div>';
+ content.querySelectorAll('[data-lampa-choice]').forEach(button=>button.addEventListener('click',()=>sendLampa('YKT_LAMPA_SELECT_CHOICE',{index:Number(button.dataset.lampaChoice)})));
+}
+function handleLampaMessage(event){
+ if(event.origin!==LAMPA_ORIGIN||!lampaFrame||event.source!==lampaFrame.contentWindow)return;
+ const message=event.data;if(!message||!message.yktpulse)return;
+ const payload=message.payload||{};
+ if(message.type==='YKT_LAMPA_READY'){
+  lampaPlugins=Array.isArray(payload.plugins)?payload.plugins:[];
+  if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
+  const resolve=lampaResolve;lampaResolve=null;lampaReject=null;
+  if(resolve)resolve({plugins:lampaPlugins,loaded:payload.loaded||[],errors:payload.errors||[],timedOut:!!payload.timedOut});
+  return;
+ }
+ if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
+ if(message.type==='YKT_LAMPA_STREAM'){
+  const content=playerContent();if(!content)return;
+  const stream={title:payload.title||'Видео',url:payload.url,type:payload.type||'auto',quality:payload.quality||'',subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]};
+  playStreamInto(content,stream).catch(error=>{content.innerHTML='<p class="ykt-lampa-message">'+esc(error.message||'Не удалось запустить поток')+'</p>'});
+  return;
+ }
+ if(message.type==='YKT_LAMPA_ERROR'){
+  const content=playerContent();if(content)content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>';
+ }
+}
+function ensureLampa(context){
+ if(lampaFrame&&lampaReadyPromise&&sameLampaContext(lampaContext,context))return lampaReadyPromise;
+ if(lampaFrame){try{lampaFrame.remove()}catch(e){}}
+ if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
+ lampaFrame=null;lampaReadyPromise=null;lampaPlugins=[];lampaContext={...context};
+ lampaReadyPromise=new Promise((resolve,reject)=>{lampaResolve=resolve;lampaReject=reject});
+ const params=new URLSearchParams({tmdb:String(context.tmdbId||''),type:context.type==='tv'?'tv':'movie',title:String(context.title||''),originalTitle:String(context.originalTitle||context.title||''),year:String(context.year||''),poster:String(context.poster||'')});
+ if(context.season)params.set('season',String(context.season));
+ if(context.episode)params.set('episode',String(context.episode));
+ const frame=document.createElement('iframe');
+ frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+ frame.style.cssText='position:fixed;left:-12000px;top:0;width:1280px;height:720px;opacity:0;pointer-events:none;border:0;z-index:-1;';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3';
+ lampaFrame=frame;
+ if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;reject(Error('Дополнительные источники не успели загрузиться.'))}},28000);
+ document.body.appendChild(frame);
+ return lampaReadyPromise;
+}
+
 async function search(context){const found=[],errors=[];
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+ const lampaTask=ensureLampa(context).catch(error=>{errors.push('Дополнительные источники: '+error.message);return {plugins:[]}});
  try{
   const p=new URLSearchParams({q:context.title,year:String(context.year||'')});if(context.originalTitle&&context.originalTitle!==context.title)p.set('alt',context.originalTitle);
   if(context.type!=='tv'){try{const data=await fetchJson(OPEN_VIDEO_API+'?'+p,controller.signal);if(Array.isArray(data.errors))errors.push(...data.errors.map(x=>'Internet Archive: '+String(x)));for(const x of (Array.isArray(data.results)?data.results:[])){const u=safeUrl(x.playerUrl);if(!u||u.hostname!=='archive.org'||!/^\/embed\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;found.push({id:'archive-'+found.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'})}}catch(e){errors.push('Internet Archive: '+e.message)}}
-
   const providers=getProviders();
   const jobs=providers.map(async provider=>{try{const u=new URL(provider.endpoint);u.searchParams.set('title',context.title);u.searchParams.set('year',String(context.year||''));u.searchParams.set('mediaType',context.type||'movie');if(context.tmdbId)u.searchParams.set('tmdbId',String(context.tmdbId));if(context.season)u.searchParams.set('season',String(context.season));if(context.episode)u.searchParams.set('episode',String(context.episode));const data=await fetchJson(u.href,controller.signal);const items=Array.isArray(data.results)?data.results:[];for(const item of items){const normalized=normalizeStream(item,provider);if(normalized)found.push(normalized)}}catch(e){errors.push(provider.name+': '+e.message)}});
   await Promise.allSettled(jobs);
+  const lampa=await lampaTask;
+  (lampa.plugins||[]).forEach((plugin,index)=>found.push({id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),source:'YKTPULSE · '+String(plugin.name||'Источник'),quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index}));
  }finally{clearTimeout(timer)}
  return {results:found,errors};
 }
@@ -40,6 +97,7 @@ function loadHls(){return loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@1.
 function stop(){
  const host=$('watchHubFrame');
  if(currentArtPlayer){try{currentArtPlayer.destroy(false)}catch(e){}currentArtPlayer=null}
+ if(lampaFrame)sendLampa('YKT_LAMPA_RESET',{});
  if(!host)return;
  host.querySelectorAll('video').forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});
  host.querySelectorAll('iframe').forEach(f=>{try{f.src='about:blank'}catch(e){}});
@@ -52,17 +110,15 @@ function detectType(stream){
  if(/\.mp4(?:$|[?#])/i.test(url))return 'mp4';
  return 'mp4';
 }
-async function play(stream){
- const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');
- stop();host.hidden=false;
- const kind=detectType(stream),url=kind==='embed'?safeUrl(stream.url):safeUrl(stream.url);
+async function playStreamInto(content,stream){
+ const kind=detectType(stream),url=safeUrl(stream.url);
  if(!url)throw Error('Источник передал небезопасную или некорректную ссылку. Нужен HTTPS.');
  if(kind==='embed'){
-  host.innerHTML='<iframe class="ykt-player-iframe" title="'+esc(stream.title||'Видео')+'" src="'+esc(url.href)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  content.innerHTML='<iframe class="ykt-player-iframe" title="'+esc(stream.title||'Видео')+'" src="'+esc(url.href)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   return;
  }
- host.innerHTML='<div class="ykt-artplayer"></div>';
- const container=host.querySelector('.ykt-artplayer');
+ content.innerHTML='<div class="ykt-artplayer"></div>';
+ const container=content.querySelector('.ykt-artplayer');
  container.style.cssText='width:100%;height:auto;aspect-ratio:16/9;min-height:240px;background:#050b13;border-radius:12px;overflow:hidden';
  const Artplayer=await loadArtPlayer();
  const customType={};
@@ -76,36 +132,24 @@ async function play(stream){
   art.on('destroy',()=>hls.destroy());
   hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)art.notice.show='Поток недоступен или источник отклонил запрос'});
  };
- currentArtPlayer=new Artplayer({
-  container:container,
-  url:url.href,
-  type:kind==='hls'?'m3u8':'',
-  customType:customType,
-  title:String(stream.title||'YKTPULSE Cinema'),
-  poster:stream.poster||'',
-  volume:0.8,
-  autoplay:false,
-  pip:true,
-  autoSize:false,
-  autoMini:true,
-  screenshot:false,
-  setting:true,
-  playbackRate:true,
-  aspectRatio:true,
-  fullscreen:true,
-  fullscreenWeb:true,
-  miniProgressBar:true,
-  mutex:true,
-  backdrop:true,
-  playsInline:true,
-  theme:'#39cbd5',
-  lang:'ru',
-  moreVideoAttr:{playsInline:true,preload:'metadata'}
- });
+ currentArtPlayer=new Artplayer({container:container,url:url.href,type:kind==='hls'?'m3u8':'',customType:customType,title:String(stream.title||'YKTPULSE Cinema'),poster:stream.poster||'',volume:0.8,autoplay:false,pip:true,autoSize:false,autoMini:true,screenshot:false,setting:true,playbackRate:true,aspectRatio:true,fullscreen:true,fullscreenWeb:true,miniProgressBar:true,mutex:true,backdrop:true,playsInline:true,theme:'#39cbd5',lang:'ru',moreVideoAttr:{playsInline:true,preload:'metadata'}});
  if(Array.isArray(stream.subtitles)&&stream.subtitles.length){
-  const first=stream.subtitles.find(x=>x&&x.url);
+  const first=stream.subtitles.find(x=>x&&safeUrl(x.url));
   if(first&&currentArtPlayer.subtitle&&typeof currentArtPlayer.subtitle.switch==='function')currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
  }
 }
-window.YKTPULSEPlayer={version:'1.1.0',getProviders,registerProvider,removeProvider,search,play,stop};
+async function play(stream){
+ const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');
+ stop();host.hidden=false;
+ const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
+ if(stream.type==='lampa-plugin'){
+  if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
+  content.innerHTML='<p class="ykt-lampa-message">Подключаем '+esc(stream.title||'источник')+'…</p>';
+  sendLampa('YKT_LAMPA_RESET',{});
+  setTimeout(()=>sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)}),100);
+  return;
+ }
+ await playStreamInto(content,stream);
+}
+window.YKTPULSEPlayer={version:'1.2.0',getProviders,registerProvider,removeProvider,search,play,stop};
 })();
