@@ -49,6 +49,7 @@ function handleLampaMessage(event){
   return;
  }
  if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
+ if(message.type==='YKT_LAMPA_NATIVE_PLAY'){showLampaRuntime();return}
  if(message.type==='YKT_LAMPA_STREAM'){
   const content=playerContent();if(!content)return;
   const stream={title:payload.title||'Видео',url:payload.url,type:payload.type||'auto',quality:payload.quality||'',subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]};
@@ -56,12 +57,13 @@ function handleLampaMessage(event){
   return;
  }
  if(message.type==='YKT_LAMPA_ERROR'){
+  hideLampaRuntime();
   const content=playerContent();if(content)content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>';
  }
 }
 function ensureLampa(context){
  if(lampaFrame&&lampaReadyPromise&&sameLampaContext(lampaContext,context))return lampaReadyPromise;
- if(lampaFrame){try{lampaFrame.remove()}catch(e){}}
+ if(lampaFrame){hideLampaRuntime();try{lampaFrame.remove()}catch(e){}}
  if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
  lampaFrame=null;lampaReadyPromise=null;lampaPlugins=[];lampaContext={...context};
  lampaReadyPromise=new Promise((resolve,reject)=>{lampaResolve=resolve;lampaReject=reject});
@@ -70,7 +72,7 @@ function ensureLampa(context){
  if(context.episode)params.set('episode',String(context.episode));
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
- frame.style.cssText='position:fixed;left:-12000px;top:0;width:1280px;height:720px;opacity:0;pointer-events:none;border:0;z-index:-1;';
+ frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;z-index:2147483646;';
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
@@ -153,7 +155,28 @@ async function refreshLampa(context){
   elapsedMs:Number(status.elapsedMs||0)
  }};
 }
-let currentArtPlayer=null;
+let currentArtPlayer=null,lampaCloseButton=null,lampaPreviousOverflow='';
+function showLampaRuntime(){
+ if(!lampaFrame)return;
+ if(lampaFrame.style.display!=='block')lampaPreviousOverflow=document.body.style.overflow;
+ document.body.style.overflow='hidden';
+ lampaFrame.style.display='block';
+ lampaFrame.setAttribute('aria-hidden','false');
+ if(!lampaCloseButton){
+  lampaCloseButton=document.createElement('button');
+  lampaCloseButton.type='button';
+  lampaCloseButton.textContent='Закрыть Lampa';
+  lampaCloseButton.setAttribute('aria-label','Закрыть встроенный плеер Lampa');
+  lampaCloseButton.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2147483647;padding:11px 16px;border:1px solid #39cbd5;border-radius:24px;background:#102238;color:#eafaff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 4px 24px #0008;';
+  lampaCloseButton.addEventListener('click',function(){sendLampa('YKT_LAMPA_RESET',{});hideLampaRuntime();});
+  document.body.appendChild(lampaCloseButton);
+ }
+}
+function hideLampaRuntime(){
+ if(lampaFrame){lampaFrame.style.display='none';lampaFrame.setAttribute('aria-hidden','true');}
+ if(lampaCloseButton){lampaCloseButton.remove();lampaCloseButton=null;}
+ document.body.style.overflow=lampaPreviousOverflow;
+}
 function loadScriptOnce(src,readyKey,globalName){
  if(window[globalName])return Promise.resolve(window[globalName]);
  if(window[readyKey])return window[readyKey];
@@ -167,6 +190,7 @@ function loadArtCss(){
 function loadArtPlayer(){loadArtCss();return loadScriptOnce('https://cdn.jsdelivr.net/npm/artplayer@5.2.5/dist/artplayer.js','__yktArtPromise','Artplayer')}
 function loadHls(){return loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js','__yktHlsPromise','Hls')}
 function stop(){
+ hideLampaRuntime();
  const host=$('watchHubFrame');
  if(currentArtPlayer){try{currentArtPlayer.destroy(false)}catch(e){}currentArtPlayer=null}
  if(lampaFrame)sendLampa('YKT_LAMPA_RESET',{});
@@ -224,15 +248,12 @@ async function play(stream){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
   const label='Запускаем '+String(stream.title||'источник')+'…';
   content.innerHTML='<p class="ykt-lampa-message">'+esc(label)+'</p>';
+  showLampaRuntime();
   sendLampa('YKT_LAMPA_RESET',{});
   await new Promise(resolve=>setTimeout(resolve,80));
   if(!content.isConnected)return;
   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
-  setTimeout(()=>{
-   if(content.isConnected&&content.textContent.trim()===label){
-    content.innerHTML='<div class="ykt-lampa-message"><b>Источник не вернул видео</b><p>Плагин запустился, но не передал видеопоток. Возможно, ему требуется авторизация, торрент-сервер или другой способ воспроизведения.</p></div>';
-   }
-  },12000);
+  // Lampa owns playback; do not report a false "no video" error after 12s.
   return;
  }
  await playStreamInto(content,stream);
