@@ -33,38 +33,29 @@ jobs:
         run: |
           node --check player-core.js
           node --check title.js
+          node --check live-search.js
           node --check lampa/yktpulse-bridge.js
-      - name: Verify all nine requested plugin URLs remain configured
+      - name: Verify no unreviewed Lampa JavaScript is auto-installed
         run: |
           python3 - <<'PY'
           from pathlib import Path
           source = Path("lampa/index.html").read_text()
-          urls = [
-              "https://bylampa.github.io/cinema.js",
-              "http://lampa.stream/modss",
-              "https://nb557.github.io/plugins/online_mod.js",
-              "http://showy.online/m.js",
-              "http://llpp.in/v/vod.js",
-              "https://nb557.github.io/plugins/free.js",
-              "https://num.jac-red.ru/plugin/nmprs.js",
-              "http://smotret24.ru/online.js",
-              "https://and7ey.github.io/lampa/synology_nas.js",
-          ]
-          missing = [url for url in urls if url not in source]
-          if missing:
-              raise SystemExit("Missing configured plugin URLs: " + ", ".join(missing))
-          print("All nine user-supplied plugin URLs are present.")
+          if "YKTPULSE_LAMPA_PLUGINS" in source:
+              raise SystemExit("Unreviewed third-party plugin auto-installation must stay disabled.")
+          if "function ensurePluginsInstalled() { return; }" not in source:
+              raise SystemExit("Expected safe no-op plugin installer is missing.")
+          print("Unreviewed third-party Lampa JavaScript is not auto-installed.")
           PY
       - name: Check player scripts and source discovery
         run: |
           node --check player-core.js
           node --check title.js
           node --check lampa/yktpulse-bridge.js
-          node -e "const fs=require('fs'); const p=fs.readFileSync('player-core.js','utf8'); const t=fs.readFileSync('title.js','utf8'); const b=fs.readFileSync('lampa/yktpulse-bridge.js','utf8'); if(!p.includes('refreshLampa') || !p.includes('Promise.allSettled')) throw Error('Async parallel source discovery missing'); if(!t.includes('image.tmdb.org/t/p/original')) throw Error('Poster fallback missing'); if(!b.includes('emptyQueueStable') || !b.includes('elapsed >= 14000')) throw Error('Fast Lampa plugin status check missing'); console.log('Player and poster checks passed');"
+          node -e "const fs=require('fs'); const p=fs.readFileSync('player-core.js','utf8'); const t=fs.readFileSync('title.js','utf8'); const b=fs.readFileSync('lampa/yktpulse-bridge.js','utf8'); if(!p.includes('Promise.allSettled') || !p.includes('OPEN_VIDEO_API')) throw Error('Legal source discovery missing'); if(!t.includes('found._pending')) throw Error('Late source refresh missing'); if(!t.includes('image.tmdb.org/t/p/original')) throw Error('Poster fallback missing'); if(!b.includes('emptyQueueStable') || !b.includes('elapsed >= 14000')) throw Error('Fast Lampa plugin status check missing'); console.log('Player and poster checks passed');"
       - name: Verify the isolated runtime CDN entry exists
         run: |
           curl --fail --silent --show-error --location --max-time 30 \
             "https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/lampa/index.html" \
             --output /tmp/yktpulse-lampa-index.html
-          grep -q "YKTPULSE_LAMPA_PLUGINS" /tmp/yktpulse-lampa-index.html
+          grep -q "function ensurePluginsInstalled() { return; }" /tmp/yktpulse-lampa-index.html
           echo "Isolated Lampa runtime entry is available through jsDelivr."
