@@ -211,12 +211,20 @@
         });
     }
 
+    function containsPluginUrl(items, url) {
+        return (Array.isArray(items) ? items : []).some(function (item) {
+            if (typeof item === 'string') return item === url;
+            return !!item && typeof item === 'object' &&
+                (item.url === url || item.link === url || item.src === url);
+        });
+    }
+
     function getConfiguredPluginDiagnostics(loaded, errors) {
         var configured = window.__YKTPULSE_LAMPA_PLUGIN_CONFIG || [];
         var blocked = window.__YKTPULSE_LAMPA_BLOCKED_PLUGINS || [];
         var statuses = configured.map(function (plugin) {
-            var state = loaded.indexOf(plugin.url) >= 0 ? 'loaded' : (errors.indexOf(plugin.url) >= 0 ? 'error' : 'pending');
-            return { name: String(plugin.name || 'Lampa extension'), url: plugin.url, status: state };
+            var state = containsPluginUrl(loaded, plugin.url) ? 'loaded' : (containsPluginUrl(errors, plugin.url) ? 'error' : 'pending');
+            return { name: String(plugin.name || 'Дополнение'), url: plugin.url, status: state };
         });
         blocked.forEach(function (plugin) {
             statuses.push({ name: String(plugin.name || 'Blocked extension'), url: plugin.url, status: 'blocked', reason: String(plugin.reason || '') });
