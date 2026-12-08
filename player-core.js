@@ -144,9 +144,18 @@ async function play(stream){
  const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
  if(stream.type==='lampa-plugin'){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
-  content.innerHTML='<p class="ykt-lampa-message">Подключаем '+esc(stream.title||'источник')+'…</p>';
+  const launchLabel='Подключаем '+String(stream.title||'источник')+'…';
+  content.innerHTML='<p class="ykt-lampa-message">'+esc(launchLabel)+'</p>';
   sendLampa('YKT_LAMPA_RESET',{});
-  setTimeout(()=>sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)}),100);
+  setTimeout(()=>{
+   if(!content.isConnected)return;
+   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
+   setTimeout(()=>{
+    if(content.isConnected&&content.textContent.trim()===launchLabel){
+     content.innerHTML='<div class="ykt-lampa-message"><b>Плагин не передал видео</b><p>Среда Lampa запущена, но выбранное расширение не вернуло видеопоток. Это не ошибка кнопки воспроизведения. Попробуй другой доступный источник или повтори поиск позже.</p></div>';
+    }
+   },20000);
+  },100);
   return;
  }
  await playStreamInto(content,stream);
