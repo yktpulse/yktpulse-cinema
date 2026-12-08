@@ -94,7 +94,7 @@ function renderFallback(x){
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
- return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Ищем доступные видеопотоки автоматически. Если источник найден, фильм откроется здесь.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подбираем источники…</b><p id="watchHubCaption">Проверяем доступные каталоги. Ничего нажимать не нужно.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div></div></section>'
+ return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Ищем доступные видеопотоки автоматически. Если источник найден, фильм откроется здесь.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подбираем источники…</b><p id="watchHubCaption">Проверяем доступные источники YKTPULSE.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div></div></section>'
 }
 async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tmdbId=''){
  const prompt=document.getElementById('watchHubPrompt');
@@ -161,7 +161,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток. Остальные найденные варианты остаются доступны.');
   }
  };
- setStatus('Подбираем доступные источники…','Проверяем каталог открытого видео и подключённые совместимые источники.');
+ setStatus('Подбираем доступные источники…','Проверяем встроенный каталог и дополнительные источники. Интерфейс выбора останется внутри YKTPULSE.');
  try{
   const found=await window.YKTPULSEPlayer.search({
    title,originalTitle,year:releaseYear,
@@ -170,7 +170,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   });
   const results=Array.isArray(found.results)?found.results:[];
   if(results.length){
-   setStatus('Найдено вариантов: '+results.length,'Выбери найденный видеопоток — он откроется во встроенном плеере YKTPULSE.');
+   setStatus('Доступно источников: '+results.length,'Выбери источник — варианты видео и выбор качества появятся здесь, в YKTPULSE.');
    matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
    matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
    if(found.errors?.length)caption.textContent+=' Часть источников временно не ответила; найденные варианты доступны.';

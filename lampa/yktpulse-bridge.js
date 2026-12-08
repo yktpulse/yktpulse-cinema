@@ -36,10 +36,11 @@
     var launched = false;
     var playerWrapped = false;
     var readySent = false;
+    var selectWrapped = false;
 
     function send(typeName, payload) {
         try {
-            window.parent.postMessage({ yktpulse: true, type: typeName, payload: payload || {} }, window.location.origin);
+            window.parent.postMessage({ yktpulse: true, type: typeName, payload: payload || {} }, 'https://yktpulse.github.io');
         } catch (error) {
             console.error('YKTPULSE bridge postMessage failed', error);
         }
@@ -66,6 +67,33 @@
         Lampa.Player.play.__yktpulseOriginal = originalPlay;
         playerWrapped = true;
         console.info('YKTPULSE: Lampa.Player.play bridge installed');
+    }
+
+    function wrapSelect() {
+        if (selectWrapped || !window.Lampa || !Lampa.Select || typeof Lampa.Select.show !== 'function') return;
+        var originalShow = Lampa.Select.show;
+        Lampa.Select.show = function (object) {
+            object = object || {};
+            var sourceItems = Array.isArray(object.items) ? object.items : [];
+            var visible = [];
+            sourceItems.forEach(function (item, index) {
+                if (!item || item.hide || item.separator) return;
+                visible.push({
+                    sourceIndex: index,
+                    title: String(item.title || item.name || ('Вариант ' + (visible.length + 1))).slice(0, 180),
+                    subtitle: String(item.subtitle || item.description || '').slice(0, 220),
+                    selected: !!item.selected,
+                    disabled: !!item.noenter
+                });
+            });
+            send('YKT_LAMPA_CHOICES', {
+                title: String(object.title || 'Выберите вариант').slice(0, 180),
+                items: visible
+            });
+            return originalShow.apply(this, arguments);
+        };
+        selectWrapped = true;
+        console.info('YKTPULSE: native selection bridge installed');
     }
 
     function getVideoPlugins() {
@@ -117,11 +145,22 @@
     }
 
     window.addEventListener('message', function (event) {
-        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        if (event.origin !== 'https://yktpulse.github.io' || event.source !== window.parent) return;
         var message = event.data;
         if (!message || !message.yktpulse) return;
         if (message.type === 'YKT_LAMPA_LAUNCH') launchPlugin(message.payload && message.payload.index);
-        if (message.type === 'YKT_LAMPA_RESET') launched = false;
+        if (message.type === 'YKT_LAMPA_SELECT_CHOICE') {
+            var index = Number(message.payload && message.payload.index);
+            if (Number.isInteger(index) && Lampa.Select && typeof Lampa.Select.render === 'function') {
+                var rows = Lampa.Select.render().find('.selector');
+                var target = rows.eq(index);
+                if (target.length) target.trigger('hover:enter');
+            }
+        }
+        if (message.type === 'YKT_LAMPA_RESET') {
+            launched = false;
+            if (Lampa.Select && typeof Lampa.Select.closeAll === 'function') Lampa.Select.closeAll();
+        }
     });
 
     var startedAt = Date.now();
@@ -130,6 +169,7 @@
         if (readySent) return true;
         if (!window.Lampa) return false;
         wrapPlayer();
+        wrapSelect();
 
         var plugins = getVideoPlugins();
         var manager = Lampa.Plugins || {};
