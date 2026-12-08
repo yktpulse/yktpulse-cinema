@@ -199,18 +199,6 @@ async function refreshLampa(context){
  }};
 }
 let currentArtPlayer=null,lampaCloseButton=null,lampaPreviousOverflow='';
-function showLampaRuntime(content){
- if(!lampaFrame||!content)return;
- content.innerHTML='';
- content.style.position='relative';
- content.style.minHeight='420px';
- content.style.overflow='hidden';
- // Keep Lampa visible inside the YKTPULSE player area. Online Mod needs its
- // real Activity header/DOM; a hidden iframe leaves Head.title() uninitialized.
- lampaFrame.style.cssText='display:block;position:relative;width:100%;height:min(76vh,760px);min-height:420px;border:0;border-radius:12px;background:#050b13;visibility:visible;opacity:1;pointer-events:auto;z-index:1;';
- lampaFrame.setAttribute('aria-hidden','false');
- content.appendChild(lampaFrame);
-}
 function hideLampaRuntime(){
  if(lampaFrame){
   if(lampaFrame.parentNode!==document.body)document.body.appendChild(lampaFrame);
