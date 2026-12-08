@@ -43,32 +43,30 @@ try {
   await source.waitFor();
   await source.click();
 
-  const iframe = page.locator("iframe.ykt-player-iframe");
-  await iframe.waitFor();
-  const src = await iframe.getAttribute("src");
-  if (!src?.startsWith("https://archive.org/embed/")) {
-    throw new Error("The selected source did not open the official Internet Archive player.");
-  }
-  console.log("ARCHIVE_IFRAME_OK", src);
-
-  const archiveFrame = page.frameLocator("iframe.ykt-player-iframe");
-  const video = archiveFrame.locator("video").first();
+  const video = page.locator("video.ykt-player-video");
   await video.waitFor({ timeout: 45000 });
-  await video.evaluate(v => { v.play().catch(() => null); return true; });
+  await video.evaluate(v => new Promise((resolve, reject) => {
+    if (v.readyState >= 1) return resolve();
+    v.addEventListener("loadedmetadata", resolve, { once: true });
+    v.addEventListener("error", () => reject(new Error("Native video failed to load metadata: " + (v.error?.message || v.error?.code || "unknown"))), { once: true });
+    setTimeout(() => reject(new Error("Native video metadata timed out")), 45000);
+  }));
   const state = await video.evaluate(v => new Promise(resolve => {
     const started = Date.now();
+    v.muted = true;
+    v.play().catch(() => {});
     const poll = () => {
       if (v.readyState >= 2 && v.currentTime > 0) {
         resolve({ ok: true, readyState: v.readyState, currentTime: v.currentTime, duration: Number.isFinite(v.duration) ? v.duration : null });
       } else if (Date.now() - started > 60000) {
-        resolve({ ok: false, readyState: v.readyState, currentTime: v.currentTime, duration: Number.isFinite(v.duration) ? v.duration : null, paused: v.paused, currentSrc: v.currentSrc });
+        resolve({ ok: false, readyState: v.readyState, currentTime: v.currentTime, duration: Number.isFinite(v.duration) ? v.duration : null, paused: v.paused, currentSrc: v.currentSrc, error: v.error?.code || null });
       } else {
         setTimeout(poll, 500);
       }
     };
     poll();
   }));
-  if (!state.ok) throw new Error("Archive iframe loaded, but playback did not advance: " + JSON.stringify(state));
+  if (!state.ok) throw new Error("Native video loaded but playback did not advance: " + JSON.stringify(state));
   console.log("VIDEO_PLAYBACK_OK");
 } finally {
   await browser.close();
