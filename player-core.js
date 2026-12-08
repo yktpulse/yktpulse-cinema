@@ -85,9 +85,11 @@ async function search(context){
    if(context.originalTitle&&context.originalTitle!==context.title)params.set('alt',context.originalTitle);
    const data=await fetchJson(OPEN_VIDEO_API+'?'+params,controller.signal);
    for(const x of (Array.isArray(data.results)?data.results:[])){
-    const u=safeUrl(x.playerUrl);
-    if(!u||u.hostname!=='archive.org'||!/^\/embed\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
-    results.push({id:'archive-'+results.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
+    const u=safeUrl(x.playerUrl),direct=safeUrl(x.videoUrl);
+    const validEmbed=u&&u.hostname==='archive.org'&&/^\/embed\/[A-Za-z0-9._-]+$/.test(u.pathname);
+    const validMp4=direct&&direct.hostname==='archive.org'&&/^\/download\/[A-Za-z0-9._-]+\/[^/]+\.mp4$/i.test(direct.pathname);
+    if(!validMp4&&!validEmbed)continue;
+    results.push({id:'archive-'+results.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:validMp4?'MP4 · Открытая запись':'Открытая запись',audio:'Оригинал',type:validMp4?'mp4':'embed',url:validMp4?direct.href:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
    }
    if(Array.isArray(data.errors))errors.push(...data.errors.map(String));
   }catch(error){errors.push('Каталог открытого кино: '+error.message)}
@@ -163,6 +165,12 @@ async function playStreamInto(content,stream){
  if(!url)throw Error('Источник передал небезопасную или некорректную ссылку. Нужен HTTPS.');
  if(kind==='embed'){
   content.innerHTML='<iframe class="ykt-player-iframe" title="'+esc(stream.title||'Видео')+'" src="'+esc(url.href)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  return;
+ }
+ if(kind==='mp4'){
+  content.innerHTML='<video class="ykt-player-video" controls playsinline webkit-playsinline preload="metadata"'+(stream.poster?' poster="'+esc(stream.poster)+'"':'')+'><source src="'+esc(url.href)+'" type="video/mp4"></video>';
+  const video=content.querySelector('video');
+  video.addEventListener('error',()=>{const message=document.createElement('p');message.className='ykt-lampa-message';message.textContent='Видео не удалось загрузить. Проверь доступность записи в Internet Archive.';content.appendChild(message)},{once:true});
   return;
  }
  content.innerHTML='<div class="ykt-artplayer"></div>';
