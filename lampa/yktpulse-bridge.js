@@ -109,6 +109,19 @@
         });
     }
 
+    function getConfiguredPluginDiagnostics(loaded, errors) {
+        var configured = window.__YKTPULSE_LAMPA_PLUGIN_CONFIG || [];
+        var blocked = window.__YKTPULSE_LAMPA_BLOCKED_PLUGINS || [];
+        var statuses = configured.map(function (plugin) {
+            var state = loaded.indexOf(plugin.url) >= 0 ? 'loaded' : (errors.indexOf(plugin.url) >= 0 ? 'error' : 'pending');
+            return { name: String(plugin.name || 'Lampa extension'), url: plugin.url, status: state };
+        });
+        blocked.forEach(function (plugin) {
+            statuses.push({ name: String(plugin.name || 'Blocked extension'), url: plugin.url, status: 'blocked', reason: String(plugin.reason || '') });
+        });
+        return statuses;
+    }
+
     function getPluginDiagnostics() {
         var manager = window.Lampa && Lampa.Plugins || {};
         var ready = typeof manager.loaded === 'function' &&
@@ -117,11 +130,17 @@
         var loaded = ready ? manager.loaded() : [];
         var errors = ready ? manager.errors() : [];
         var pending = ready ? manager.awaits() : [];
+        loaded = Array.isArray(loaded) ? loaded : [];
+        errors = Array.isArray(errors) ? errors : [];
+        pending = Array.isArray(pending) ? pending : [];
+        var configuredPlugins = getConfiguredPluginDiagnostics(loaded, errors);
         return {
             managerReady: ready,
-            loaded: Array.isArray(loaded) ? loaded : [],
-            errors: Array.isArray(errors) ? errors : [],
-            pending: Array.isArray(pending) ? pending : []
+            loaded: loaded,
+            errors: errors,
+            pending: pending,
+            configuredPlugins: configuredPlugins,
+            configuredPending: configuredPlugins.filter(function (plugin) { return plugin.status === 'pending'; }).length
         };
     }
 
@@ -189,9 +208,10 @@
         var diagnostic = getPluginDiagnostics();
         var elapsed = Date.now() - startedAt;
         if (!diagnostic.managerReady) return false;
-        var settled = diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
-        var emptyQueueStable = diagnostic.pending.length === 0 && elapsed >= 6500;
-        var timedOut = elapsed >= 14000;
+        var configuredSettled = diagnostic.configuredPending === 0;
+        var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
+        var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
+        var timedOut = elapsed >= 25000;
 
         if (!settled && !emptyQueueStable && !timedOut) return false;
 
@@ -208,6 +228,7 @@
             manifestPluginNames: manifestPlugins.map(function (plugin) {
                 return String(plugin && (plugin.name || plugin.title) || 'Дополнение');
             }).slice(0, 20),
+            configuredPlugins: diagnostic.configuredPlugins,
             playerBridge: playerWrapped,
             timedOut: timedOut,
             elapsedMs: elapsed,
@@ -219,7 +240,7 @@
     var attempts = 0;
     var timer = setInterval(function () {
         attempts++;
-        if (announce() || attempts > 56) {
+        if (announce() || attempts > 52) {
             clearInterval(timer);
             if (attempts > 56 && !readySent) {
                 send('YKT_LAMPA_ERROR', {
