@@ -176,12 +176,35 @@
         publishOnlineModResults();
     }
 
+    function getModssComponent() {
+        var registry = window.Lampa && Lampa.Component;
+        if (!registry) return null;
+        try {
+            if (typeof registry.get === 'function') return registry.get('modss_online') || null;
+            if (registry.components && registry.components.modss_online) return registry.components.modss_online;
+        } catch (error) {
+            console.warn('YKTPULSE: MODs component lookup failed', error);
+        }
+        return null;
+    }
+
     function getAvailableVideoPlugins() {
-        var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
-        if (!Array.isArray(plugins)) return [];
-        return plugins.filter(function (plugin) {
+        var manifestPlugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
+        var plugins = Array.isArray(manifestPlugins) ? manifestPlugins.filter(function (plugin) {
             return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
-        });
+        }) : [];
+
+        // MOD's is not a Manifest plugin with onContextLaunch. It registers
+        // the modss_online Activity component and is opened through Activity.push().
+        // Expose it as a real search source only after that component is registered.
+        if (getModssComponent()) {
+            plugins.unshift({
+                name: "MOD's · Онлайн-источники",
+                subtitle: 'Поиск через компонент modss_online',
+                __yktpulseModss: true
+            });
+        }
+        return plugins;
     }
 
     function pluginVersionDate(plugin) {
@@ -350,6 +373,28 @@
         });
     }
 
+    function waitForModssReady(timeoutMs) {
+        return new Promise(function (resolve, reject) {
+            var started = Date.now();
+            var timer = setInterval(function () {
+                wrapPlayer();
+                wrapSelect();
+                var activity = window.Lampa && Lampa.Activity;
+                if (window.appready && getModssComponent() &&
+                    activity && typeof activity.push === 'function' &&
+                    window.Lampa.Player && typeof Lampa.Player.play === 'function') {
+                    clearInterval(timer);
+                    resolve(true);
+                    return;
+                }
+                if (Date.now() - started >= timeoutMs) {
+                    clearInterval(timer);
+                    reject(new Error('Компонент дополнительного видеопоиска не зарегистрировался или среда ещё не готова'));
+                }
+            }, 250);
+        });
+    }
+
     function launchPlugin(index) {
         var available = getAvailableVideoPlugins();
         var onlineMods = available.filter(function (item) {
@@ -372,9 +417,10 @@
         launched = true;
         send('YKT_LAMPA_PROGRESS', { stage: 'preparing', message: 'Подготавливаем поиск…' });
 
-        waitForRuntimeReady(30000).then(function () {
+        var readyPromise = plugin.__yktpulseModss ? waitForModssReady(30000) : waitForRuntimeReady(30000);
+        readyPromise.then(function () {
             try {
-                ensureActivityReady(false);
+                if (!plugin.__yktpulseModss) ensureActivityReady(false);
                 wrapPlayer();
                 wrapSelect();
             } catch (activityError) {
@@ -382,6 +428,24 @@
             }
 
             function invokePlugin() {
+                if (plugin.__yktpulseModss) {
+                    var activity = window.Lampa && Lampa.Activity;
+                    if (!activity || typeof activity.push !== 'function' || !getModssComponent()) {
+                        throw new Error('Компонент дополнительного видеопоиска недоступен');
+                    }
+                    var displayTitle = card.title || card.name || title;
+                    var original = card.original_title || card.original_name || originalTitle || displayTitle;
+                    return activity.push({
+                        url: '',
+                        title: "MOD's · " + displayTitle,
+                        component: 'modss_online',
+                        search: displayTitle,
+                        search_one: displayTitle,
+                        search_two: original,
+                        movie: card,
+                        page: 1
+                    });
+                }
                 var launch = plugin.onContextLauch || plugin.onContextLaunch;
                 if (typeof launch !== 'function') throw new Error('У источника отсутствует функция запуска поиска');
                 return launch.call(plugin, card);
