@@ -34,6 +34,7 @@
 
     var launched = false;
     var playerWrapped = false;
+    var readySent = false;
 
     function send(typeName, payload) {
         try {
@@ -122,9 +123,11 @@
     });
 
     function announce() {
+        if (readySent) return true;
         wrapPlayer();
         var plugins = getVideoPlugins();
         if (plugins.length) {
+            readySent = true;
             send('YKT_LAMPA_READY', {
                 plugins: plugins,
                 loaded: Lampa.Plugins && typeof Lampa.Plugins.loaded === 'function' ? Lampa.Plugins.loaded() : [],
