@@ -154,22 +154,33 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  const renderSources=found=>{
   const results=Array.isArray(found.results)?found.results:[];
   const status=found.lampaStatus||{};
-  matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
+  const streams=results.filter(stream=>stream.type!=='lampa-plugin');
+  const launchers=results.filter(stream=>stream.type==='lampa-plugin');
+  const renderButton=stream=>'<button type="button" class="watch-hub-option" data-stream-index="'+results.indexOf(stream)+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">'+(stream.type==='lampa-plugin'?'Запустить поиск →':'Смотреть →')+'</span></button>';
+  matches.innerHTML=(streams.length?'<div class="watch-hub-source-group"><b>Готовые видеопотоки ('+streams.length+')</b>'+streams.map(renderButton).join('')+'</div>':'')+
+   (launchers.length?'<div class="watch-hub-source-group"><b>Плагины для поиска видео ('+launchers.length+')</b><p class="block-sub">Это подключённые инструменты поиска, а не найденные видеопотоки. Запусти плагин — он выполнит собственный поиск.</p>'+launchers.map(renderButton).join('')+'</div>':'');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
   const configured=Array.isArray(status.configuredPlugins)?status.configuredPlugins:[];
   const loadedConfigured=configured.filter(plugin=>plugin.status==='loaded').length;
   const failedConfigured=configured.filter(plugin=>plugin.status==='error').length;
   const pendingConfigured=configured.filter(plugin=>plugin.status==='pending').length;
-  const checkedConfigured=configured.length;
-  const sourceInfo=checkedConfigured
-   ? 'Проверено расширений: '+checkedConfigured+'. Подключено: '+loadedConfigured+', ошибок загрузки: '+failedConfigured+', ожидают: '+pendingConfigured+'.'
-   : 'Состояние дополнительных источников пока не удалось проверить.';
+  const blockedConfigured=configured.filter(plugin=>plugin.status==='blocked').length;
+  const availableConfigured=Math.max(0,configured.length-blockedConfigured);
+  const sourceInfo=configured.length
+   ? 'Расширения: загружено '+loadedConfigured+' из '+availableConfigured+', ошибок загрузки: '+failedConfigured+', ожидают: '+pendingConfigured+(blockedConfigured?', исключено платформой: '+blockedConfigured:'')+'.'
+   : 'Состояние подключённых расширений пока не удалось проверить.';
+  const diagnosticMarkup=configured.length?'<details class="watch-hub-diagnostics"><summary>Состояние расширений ('+configured.length+')</summary><ul>'+configured.map(plugin=>{
+   const label=plugin.status==='loaded'?'Загружено':plugin.status==='error'?'Ошибка загрузки':plugin.status==='blocked'?'Исключено платформой':'Ожидает загрузки';
+   return '<li><b>'+esc(plugin.name||'Расширение')+'</b> — '+label+'</li>';
+  }).join('')+'</ul></details>':'';
+  matches.insertAdjacentHTML('beforeend',diagnosticMarkup);
   const publicErrors=(found.errors||[]).filter(error=>!/lampa/i.test(String(error))).slice(0,2);
-  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+sourceInfo);
+  if(streams.length)setStatus('Найдено видеопотоков: '+streams.length,sourceInfo+(launchers.length?' Плагинов для дополнительного поиска: '+launchers.length+'.':''));
+  else if(launchers.length)setStatus('Плагины для поиска: '+launchers.length,'Готовые видеопотоки пока не найдены. Запусти один из плагинов ниже. '+sourceInfo);
   else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем доступные каталоги и подключённые расширения.');
-  else if(!checkedConfigured)setStatus('Не удалось проверить источники','Проверка дополнительных источников не завершилась. Попробуй обновить страницу позже.');
-  else if(pendingConfigured)setStatus('Проверка ещё идёт','Некоторые источники пока не ответили. '+sourceInfo);
-  else setStatus('Источники не найдены','Для этого фильма доступные видеопотоки не обнаружены. '+sourceInfo+(publicErrors.length?' '+publicErrors.join(' · '):''));
+  else if(!configured.length)setStatus('Не удалось проверить источники','Проверка дополнительных источников не завершилась. Попробуй обновить страницу позже.');
+  else if(pendingConfigured)setStatus('Проверка ещё идёт','Некоторые расширения пока не ответили. '+sourceInfo);
+  else setStatus('Источники не найдены','Для этого фильма готовые видеопотоки не обнаружены. '+sourceInfo+(publicErrors.length?' '+publicErrors.join(' · '):''));
   if(publicErrors.length)caption.textContent+=' '+publicErrors.join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
