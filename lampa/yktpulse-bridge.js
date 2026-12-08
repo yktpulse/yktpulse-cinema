@@ -195,6 +195,25 @@
         };
     }
 
+    var activityInitAttempted = false;
+
+    function ensureActivityReady() {
+        var activity = window.Lampa && Lampa.Activity;
+        if (!activity || typeof activity.init !== 'function') return false;
+        if (document.querySelector('.activitys__slides')) return true;
+        if (activityInitAttempted) return false;
+        activityInitAttempted = true;
+        try {
+            // Some embedded builds signal app readiness before the activity
+            // stack has attached its slides container. Initialize it once
+            // before a provider calls Activity.push().
+            activity.init();
+        } catch (error) {
+            console.error('YKTPULSE: player activity initialization failed', error);
+        }
+        return !!document.querySelector('.activitys__slides');
+    }
+
     function launchPlugin(index) {
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         var available = getAvailableVideoPlugins();
@@ -215,6 +234,10 @@
             return;
         }
         if (launched) return;
+        if (!window.appready || !ensureActivityReady()) {
+            send('YKT_LAMPA_ERROR', { message: 'Не удалось подготовить видеоплеер. Обнови страницу и повтори попытку.' });
+            return;
+        }
         launched = true;
         wrapPlayer();
 
@@ -314,6 +337,7 @@
                     message: 'Не удалось получить состояние видеоплагинов Lampa.',
                     diagnostics: {
                         appready: !!window.appready,
+                        activityReady: !!document.querySelector('.activitys__slides'),
                         lampaPresent: !!window.Lampa,
                         pluginsPresent: !!pluginManager,
                         pluginGet: !!(pluginManager && typeof pluginManager.get === 'function'),
