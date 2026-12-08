@@ -183,24 +183,23 @@ async function playStreamInto(content,stream){
   if(first&&currentArtPlayer.subtitle&&typeof currentArtPlayer.subtitle.switch==='function')currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
  }
 }
-async function play(stream){
+async async function play(stream){
  const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');
  stop();host.hidden=false;
  const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
  if(stream.type==='lampa-plugin'){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
-  const launchLabel='Подключаем '+String(stream.title||'источник')+'…';
-  content.innerHTML='<p class="ykt-lampa-message">'+esc(launchLabel)+'</p>';
+  const label='Запускаем '+String(stream.title||'источник')+'…';
+  content.innerHTML='<p class="ykt-lampa-message">'+esc(label)+'</p>';
   sendLampa('YKT_LAMPA_RESET',{});
+  await new Promise(resolve=>setTimeout(resolve,80));
+  if(!content.isConnected)return;
+  sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
   setTimeout(()=>{
-   if(!content.isConnected)return;
-   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
-   setTimeout(()=>{
-    if(content.isConnected&&content.textContent.trim()===launchLabel){
-     content.innerHTML='<div class="ykt-lampa-message"><b>Плагин не передал видео</b><p>Среда Lampa запущена, но выбранное расширение не вернуло видеопоток. Это не ошибка кнопки воспроизведения. Попробуй другой доступный источник или повтори поиск позже.</p></div>';
-    }
-   },20000);
-  },100);
+   if(content.isConnected&&content.textContent.trim()===label){
+    content.innerHTML='<div class="ykt-lampa-message"><b>Источник не вернул видео</b><p>Плагин запустился, но не передал видеопоток. Возможно, ему требуется авторизация, торрент-сервер или другой способ воспроизведения.</p></div>';
+   }
+  },12000);
   return;
  }
  await playStreamInto(content,stream);
