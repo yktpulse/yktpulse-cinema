@@ -164,18 +164,25 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
     const details=[showTitle?itemTitle:'',stream.quality||''].filter(Boolean).join(' · ');
     return '<button type="button" class="watch-hub-option" data-stream-index="'+results.indexOf(stream)+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(source)+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'</span></span><span class="watch-hub-arrow">'+(stream.type==='lampa-plugin'?'Запустить поиск →':'Смотреть →')+'</span></button>';
    };
+  const callableNames=(status.pluginNames||[]).map(name=>String(name||'').toLocaleLowerCase('ru'));
+  const extensionStatuses=Array.isArray(status.configuredPlugins)?status.configuredPlugins:[];
+  const extensionMarkup=extensionStatuses.length?'<details class="watch-hub-extensions"><summary>Подключённые расширения ('+extensionStatuses.length+')</summary><div class="watch-hub-extension-list">'+extensionStatuses.map(item=>{
+   const name=String(item.name||'Дополнение');
+   const isCallable=callableNames.some(value=>value===name.toLocaleLowerCase('ru'));
+   const state=item.status==='blocked'?'Заблокировано':item.status==='error'?'Ошибка загрузки':item.status==='loaded'?(isCallable?'Поиск доступен':'Загружено · без отдельного поиска'):'Ожидает загрузки';
+   const detail=item.reason||(item.status==='loaded'&&!isCallable?'Расширение загружено, но не предоставляет функцию поиска фильма.':'');
+   return '<div class="watch-hub-extension"><span><b>'+esc(name)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span class="watch-hub-extension-state '+esc(item.status||'pending')+'">'+esc(state)+'</span></div>';
+  }).join('')+'</div></details>':'';
   matches.innerHTML=(streams.length?'<div class="watch-hub-source-group"><b>Доступные видеопотоки ('+streams.length+')</b>'+streams.map(renderButton).join('')+'</div>':'')+
-   (launchers.length?'<div class="watch-hub-source-group"><b>Дополнительный поиск</b><p class="block-sub">Этот источник выполняет поиск внутри подключённого видеосервиса. Он появится здесь, если вернёт воспроизводимую ссылку.</p>'+launchers.map(renderButton).join('')+'</div>':'');
+   (launchers.length?'<div class="watch-hub-source-group"><b>Источники дополнительного поиска ('+launchers.length+')</b>'+launchers.map(renderButton).join('')+'</div>':'')+extensionMarkup;
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
   const publicErrors=(found.errors||[]).filter(error=>!/lampa/i.test(String(error))).slice(0,2);
-  // Only callable video-search plugins are shown as launchable sources.
-  // Loaded extensions are not the same thing as independent video sources.
   if(streams.length)setStatus('Найдено видеопотоков: '+streams.length,'Выбери источник — видео откроется здесь.');
-  else if(launchers.length)setStatus('Дополнительный поиск: '+launchers.length,
-    'Готовые видеопотоки автоматически не найдены. Доступен дополнительный поиск через '+launchers.map(x=>String(x.title||x.source||'видеоплагин')).join(', ')+'.');
+  else if(launchers.length)setStatus('Доступен дополнительный поиск: '+launchers.length,
+    'Сейчас поиск фильмов поддерживает: '+launchers.map(x=>String(x.title||x.source||'источник')).join(', ')+'.');
   else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем доступные видеопотоки.');
-  else if(!found.lampaStatus?.managerReady)setStatus('Поиск временно недоступен','Не удалось подготовить дополнительные источники. Попробуй обновить страницу позже.');
-  else setStatus('Источники не найдены','Для этого фильма пока не удалось получить воспроизводимые видеопотоки.');
+  else if(!status.managerReady)setStatus('Поиск временно недоступен','Не удалось подготовить дополнительные источники. Попробуй обновить страницу позже.');
+  else setStatus('Источники не найдены','Пока нет доступных видеопотоков. Состояние всех подключённых расширений показано ниже.');
   if(publicErrors.length)caption.textContent+=' '+publicErrors.join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
