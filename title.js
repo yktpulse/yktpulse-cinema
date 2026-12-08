@@ -7,6 +7,8 @@ const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 function handleTitlePosterError(image){
  const path=image.dataset.posterPath||'';
  const candidates=[];
+ if(path)candidates.push(IMAGE_PROXY+'/w342'+path);
+ if(path)candidates.push(IMAGE_PROXY+'/original'+path);
  if(path)candidates.push('https://image.tmdb.org/t/p/w500'+path);
  if(path)candidates.push('https://image.tmdb.org/t/p/original'+path);
  const index=Number(image.dataset.posterFallbackIndex||0);
