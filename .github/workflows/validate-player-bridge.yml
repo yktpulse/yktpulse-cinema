@@ -1,0 +1,64 @@
+name: Validate YKTPULSE Player Bridge
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "player-core.js"
+      - "title.js"
+      - "lampa/**"
+      - ".github/workflows/validate-player-bridge.yml"
+  push:
+    branches: [main]
+    paths:
+      - "player-core.js"
+      - "title.js"
+      - "lampa/**"
+      - ".github/workflows/validate-player-bridge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check player-core.js
+          node --check title.js
+          node --check lampa/yktpulse-bridge.js
+      - name: Verify all nine requested plugin URLs remain configured
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("lampa/index.html").read_text()
+          urls = [
+              "https://bylampa.github.io/cinema.js",
+              "http://lampa.stream/modss",
+              "https://nb557.github.io/plugins/online_mod.js",
+              "http://showy.online/m.js",
+              "http://llpp.in/v/vod.js",
+              "https://nb557.github.io/plugins/free.js",
+              "https://num.jac-red.ru/plugin/nmprs.js",
+              "http://smotret24.ru/online.js",
+              "https://and7ey.github.io/lampa/synology_nas.js",
+          ]
+          missing = [url for url in urls if url not in source]
+          if missing:
+              raise SystemExit("Missing configured plugin URLs: " + ", ".join(missing))
+          print("All nine user-supplied plugin URLs are present.")
+          PY
+      - name: Verify the isolated runtime CDN entry exists
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 \
+            "https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/lampa/index.html" \
+            --output /tmp/yktpulse-lampa-index.html
+          grep -q "YKTPULSE_LAMPA_PLUGINS" /tmp/yktpulse-lampa-index.html
+          echo "Isolated Lampa runtime entry is available through jsDelivr."
