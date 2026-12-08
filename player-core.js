@@ -49,7 +49,12 @@ function handleLampaMessage(event){
   return;
  }
  if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
- if(message.type==='YKT_LAMPA_NATIVE_PLAY'){showLampaRuntime();return}
+ if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
+  hideLampaRuntime();
+  const content=playerContent();
+  if(content)content.innerHTML='<p class="ykt-lampa-message">Источник не передал прямую HTTPS-ссылку на видео. Этот вариант требует собственного плеера Lampa или торрент-модуля и не может быть встроен в YKTPULSE.</p>';
+  return;
+ }
  if(message.type==='YKT_LAMPA_STREAM'){
   const content=playerContent();if(!content)return;
   const stream={title:payload.title||'Видео',url:payload.url,type:payload.type||'auto',quality:payload.quality||'',subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]};
@@ -247,8 +252,8 @@ async function play(stream){
  if(stream.type==='lampa-plugin'){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
   const label='Запускаем '+String(stream.title||'источник')+'…';
-  content.innerHTML='<p class="ykt-lampa-message">'+esc(label)+'</p>';
-  showLampaRuntime();
+  content.innerHTML='<p class="ykt-lampa-message">'+esc(label)+' — запускаем во встроенном плеере YKTPULSE…</p>';
+  hideLampaRuntime();
   sendLampa('YKT_LAMPA_RESET',{});
   await new Promise(resolve=>setTimeout(resolve,80));
   if(!content.isConnected)return;
