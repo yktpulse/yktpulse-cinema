@@ -541,8 +541,8 @@
             var index = Number(message.payload && message.payload.index);
             if (Number.isInteger(index) && choiceMode === 'online' && onlineModItems[index]) {
                 var item = onlineModItems[index];
-                if (onlineModObserver) onlineModObserver.disconnect();
-                onlineModObserver = null;
+                // Keep observing: Online Mod may replace this list with a
+                // second-stage list (voice, quality or episode) after selection.
                 choiceMode = 'select';
                 var jq = window.jQuery || window.$;
                 if (jq) jq(item).trigger('hover:enter');
