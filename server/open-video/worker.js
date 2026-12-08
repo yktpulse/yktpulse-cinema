@@ -65,5 +65,19 @@ export default {async fetch(request){
   const checked=await mapLimit(candidates,5,doc=>metadataCandidate(doc.identifier,aliases,requestedYear,aliases[0]===clean(doc.title)?"Совпадение по названию":"Совпадение по каталогу"));
   const results=checked.filter(Boolean).sort((a,b)=>Number(!!requestedYear&&b.year===requestedYear)-Number(!!requestedYear&&a.year===requestedYear)).slice(0,8);
   return response({query,alternatives,year:requestedYear||null,source:"Internet Archive",licensePolicy:"Public Domain Mark only",checked:candidates.length,results},200,origin);
- }catch(error){return response({error:"Не удалось выполнить поиск открытых фильмов",detail:String(error?.message||error)},502,origin);}
+ }catch(error){
+  // Internet Archive is an optional public-domain catalogue, not the player backend.
+  // Keep the API healthy so independent Lampa/plugin discovery can continue.
+  return response({
+   query,
+   alternatives,
+   year:requestedYear||null,
+   source:"Internet Archive",
+   licensePolicy:"Public Domain Mark only",
+   checked:0,
+   results:[],
+   errors:[String(error?.message||error)],
+   warning:"Каталог открытых фильмов временно недоступен; остальные источники могут работать независимо."
+  },200,origin);
+ }
 }};
