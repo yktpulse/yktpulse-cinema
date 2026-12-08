@@ -16,6 +16,32 @@ try {
   }
   if (!deployed) throw new Error("GitHub Pages did not become available in time.");
 
+  // Mobile Safari-sized viewport: verify Enter submits search and results stay inside the screen.
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true
+  });
+  await mobile.goto(BASE, { waitUntil: "domcontentloaded" });
+  const mobileSearch = mobile.locator("#search");
+  await mobileSearch.waitFor();
+  await mobileSearch.fill("Генерал");
+  await mobileSearch.press("Enter");
+  const mobileResult = mobile.locator(".live-result").first();
+  await mobileResult.waitFor({ timeout: 15000 });
+  const mobilePanel = mobile.locator("#liveResults");
+  const mobileBox = await mobilePanel.boundingBox();
+  if (!mobileBox || mobileBox.x < 0 || mobileBox.x + mobileBox.width > 390 || mobileBox.y < 0 || mobileBox.y > 844) {
+    throw new Error("Mobile search panel is outside the visible viewport: " + JSON.stringify(mobileBox));
+  }
+  await mobile.waitForFunction(() => {
+    const img = document.querySelector(".live-result img");
+    return !!img && img.complete && img.naturalWidth > 0;
+  });
+  console.log("MOBILE_SEARCH_OK");
+  await mobile.close();
+
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const search = page.locator("#search");
   await search.waitFor();
