@@ -163,11 +163,13 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const checkedConfigured=configured.length;
   const sourceInfo=checkedConfigured
    ? 'Проверено расширений: '+checkedConfigured+'. Подключено: '+loadedConfigured+', ошибок загрузки: '+failedConfigured+', ожидают: '+pendingConfigured+'.'
-   : 'Проверка дополнительных источников не завершилась.';
+   : 'Состояние дополнительных источников пока не удалось проверить.';
   const publicErrors=(found.errors||[]).filter(error=>!/lampa/i.test(String(error))).slice(0,2);
   if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+sourceInfo);
   else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем доступные каталоги и подключённые расширения.');
-  else setStatus('Источники не найдены','Для этого фильма не удалось получить доступные видеопотоки. '+sourceInfo+(publicErrors.length?' '+publicErrors.join(' · '):''));
+  else if(!checkedConfigured)setStatus('Не удалось проверить источники','Проверка дополнительных источников не завершилась. Попробуй обновить страницу позже.');
+  else if(pendingConfigured)setStatus('Проверка ещё идёт','Некоторые источники пока не ответили. '+sourceInfo);
+  else setStatus('Источники не найдены','Для этого фильма доступные видеопотоки не обнаружены. '+sourceInfo+(publicErrors.length?' '+publicErrors.join(' · '):''));
   if(publicErrors.length)caption.textContent+=' '+publicErrors.join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
