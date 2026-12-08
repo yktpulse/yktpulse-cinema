@@ -79,7 +79,7 @@ async function search(context){
  const timeout=setTimeout(()=>controller.abort(),9000);
  const results=[],errors=[],providers=getProviders();
  const base={plugins:[],loaded:[],errors:[],pending:0,timedOut:false,loading:true};
- let lampaPromise=ensureLampa(context).catch(error=>({plugins:[],loaded:[],errors:[error.message],pending:0,timedOut:true}));
+ const lampaPromise=ensureLampa(context).catch(error=>({plugins:[],loaded:[],errors:[error.message],pending:0,timedOut:true}));
  const archivePromise=(async()=>{
   if(context.type==='tv')return;
   try{
