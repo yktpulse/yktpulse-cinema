@@ -137,15 +137,21 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    const name=document.createElement('b');
    name.textContent=(isLauncher?'YKTPULSE · ДОПОЛНИТЕЛЬНЫЙ ПОИСК':'YKTPULSE PLAYER · '+(stream.source||stream.title||'Источник'));
    const expand=document.createElement('button');
-   expand.type='button';expand.className='inline-player-expand';expand.textContent='⛶ На весь экран';
+   expand.type='button';expand.className='inline-player-expand';expand.textContent='⛶';
+   expand.setAttribute('aria-label','На весь экран');expand.title='На весь экран';
+   const isAppleTouch=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    const setExpanded=async expanded=>{
     frame.classList.toggle('is-fullscreen',expanded);
-    expand.textContent=expanded?'Свернуть':'⛶ На весь экран';
-    if(expanded){try{if(frame.requestFullscreen)await frame.requestFullscreen();else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen()}catch(_){}}
-    else{try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(_){}}
+    expand.textContent=expanded?'↙':'⛶';
+    expand.setAttribute('aria-label',expanded?'Свернуть':'На весь экран');
+    expand.title=expanded?'Свернуть':'На весь экран';
+    document.body.classList.toggle('ykt-player-expanded',expanded);
+    if(expanded&&!isAppleTouch()){try{if(frame.requestFullscreen)await frame.requestFullscreen()}catch(_){}}
+    else if(!expanded){try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(_){}}
    };
    expand.addEventListener('click',()=>setExpanded(!frame.classList.contains('is-fullscreen')));
-   const close=document.createElement('button');close.type='button';close.textContent='Закрыть';
+   const close=document.createElement('button');close.type='button';close.textContent='×';
+   close.setAttribute('aria-label','Закрыть плеер');close.title='Закрыть плеер';
    close.addEventListener('click',()=>{setExpanded(false);window.YKTPULSEPlayer.stop();frame.hidden=true;prompt.textContent='Поиск завершён';caption.textContent='Чтобы повторить поиск, обнови карточку фильма.'});
    bar.append(name,expand,close);frame.prepend(bar);frame.hidden=false;
    setStatus(isLauncher?'Поиск запущен':'Воспроизведение',isLauncher?'Ожидаем, пока источник вернёт варианты видео. Само воспроизведение начнётся только после получения потока.':'Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:''));
