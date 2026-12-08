@@ -48,18 +48,39 @@
 
     function wrapPlayer() {
         if (playerWrapped || !window.Lampa || !Lampa.Player || typeof Lampa.Player.play !== 'function') return;
-        var originalPlay = Lampa.Player.play;
         Lampa.Player.play = function (data) {
             data = data || {};
-            // Preserve Lampa's native player, torrent bridge and provider-specific flow.
-            send('YKT_LAMPA_NATIVE_PLAY', {
-                title: data.title || data.name || title,
-                hasDirectUrl: typeof data.url === 'string' && /^https?:\/\//i.test(data.url),
-                torrent: !!data.torrent_hash
-            });
-            return originalPlay.apply(this, arguments);
+            // Keep playback inside YKTPULSE: forward a direct HTTPS stream to the parent player.
+            var rawUrl = typeof data.url === 'string' ? data.url : (typeof data.file === 'string' ? data.file : '');
+            if (/^https?:\\/\\//i.test(rawUrl)) {
+                var lowerUrl = rawUrl.toLowerCase();
+                var subtitles = Array.isArray(data.subtitles) ? data.subtitles.slice(0, 8).filter(function (item) {
+                    return item && typeof item.url === 'string' && /^https?:\\/\\//i.test(item.url);
+                }).map(function (item) {
+                    return {
+                        url: item.url,
+                        label: String(item.label || item.name || 'Субтитры').slice(0, 60),
+                        lang: String(item.lang || 'ru').slice(0, 8)
+                    };
+                }) : [];
+                send('YKT_LAMPA_STREAM', {
+                    title: data.title || data.name || title,
+                    url: rawUrl,
+                    type: /\\.m3u8(?:$|[?#])/.test(lowerUrl) ? 'hls' : (/\\.mp4(?:$|[?#])/.test(lowerUrl) ? 'mp4' : 'auto'),
+                    quality: data.quality || data.quality_name || '',
+                    subtitles: subtitles
+                });
+            } else {
+                // Torrent/native-only sources cannot be played by the browser's inline player.
+                send('YKT_LAMPA_NATIVE_PLAY', {
+                    title: data.title || data.name || title,
+                    hasDirectUrl: false,
+                    torrent: !!data.torrent_hash
+                });
+            }
+            // Never hand control to Lampa's own full-screen UI.
+            return false;
         };
-        Lampa.Player.play.__yktpulseOriginal = originalPlay;
         playerWrapped = true;
         console.info('YKTPULSE: Lampa.Player.play bridge installed');
     }
