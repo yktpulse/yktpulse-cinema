@@ -67,5 +67,19 @@ body{background:radial-gradient(ellipse at 75% 0%,#142b46 0%,transparent 42%),#0
 .watch-hub-options{font-size:12px}
 .watch-hub-options a{color:#31d7e8}
 @media(max-width:600px){.ykt-player-video,.ykt-player-iframe{min-height:190px}.ykt-episode-controls{gap:7px}}
+
+/* YKTPULSE Cinema — full-width inline player layout */
+.watch-hub-shell{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:14px!important}
+.watch-hub-screen{width:100%;min-width:0;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important;padding:clamp(16px,2.5vw,28px)!important}
+.watch-hub-screen>b,.watch-hub-screen>p{max-width:none!important}
+.watch-hub-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;min-width:0}
+.watch-hub-controls #watchViaLampa{flex:1 1 240px;width:auto;margin:0!important;min-height:44px}
+.watch-hub-options{display:flex;align-items:center;gap:10px;max-height:none;overflow:visible;padding:0}
+.watch-hub-matches{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
+#watchHubFrame{width:100%;max-width:none;margin-top:14px}
+#watchHubFrame .ykt-artplayer,#watchHubFrame .ykt-player-iframe{width:100%!important;max-width:none!important}
+#watchHubFrame .inline-player-frame{width:100%}
+.ykt-episode-controls,#watchHubRegion,#watchHubSearch{display:none!important}
+@media(max-width:760px){.watch-hub-shell{grid-template-columns:minmax(0,1fr)!important;padding:9px!important}.watch-hub-screen{padding:14px!important}.watch-hub-controls{display:grid}.watch-hub-controls #watchViaLampa{width:100%}.watch-hub-options{justify-content:flex-start}}
 </style>
 </head><body><header class="top"><a class="brand" href="./index.html"><span>YKT</span>PULSE</a><a class="back" href="./index.html">← На главную</a></header><main class="wrap" id="pageTop"><div id="content" class="state">Загружаем подробную информацию…</div></main><button class="to-top" id="toTop" type="button" aria-label="Наверх" title="Наверх" hidden>↑</button><script>const topBtn=document.getElementById("toTop");addEventListener("scroll",()=>topBtn.hidden=scrollY<500,{passive:true});topBtn.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script><script src="./player-core.js?v=20261208b"></script><script src="./title.js?v=20261208b"></script></body></html>
