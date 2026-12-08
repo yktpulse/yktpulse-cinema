@@ -54,7 +54,7 @@ try {
   const archiveFrame = page.frameLocator("iframe.ykt-player-iframe");
   const video = archiveFrame.locator("video").first();
   await video.waitFor({ timeout: 45000 });
-  await video.evaluate(v => v.play().catch(() => null));
+  await video.evaluate(v => { v.play().catch(() => null); return true; });
   const state = await video.evaluate(v => new Promise(resolve => {
     const started = Date.now();
     const poll = () => {
