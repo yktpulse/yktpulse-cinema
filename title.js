@@ -102,8 +102,9 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  const searchButton=document.getElementById('watchHubSearch');
  const lampaButton=document.getElementById('watchViaLampa');
  if(!host||!region)return;
- let lampaIframe=null;
- const lampaContext={frame,matches,prompt,caption,title};
+ let lampaContext=window.__yktpulseLampaContext||{};
+ Object.assign(lampaContext,{frame,matches,prompt,caption,title});
+ let lampaIframe=lampaContext.iframe||null;
  window.__yktpulseLampaContext=lampaContext;
  if(!window.__yktpulseLampaMessageListener){
   window.__yktpulseLampaMessageListener=true;
