@@ -336,8 +336,6 @@
     function runtimeIsReady() {
         var activity = window.Lampa && Lampa.Activity;
         var player = window.Lampa && Lampa.Player;
-        var head = window.Lampa && Lampa.Head;
-
         // Activity and Player objects can exist before startApp() has built
         // the Activity header. Activity.push() calls Head.title(), which
         // uses the header's internal jQuery node and crashes on .find()
@@ -346,8 +344,7 @@
         return !!(window.appready &&
             activity && typeof activity.init === 'function' &&
             typeof activity.render === 'function' &&
-            player && typeof player.play === 'function' &&
-            head && typeof head.title === 'function');
+            player && typeof player.play === 'function');
     }
 
     function waitForRuntimeReady(timeoutMs) {
