@@ -63,7 +63,7 @@ function handleLampaMessage(event){
  }
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
-  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(payload.message||'Lampa не смогла запустить среду источников.');launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
+  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(payload.message||'Не удалось запустить среду источников.');launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
   const content=playerContent();if(content){const stack=String(payload.stack||'').trim();content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>'+(stack?'<details class="ykt-lampa-error-details" open><summary>Техническая ошибка (стек вызовов)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(stack)+'</pre></details>':'')+(payload.diagnostics?'<details class="ykt-lampa-error-details" open><summary>Диагностика запуска Lampa</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(JSON.stringify(payload.diagnostics,null,2))+'</pre></details>':'<p class="ykt-lampa-message">Стек ошибки и диагностика не переданы средой Lampa.</p>');}
  }
 }
@@ -79,10 +79,10 @@ function ensureLampa(context){
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=10&yktpulse_build=20261208v21';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=10&yktpulse_build=20261208v22';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
- lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не ответила за 45 секунд. Приложение или его основной скрипт не успели запуститься.'))}},45000);
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 45 секунд. Обнови страницу и повтори попытку.'))}},45000);
  document.body.appendChild(frame);
  return lampaReadyPromise;
 }
@@ -178,8 +178,8 @@ function showLampaRuntime(){
  if(!lampaCloseButton){
   lampaCloseButton=document.createElement('button');
   lampaCloseButton.type='button';
-  lampaCloseButton.textContent='Закрыть Lampa';
-  lampaCloseButton.setAttribute('aria-label','Закрыть встроенный плеер Lampa');
+  lampaCloseButton.textContent='Закрыть плеер';
+  lampaCloseButton.setAttribute('aria-label','Закрыть встроенный плеер');
   lampaCloseButton.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2147483647;padding:11px 16px;border:1px solid #39cbd5;border-radius:24px;background:#102238;color:#eafaff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 4px 24px #0008;';
   lampaCloseButton.addEventListener('click',function(){sendLampa('YKT_LAMPA_RESET',{});hideLampaRuntime();});
   document.body.appendChild(lampaCloseButton);
@@ -266,7 +266,7 @@ async function play(stream){
   await new Promise(resolve=>setTimeout(resolve,80));
   if(!content.isConnected)return;
   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
-  // Lampa owns playback; do not report a false "no video" error after 12s.
+  // The embedded runtime owns playback; do not report a false "no video" error after 12s.
   return;
  }
  await playStreamInto(content,stream);
