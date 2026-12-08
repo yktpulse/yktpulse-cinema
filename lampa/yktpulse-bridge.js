@@ -269,12 +269,35 @@
             if (imdbId) card.imdb_id = imdbId;
             try {
                 (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
-                console.info('YKTPULSE: launched Lampa plugin', plugin.name);
+                console.info('YKTPULSE: launched video search plugin', plugin.name);
             } catch (error) {
+                // Recover a missing private Activity slides reference and retry once.
+                var activity = window.Lampa && Lampa.Activity;
+                var appendFailure = /append/i.test(String(error && error.message || error));
+                if (appendFailure && activity && typeof activity.init === 'function' && !activityInitAttempted) {
+                    activityInitAttempted = true;
+                    try {
+                        activity.init();
+                        var repaired = activity.render();
+                        if (repaired && typeof repaired.querySelector === 'function' &&
+                            repaired.querySelector('.activitys__slides')) {
+                            var current = document.querySelector('.activitys');
+                            if (current !== repaired) {
+                                if (current && current.parentNode) current.parentNode.replaceChild(repaired, current);
+                                else (document.querySelector('#app') || document.body).appendChild(repaired);
+                            }
+                            (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
+                            console.info('YKTPULSE: recovered Activity and retried plugin', plugin.name);
+                            return;
+                        }
+                    } catch (retryError) {
+                        error = retryError;
+                    }
+                }
                 launched = false;
                 send('YKT_LAMPA_ERROR', {
-                    message: 'Ошибка плагина ' + (plugin.name || '') + ': ' + (error.message || error),
-                    stack: error && error.stack ? String(error.stack).slice(0, 5000) : ''
+                    message: 'Не удалось запустить дополнительный поиск. Попробуй обновить страницу или выбрать другой источник.',
+                    reason: String(error && error.message || error).slice(0, 240)
                 });
             }
         }
