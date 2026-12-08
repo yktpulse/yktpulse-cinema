@@ -62,7 +62,7 @@ async function play(stream){
  }
  host.innerHTML='<div class="ykt-artplayer"></div>';
  const container=host.querySelector('.ykt-artplayer');
- container.style.cssText='width:100%;height:100%;min-height:260px;background:#050b13;border-radius:12px;overflow:hidden';
+ container.style.cssText='width:100%;height:auto;aspect-ratio:16/9;min-height:240px;background:#050b13;border-radius:12px;overflow:hidden';
  const Artplayer=await loadArtPlayer();
  const customType={};
  if(kind==='hls')customType.m3u8=async function(video,source,art){
@@ -102,7 +102,7 @@ async function play(stream){
  });
  if(Array.isArray(stream.subtitles)&&stream.subtitles.length){
   const first=stream.subtitles.find(x=>x&&x.url);
-  if(first)currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
+  if(first&&currentArtPlayer.subtitle&&typeof currentArtPlayer.subtitle.switch==='function')currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
  }
 }
 window.YKTPULSEPlayer={version:'1.1.0',getProviders,registerProvider,removeProvider,search,play,stop};
