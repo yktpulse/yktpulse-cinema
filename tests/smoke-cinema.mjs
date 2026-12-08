@@ -54,27 +54,21 @@ try {
   const archiveFrame = page.frameLocator("iframe.ykt-player-iframe");
   const video = archiveFrame.locator("video").first();
   await video.waitFor({ timeout: 45000 });
-  const playButton = archiveFrame.locator('[aria-label*="Play"], .jw-icon-display, .vjs-big-play-button').first();
-  if (await playButton.count()) {
-    try { await playButton.click({ timeout: 5000 }); } catch {}
-  }
-  await page.waitForFunction(() => {
-    const frame = document.querySelector("iframe.ykt-player-iframe");
-    if (!frame) return false;
-    try {
-      const video = frame.contentDocument?.querySelector("video");
-      return !!video && video.readyState >= 2 && video.currentTime > 0;
-    } catch { return false; }
-  }, { timeout: 60000 }).catch(async () => {
-    const state = await video.evaluate(v => ({
-      readyState: v.readyState,
-      currentTime: v.currentTime,
-      duration: Number.isFinite(v.duration) ? v.duration : null,
-      paused: v.paused,
-      currentSrc: v.currentSrc
-    }));
-    throw new Error("Archive iframe loaded, but video playback did not advance: " + JSON.stringify(state));
-  });
+  await video.evaluate(v => v.play().catch(() => null));
+  const state = await video.evaluate(v => new Promise(resolve => {
+    const started = Date.now();
+    const poll = () => {
+      if (v.readyState >= 2 && v.currentTime > 0) {
+        resolve({ ok: true, readyState: v.readyState, currentTime: v.currentTime, duration: Number.isFinite(v.duration) ? v.duration : null });
+      } else if (Date.now() - started > 60000) {
+        resolve({ ok: false, readyState: v.readyState, currentTime: v.currentTime, duration: Number.isFinite(v.duration) ? v.duration : null, paused: v.paused, currentSrc: v.currentSrc });
+      } else {
+        setTimeout(poll, 500);
+      }
+    };
+    poll();
+  }));
+  if (!state.ok) throw new Error("Archive iframe loaded, but playback did not advance: " + JSON.stringify(state));
   console.log("VIDEO_PLAYBACK_OK");
 } finally {
   await browser.close();
