@@ -156,9 +156,9 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const status=found.lampaStatus||{};
   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
-  const extensionInfo='Загружено расширений Lampa: '+(status.loadedCount||0)+'; ошибок загрузки: '+(status.errorCount||0)+'; в очереди: '+(status.pendingCount||0)+'.';
-  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. Рабочих видеоплагинов: '+(status.pluginCount||0)+'. '+extensionInfo+(status.loading?'Проверка остальных расширений продолжается.':''));
-  else setStatus(status.loading?'Проверяем расширения Lampa…':'Источники не найдены','Рабочих видеоплагинов: '+(status.pluginCount||0)+'. '+extensionInfo+(status.timedOut?' Проверка завершилась по тайм-ауту.':'')+' '+(found.errors||[]).slice(0,3).join(' · '));
+  const extensionInfo='Проверка встроенного каталога открытых записей и подключённых API-источников завершена.';
+  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo);
+  else setStatus('Источники не найдены','Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
   if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
@@ -166,9 +166,6 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  try{
   const found=await window.YKTPULSEPlayer.search(context);
   renderSources(found);
-  if(found.lampaStatus?.loading&&typeof window.YKTPULSEPlayer.refreshLampa==='function'){
-   window.YKTPULSEPlayer.refreshLampa(context).then(renderSources).catch(error=>setStatus('Ошибка загрузки расширений',error.message||'Lampa не ответила.'));
-  }
  }catch(error){setStatus('Ошибка поиска источников','Не удалось получить ответ от сервисов. '+(error.message||''));matches.innerHTML=''}
 }
 async function loadTitle(type,id,fallback){
