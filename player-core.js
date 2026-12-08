@@ -63,8 +63,13 @@ function handleLampaMessage(event){
  }
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
-  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(payload.message||'Не удалось запустить среду источников.');launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
-  const content=playerContent();if(content){content.innerHTML='<p class="ykt-lampa-message">Не удалось запустить этот источник. Попробуй выбрать другой.</p>';}
+  const reason=String(payload.reason||'').trim();
+  const visibleMessage=String(payload.message||'Не удалось запустить источник.');
+  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(visibleMessage+(reason?' — '+reason:''));launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
+  const content=playerContent();
+  if(content){
+   content.innerHTML='<p class="ykt-lampa-message">'+esc(visibleMessage)+'</p>'+(reason?'<details class="ykt-lampa-debug"><summary>Техническая причина</summary><pre>'+esc(reason)+'</pre></details>':'');
+  }
  }
 }
 function ensureLampa(context){
