@@ -187,7 +187,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  }
 
  const openLampa=()=>{
-  const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,year:String(releaseYear||'')});
+  const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,originalTitle:originalTitle||title,year:String(releaseYear||'')});
   window.YKTPULSEPlayer.stop();
   frame.innerHTML='<div class="inline-player-top"><b>Дополнительные видеоплагины</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe id="yktLampaFrame" title="Дополнительные видеоплагины" src="./lampa/?'+esc(params.toString())+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:min(68vh,680px);min-height:360px;border:0;background:#080d14"></iframe>';
   frame.hidden=false;
