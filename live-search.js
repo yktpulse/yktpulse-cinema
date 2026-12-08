@@ -11,7 +11,8 @@ if(heroPlatforms){
  heroPlatforms.innerHTML=platformSites.map(([name,domain])=>'<a class="platform-link" href="https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+(input.value.trim()||'фильмы сериалы смотреть'))+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join('');
  heroPlatforms.addEventListener('click',e=>{const link=e.target.closest('a.platform-link');if(!link)return;const pair=platformSites.find(([name])=>link.textContent.includes(name));if(pair)link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+pair[1]+' '+(input.value.trim()||'фильмы сериалы смотреть'));});
 }
-const img=p=>p?'https://image.tmdb.org/t/p/w500'+p:'';
+const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
+const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 const api=async (p,signal)=>{const r=await fetch(API+p,{signal});if(!r.ok){let msg='API_ERROR';try{const d=await r.json();msg=d.status_message||d.error||msg}catch{}throw Error(r.status===401?'TMDB_AUTH_ERROR':msg)}return r.json()};
 const msg=s=>{panel.innerHTML='<div class="live-empty">'+esc(s)+'</div>';panel.classList.add('open')};
 const open=s=>{detail.innerHTML=s;modal.classList.add('open');panel.classList.remove('open')};
