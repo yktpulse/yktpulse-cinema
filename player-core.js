@@ -99,7 +99,7 @@ async function play(stream){
   playsInline:true,
   theme:'#39cbd5',
   lang:'ru',
-  moreVideoAttr:{crossOrigin:'anonymous',playsInline:true,preload:'metadata'}
+  moreVideoAttr:{playsInline:true,preload:'metadata'}
  });
  if(Array.isArray(stream.subtitles)&&stream.subtitles.length){
   const first=stream.subtitles.find(x=>x&&x.url);
