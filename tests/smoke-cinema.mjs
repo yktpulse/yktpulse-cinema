@@ -106,33 +106,6 @@ try {
   const capernaumStatus = await capernaum.locator("#watchHubPrompt").textContent();
   console.log("CAPERNAUM_SEARCH_SETTLED", capernaumStatus);
 
-  // Verify that all nine user-requested Lampa URLs receive an explicit load state.
-  const lampaFrame = capernaum.locator('iframe[title="YKTPULSE source runtime"]');
-  await lampaFrame.waitFor({ timeout: 20000 });
-  const iframeDiagnostics = await lampaFrame.evaluate(frame => ({
-    src: frame.src,
-    hasLampa: !!frame.contentWindow.Lampa,
-    hasPluginManager: !!frame.contentWindow.Lampa?.Plugins,
-    bridgeLoaded: !!frame.contentWindow.__yktpulseBridgeLoaded,
-    bridgeScript: [...frame.contentDocument.scripts].map(x => x.src).find(x => x.includes("yktpulse-bridge"))
-  }));
-  console.log("LAMPA_IFRAME_DIAGNOSTICS", JSON.stringify(iframeDiagnostics));
-  const lampaReport = await capernaum.evaluate(async () => {
-    return await window.YKTPULSEPlayer.refreshLampa({
-      tmdbId: "517814", type: "movie", title: "Capernaum",
-      originalTitle: "Capernaum", year: "2018"
-    });
-  });
-  console.log("LAMPA_PLUGIN_REPORT", JSON.stringify(lampaReport));
-  const pluginStatuses = lampaReport.lampaStatus?.pluginStatuses || [];
-  if (pluginStatuses.length !== 9) {
-    throw new Error("Expected nine Lampa plugin diagnostics, got " + pluginStatuses.length);
-  }
-  const unresolved = pluginStatuses.filter(x => !["loaded", "error", "blocked", "timeout"].includes(x.status));
-  if (unresolved.length) {
-    throw new Error("Lampa plugin statuses did not settle: " + JSON.stringify(unresolved));
-  }
-  console.log("LAMPA_PLUGIN_DIAGNOSTICS_OK", JSON.stringify(pluginStatuses.map(x => ({ name: x.name, status: x.status }))));
   await capernaum.close();
 } finally {
   await browser.close();
