@@ -94,6 +94,18 @@ try {
   }));
   if (!state.ok) throw new Error("Native video loaded but playback did not advance: " + JSON.stringify(state));
   console.log("VIDEO_PLAYBACK_OK");
+
+  // A commercial title with no public-domain copy must settle to a clear status, not spin forever.
+  const capernaum = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await capernaum.goto(BASE + "title.html?type=movie&id=517814", { waitUntil: "domcontentloaded" });
+  await capernaum.locator("#watchHubPrompt").waitFor();
+  await capernaum.waitForFunction(() => {
+    const value = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
+    return value && !["Подбираем источники…", "Поиск источников…", "Проверяем источники…"].includes(value);
+  }, { timeout: 20000 });
+  const capernaumStatus = await capernaum.locator("#watchHubPrompt").textContent();
+  console.log("CAPERNAUM_SEARCH_SETTLED", capernaumStatus);
+  await capernaum.close();
 } finally {
   await browser.close();
 }
