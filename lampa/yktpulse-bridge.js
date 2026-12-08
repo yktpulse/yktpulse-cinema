@@ -77,12 +77,13 @@
             var sourceItems = Array.isArray(object.items) ? object.items : [];
             var visible = [];
             sourceItems.forEach(function (item, index) {
-                if (!item || item.hide || item.separator || item.noenter) return;
+                if (!item || item.hide || item.separator) return;
                 visible.push({
                     sourceIndex: index,
                     title: String(item.title || item.name || ('Вариант ' + (visible.length + 1))).slice(0, 180),
                     subtitle: String(item.subtitle || item.description || '').slice(0, 220),
-                    selected: !!item.selected
+                    selected: !!item.selected,
+                    disabled: !!item.noenter
                 });
             });
             send('YKT_LAMPA_CHOICES', {
