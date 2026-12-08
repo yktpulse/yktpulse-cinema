@@ -103,7 +103,7 @@ function ensureLampa(context){
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=19&yktpulse_build=20261208v33';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=20&yktpulse_build=20261208v34';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 45 секунд. Обнови страницу и повтори попытку.'))}},45000);
@@ -193,24 +193,24 @@ async function refreshLampa(context){
  }};
 }
 let currentArtPlayer=null,lampaCloseButton=null,lampaPreviousOverflow='';
-function showLampaRuntime(){
- if(!lampaFrame)return;
- if(lampaFrame.style.visibility!=='visible')lampaPreviousOverflow=document.body.style.overflow;
- document.body.style.overflow='hidden';
- lampaFrame.style.visibility='visible';lampaFrame.style.opacity='1';lampaFrame.style.pointerEvents='auto';lampaFrame.style.zIndex='2147483646';
+function showLampaRuntime(content){
+ if(!lampaFrame||!content)return;
+ content.innerHTML='';
+ content.style.position='relative';
+ content.style.minHeight='420px';
+ content.style.overflow='hidden';
+ // Keep Lampa visible inside the YKTPULSE player area. Online Mod needs its
+ // real Activity header/DOM; a hidden iframe leaves Head.title() uninitialized.
+ lampaFrame.style.cssText='display:block;position:relative;width:100%;height:min(76vh,760px);min-height:420px;border:0;border-radius:12px;background:#050b13;visibility:visible;opacity:1;pointer-events:auto;z-index:1;';
  lampaFrame.setAttribute('aria-hidden','false');
- if(!lampaCloseButton){
-  lampaCloseButton=document.createElement('button');
-  lampaCloseButton.type='button';
-  lampaCloseButton.textContent='Закрыть плеер';
-  lampaCloseButton.setAttribute('aria-label','Закрыть встроенный плеер');
-  lampaCloseButton.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2147483647;padding:11px 16px;border:1px solid #39cbd5;border-radius:24px;background:#102238;color:#eafaff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 4px 24px #0008;';
-  lampaCloseButton.addEventListener('click',function(){sendLampa('YKT_LAMPA_RESET',{});hideLampaRuntime();});
-  document.body.appendChild(lampaCloseButton);
- }
+ content.appendChild(lampaFrame);
 }
 function hideLampaRuntime(){
- if(lampaFrame){lampaFrame.style.visibility='hidden';lampaFrame.style.opacity='0';lampaFrame.style.pointerEvents='none';lampaFrame.style.zIndex='-1';lampaFrame.setAttribute('aria-hidden','true');}
+ if(lampaFrame){
+  if(lampaFrame.parentNode!==document.body)document.body.appendChild(lampaFrame);
+  lampaFrame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
+  lampaFrame.setAttribute('aria-hidden','true');
+ }
  if(lampaCloseButton){lampaCloseButton.remove();lampaCloseButton=null;}
  document.body.style.overflow=lampaPreviousOverflow;
 }
@@ -283,14 +283,9 @@ async function play(stream){
  const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
  if(stream.type==='lampa-plugin'){
   if(!lampaFrame)throw Error('Среда дополнительных источников не загружена. Повтори поиск.');
-  const label='Запускаем '+String(stream.title||'источник')+'…';
-  content.innerHTML='<p class="ykt-lampa-message">'+esc(label)+' — запускаем во встроенном плеере YKTPULSE…</p>';
-  hideLampaRuntime();
-  sendLampa('YKT_LAMPA_RESET',{});
-  await new Promise(resolve=>setTimeout(resolve,80));
-  if(!content.isConnected)return;
+  showLampaRuntime(content);
   sendLampa('YKT_LAMPA_LAUNCH',{index:Number(stream.pluginIndex)});
-  // The embedded runtime owns playback; do not report a false "no video" error after 12s.
+  // Online Mod is rendered inside the YKTPULSE player; a direct stream replaces this frame.
   return;
  }
  await playStreamInto(content,stream);
