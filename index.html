@@ -264,7 +264,7 @@ function handlePosterError(image){
   image.src='https://image.tmdb.org/t/p/w342'+path;
   return;
  }
- const retry=!path&&image.dataset.lookupDone!=='1';
+ const retry=!image.dataset.lookupDone;
  image.replaceWith(makePosterFallback(image.dataset.type||'movie',image.dataset.title||'',image.dataset.imdb||'',retry));
 }
 const TMDB_IMAGE='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
@@ -314,8 +314,21 @@ async function loadMissingPoster(node){
     if(!results.length&&title){
      const found=await fetch(TMDB_API+'/search/multi?'+new URLSearchParams({query:title,language:'ru-RU',include_adult:'false'}),{signal:controller.signal}).then(r=>r.ok?r.json():null);
      if(found){
-      const normalize=value=>String(value||'').toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/\([^)]*\)/g,' ').replace(/\b(фильм|сериал|телесериал|мультфильм|аниме)\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim();
-      const target=normalize(title);results=(found.results||[]).filter(x=>x.media_type===type&&normalize(x.title||x.name)===target);
+      const normalize=value=>String(value||'').toLocaleLowerCase('ru-RU').replace(/[ё]/g,'е').replace(/\([^)]*\)/g,' ').replace(/\b(фильм|сериал|телесериал|мультфильм|аниме|сезон|часть)\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+      const target=normalize(title),tokens=target.split(/\s+/).filter(x=>x.length>1);
+      const scored=(found.results||[]).filter(x=>x.media_type===type&&x.poster_path).map(x=>{
+       const names=[x.title,x.name,x.original_title,x.original_name].map(normalize).filter(Boolean);
+       let score=0;
+       for(const name of names){
+        if(name===target){score=Math.max(score,1);continue}
+        if(name.startsWith(target)||target.startsWith(name)){score=Math.max(score,.88);continue}
+        const words=new Set(name.split(/\s+/).filter(x=>x.length>1));
+        const overlap=tokens.filter(x=>words.has(x)).length/Math.max(tokens.length,words.size,1);
+        score=Math.max(score,overlap);
+       }
+       return {item:x,score};
+      }).filter(x=>x.score>=.62).sort((a,b)=>b.score-a.score||(b.item.popularity||0)-(a.item.popularity||0));
+      results=scored.map(x=>x.item);
      }
     }
     const match=results.find(x=>x.poster_path)||null;
@@ -360,7 +373,7 @@ async function loadNewReleases(){
 function renderNewReleases(){
  const el=document.getElementById('newGrid'),items=newReleaseItems.slice(0,newReleaseVisible);
  if(!items.length){el.innerHTML='<div class="empty">За выбранный период по этим фильтрам премьер не найдено.</div>';return}
- el.innerHTML=items.map(x=>{const title=x.display_title,poster=x.poster_path?TMDB_IMAGE+'/w500'+x.poster_path:'',image=poster?'<img loading="lazy" src="'+safe(poster)+'" alt="'+safe(title)+'" onerror="this.outerHTML=\'<div class=&quot;poster-placeholder&quot;>'+safe(title)+'</div>\'">':'<div class="poster-placeholder">'+safe(title)+'</div>',date=x.display_date.split('-').reverse().join('.'),label=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ';return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+x.media_type+'"><div class="poster">'+image+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+label+'</span></div><h3 title="'+safe(title)+'">'+safe(title)+'</h3><div class="meta">Премьера: '+date+'</div></article>'}).join('')+(newReleaseVisible<newReleaseItems.length?'<button class="filter" id="newMore" type="button" style="grid-column:1/-1;justify-self:center">Показать ещё ('+(newReleaseItems.length-newReleaseVisible)+')</button>':'');
+ el.innerHTML=items.map(x=>{const title=x.display_title,poster=x.poster_path?TMDB_IMAGE+'/w500'+x.poster_path:'',image=poster?'<img loading="lazy" decoding="async" fetchpriority="low" src="'+safe(poster)+'" alt="'+safe(title)+'" data-type="'+x.media_type+'" data-title="'+safe(title)+'" data-poster-path="'+safe(x.poster_path||'')+'" onerror="handlePosterError(this)">':'<div class="poster-placeholder" data-type="'+x.media_type+'" data-title="'+safe(title)+'"><span class="poster-art-mark">YKTPULSE</span><span class="poster-art-title">'+safe(title)+'</span><span class="poster-art-caption">ПОСТЕР ЗАГРУЖАЕТСЯ</span></div>',date=x.display_date.split('-').reverse().join('.'),label=x.media_type==='tv'?'СЕРИАЛ':'ФИЛЬМ';return '<article class="movie" data-id="'+safe(x.id)+'" data-type="'+x.media_type+'"><div class="poster">'+image+(x.vote_average?'<span class="rating">★ '+Number(x.vote_average).toFixed(1)+'</span>':'')+'<span class="kind">'+label+'</span></div><h3 title="'+safe(title)+'">'+safe(title)+'</h3><div class="meta">Премьера: '+date+'</div></article>'}).join('')+(newReleaseVisible<newReleaseItems.length?'<button class="filter" id="newMore" type="button" style="grid-column:1/-1;justify-self:center">Показать ещё ('+(newReleaseItems.length-newReleaseVisible)+')</button>':'');
  el.querySelectorAll('.movie').forEach(n=>n.onclick=()=>location.href='title.html?type='+encodeURIComponent(n.dataset.type)+'&id='+encodeURIComponent(n.dataset.id));
  el.querySelectorAll('.poster-placeholder').forEach(node=>{if(posterObserver)posterObserver.observe(node);else queueMissingPoster(node)});
   document.getElementById('newMore')?.addEventListener('click',()=>{newReleaseVisible+=24;renderNewReleases()});
