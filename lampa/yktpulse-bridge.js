@@ -301,10 +301,14 @@
         var configuredSettled = diagnostic.configuredPending === 0;
         var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
-        var timedOut = elapsed >= 25000;
         var appReady = !!window.appready;
+        // Do not hold the whole search hostage to one slow extension. Once the
+        // Lampa app is ready, allow a short grace period for providers to register,
+        // then report their individual loaded/error/pending states to YKTPULSE.
+        var appReadyGraceElapsed = appReady && elapsed >= 9000;
+        var timedOut = elapsed >= 25000;
 
-        if (!settled && !emptyQueueStable && !timedOut) return false;
+        if (!settled && !emptyQueueStable && !appReadyGraceElapsed && !timedOut) return false;
 
         var manifestPlugins = window.Lampa && Lampa.Manifest && Array.isArray(Lampa.Manifest.plugins)
             ? Lampa.Manifest.plugins : [];
