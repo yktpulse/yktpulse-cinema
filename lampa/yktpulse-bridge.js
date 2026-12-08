@@ -336,9 +336,18 @@
     function runtimeIsReady() {
         var activity = window.Lampa && Lampa.Activity;
         var player = window.Lampa && Lampa.Player;
-        return !!(activity && typeof activity.init === 'function' &&
-            typeof activity.render === 'function' && player &&
-            typeof player.play === 'function');
+        var head = window.Lampa && Lampa.Head;
+
+        // Activity and Player objects can exist before startApp() has built
+        // the Activity header. Activity.push() calls Head.title(), which
+        // uses the header's internal jQuery node and crashes on .find()
+        // when invoked too early. appready is the lifecycle signal that
+        // the complete application UI has finished initialization.
+        return !!(window.appready &&
+            activity && typeof activity.init === 'function' &&
+            typeof activity.render === 'function' &&
+            player && typeof player.play === 'function' &&
+            head && typeof head.title === 'function');
     }
 
     function waitForRuntimeReady(timeoutMs) {
