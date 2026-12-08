@@ -38,7 +38,7 @@ export default {async fetch(request){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin===ORIGIN?ORIGIN:"null","access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"}});
  if(origin&&origin!==ORIGIN)return response({error:"Origin not allowed"},403,origin);
  if(request.method!=="GET")return response({error:"Method not allowed"},405,origin);
- if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed"},200,origin);
+ if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed",search:true},200,origin);
  if(url.pathname!=="/search")return response({error:"Not found",hint:"Use /search?q=The+General&year=1926"},404,origin);
  const query=(url.searchParams.get("q")||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,100);
  const alternatives=(url.searchParams.get("alt")||"").split("|").map(x=>x.replace(/[\u0000-\u001f]/g," ").trim().slice(0,100)).filter(Boolean);
