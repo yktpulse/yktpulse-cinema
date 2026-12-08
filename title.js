@@ -160,12 +160,15 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const loadedConfigured=configured.filter(plugin=>plugin.status==='loaded').length;
   const failedConfigured=configured.filter(plugin=>plugin.status==='error').length;
   const pendingConfigured=configured.filter(plugin=>plugin.status==='pending').length;
-  const blockedConfigured=configured.filter(plugin=>plugin.status==='blocked').length;
-  const lampaInfo='Видеопровайдеров Lampa: '+Number(status.pluginCount||0)+'. Из 8 подключаемых расширений загружено: '+loadedConfigured+', ошибок: '+failedConfigured+', ожидают: '+pendingConfigured+'. Заблокировано самой Lampa: '+blockedConfigured+'.';
-  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo);
-  else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем открытый каталог и уже установленные совместимые расширения.');
-  else setStatus('Проверка завершена','Для этого фильма доступные видеопотоки не предоставлены. '+lampaInfo+' '+(found.errors||[]).slice(0,3).join(' · ')+(status.diagnostics?' Диагностика запуска Lampa: '+JSON.stringify(status.diagnostics):''));
-  if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
+  const checkedConfigured=configured.length;
+  const sourceInfo=checkedConfigured
+   ? 'Проверено расширений: '+checkedConfigured+'. Подключено: '+loadedConfigured+', ошибок загрузки: '+failedConfigured+', ожидают: '+pendingConfigured+'.'
+   : 'Проверка дополнительных источников не завершилась.';
+  const publicErrors=(found.errors||[]).filter(error=>!/lampa/i.test(String(error))).slice(0,2);
+  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+sourceInfo);
+  else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем доступные каталоги и подключённые расширения.');
+  else setStatus('Источники не найдены','Для этого фильма не удалось получить доступные видеопотоки. '+sourceInfo+(publicErrors.length?' '+publicErrors.join(' · '):''));
+  if(publicErrors.length)caption.textContent+=' '+publicErrors.join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
  setStatus('Поиск источников…','Запускаем независимые проверки параллельно.');
