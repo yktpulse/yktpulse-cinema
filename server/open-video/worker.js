@@ -23,7 +23,7 @@ async function mapLimit(items,limit,fn){
  return out;
 }
 async function metadataCandidate(identifier, aliases, requestedYear, matchLabel){
- const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(identifier),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(9000)});
+ const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(identifier),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(5000)});
  if(!mr.ok)return null;
  const meta=await mr.json(),m=meta?.metadata||{},license=String(m.licenseurl||"");
  if(!PD_MARK.test(license))return null;
@@ -51,7 +51,7 @@ export default {async fetch(request){
    const apiUrl=new URL("https://archive.org/advancedsearch.php");apiUrl.searchParams.set("q",phrase);
    for(const field of ["identifier","title","year"])apiUrl.searchParams.append("fl[]",field);
    apiUrl.searchParams.set("rows","100");apiUrl.searchParams.set("page","1");apiUrl.searchParams.set("output","json");
-   const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.3"},signal:AbortSignal.timeout(10000)});
+   const search=await fetch(apiUrl.toString(),{headers:{"accept":"application/json","user-agent":"YKTPULSE-Cinema/1.3"},signal:AbortSignal.timeout(5000)});
    if(!search.ok)throw new Error("Internet Archive search unavailable ("+search.status+")");
    return (await search.json())?.response?.docs||[];
   }));
@@ -61,7 +61,7 @@ export default {async fetch(request){
   if(aliases.includes("the general")&&(!requestedYear||requestedYear==="1926")){
    for(const [identifier,title] of [["TheGeneral","The General"],["The_General_Buster_Keaton","The General"],["TheGeneral_201312","The General"]])if(!byId.has(identifier))byId.set(identifier,{identifier,title,year:"1926"});
   }
-  const candidates=[...byId.values()].slice(0,18);
+  const candidates=[...byId.values()].slice(0,6);
   const checked=await mapLimit(candidates,5,doc=>metadataCandidate(doc.identifier,aliases,requestedYear,aliases[0]===clean(doc.title)?"Совпадение по названию":"Совпадение по каталогу"));
   const results=checked.filter(Boolean).sort((a,b)=>Number(!!requestedYear&&b.year===requestedYear)-Number(!!requestedYear&&a.year===requestedYear)).slice(0,8);
   return response({query,alternatives,year:requestedYear||null,source:"Internet Archive",licensePolicy:"Public Domain Mark only",checked:candidates.length,results},200,origin);
