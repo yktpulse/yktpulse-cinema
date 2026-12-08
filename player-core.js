@@ -131,7 +131,7 @@ async function search(context){
   return true;
  }).catch(error=>{
   errors.push('Lampa: '+(error.message||'Не удалось запустить среду расширений'));
-  lampaStatus={pluginCount:0,loadedCount:0,errorCount:1,pendingCount:0,timedOut:true,loading:false,pluginStatuses:lampaPluginStatuses};
+  lampaStatus={pluginCount:0,loadedCount:0,errorCount:1,pendingCount:0,timedOut:true,loading:false,pluginStatuses:lampaPluginStatuses,diagnostics:error&&error.diagnostics?error.diagnostics:null};
   return false;
  });
  let settled=false;
