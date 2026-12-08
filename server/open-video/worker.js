@@ -28,17 +28,20 @@ async function metadataCandidate(identifier, aliases, requestedYear, matchLabel)
  const meta=await mr.json(),m=meta?.metadata||{},license=String(m.licenseurl||"");
  if(!PD_MARK.test(license))return null;
  const files=Array.isArray(meta.files)?meta.files:[];
- if(!files.some(file=>VIDEO_FORMAT.test(String(file.format||""))&&!String(file.name||"").startsWith("__")))return null;
+ const videoFiles=files.filter(file=>VIDEO_FORMAT.test(String(file.format||""))&&!String(file.name||"").startsWith("__"));
+ if(!videoFiles.length)return null;
+ const mp4=videoFiles.filter(file=>/\.mp4$/i.test(String(file.name||""))&&/mpeg4|h\.?264/i.test(String(file.format||""))).sort((a,b)=>Number(b.size||0)-Number(a.size||0))[0]||null;
  const title=String(m.title||identifier).slice(0,220),year=String(m.year||"").match(/\b(18|19|20)\d{2}\b/)?.[0]||"";
  if(!titleMatches(title,aliases)||(requestedYear&&year&&year!==requestedYear))return null;
- return {identifier,title,year,license,match:matchLabel,playerUrl:"https://archive.org/embed/"+encodeURIComponent(identifier),itemUrl:"https://archive.org/details/"+encodeURIComponent(identifier)};
+ const videoUrl=mp4?"https://archive.org/download/"+encodeURIComponent(identifier)+"/"+encodeURIComponent(String(mp4.name)):"";
+ return {identifier,title,year,license,match:matchLabel,videoUrl,playerUrl:"https://archive.org/embed/"+encodeURIComponent(identifier),itemUrl:"https://archive.org/details/"+encodeURIComponent(identifier)};
 }
 export default {async fetch(request){
  const url=new URL(request.url),origin=request.headers.get("Origin")||"";
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin===ORIGIN?ORIGIN:"null","access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"}});
  if(origin&&origin!==ORIGIN)return response({error:"Origin not allowed"},403,origin);
  if(request.method!=="GET")return response({error:"Method not allowed"},405,origin);
- if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"official Internet Archive embed",search:true},200,origin);
+ if(url.pathname==="/health")return response({ok:true,service:"YKTPULSE Cinema Open Video Search",source:"Internet Archive",licensePolicy:"Public Domain Mark only",playback:"direct MP4 when verified; otherwise official Internet Archive embed",search:true},200,origin);
  if(url.pathname!=="/search")return response({error:"Not found",hint:"Use /search?q=The+General&year=1926"},404,origin);
  const query=(url.searchParams.get("q")||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,100);
  const alternatives=(url.searchParams.get("alt")||"").split("|").map(x=>x.replace(/[\u0000-\u001f]/g," ").trim().slice(0,100)).filter(Boolean);
