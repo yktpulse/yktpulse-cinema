@@ -269,7 +269,10 @@
         var plugins = getVideoPlugins();
         var diagnostic = getPluginDiagnostics();
         var elapsed = Date.now() - startedAt;
-        if (!diagnostic.managerReady) return false;
+        // The plugin manager may exist before Lampa finishes booting. Activity.push()
+        // requires Activity.init() to have populated the internal slides container.
+        // appready is set only after startApp() initializes Activity and core modules.
+        if (!window.appready || !diagnostic.managerReady) return false;
         var configuredSettled = diagnostic.configuredPending === 0;
         var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
