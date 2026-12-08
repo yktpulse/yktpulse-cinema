@@ -23,7 +23,7 @@ try {
     isMobile: true,
     hasTouch: true
   });
-  await mobile.goto(BASE, { waitUntil: "domcontentloaded" });
+  await mobile.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
   const mobileSearch = mobile.locator("#search");
   await mobileSearch.waitFor();
   await mobileSearch.fill("Генерал");
@@ -42,7 +42,7 @@ try {
   console.log("MOBILE_SEARCH_OK");
   await mobile.close();
 
-  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
   const search = page.locator("#search");
   await search.waitFor();
   await search.fill("The General");
@@ -97,7 +97,7 @@ try {
 
   // A commercial title with no public-domain copy must settle to a clear status, not spin forever.
   const capernaum = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await capernaum.goto(BASE + "title.html?type=movie&id=517814", { waitUntil: "domcontentloaded" });
+  await capernaum.goto(BASE + "title.html?type=movie&id=517814&ci=20261208n", { waitUntil: "domcontentloaded" });
   await capernaum.locator("#watchHubPrompt").waitFor();
   await capernaum.waitForFunction(() => {
     const value = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
@@ -107,6 +107,16 @@ try {
   console.log("CAPERNAUM_SEARCH_SETTLED", capernaumStatus);
 
   // Verify that all nine user-requested Lampa URLs receive an explicit load state.
+  const lampaFrame = capernaum.locator('iframe[title="YKTPULSE source runtime"]');
+  await lampaFrame.waitFor({ timeout: 20000 });
+  const iframeDiagnostics = await lampaFrame.evaluate(frame => ({
+    src: frame.src,
+    hasLampa: !!frame.contentWindow.Lampa,
+    hasPluginManager: !!frame.contentWindow.Lampa?.Plugins,
+    bridgeLoaded: !!frame.contentWindow.__yktpulseBridgeLoaded,
+    bridgeScript: [...frame.contentDocument.scripts].map(x => x.src).find(x => x.includes("yktpulse-bridge"))
+  }));
+  console.log("LAMPA_IFRAME_DIAGNOSTICS", JSON.stringify(iframeDiagnostics));
   const lampaReport = await capernaum.evaluate(async () => {
     return await window.YKTPULSEPlayer.refreshLampa({
       tmdbId: "517814", type: "movie", title: "Capernaum",
