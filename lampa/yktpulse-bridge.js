@@ -42,6 +42,7 @@
     var playerWrapped = false;
     var readySent = false;
     var selectWrapped = false;
+    var activityInitAttempted = false;
 
     function send(typeName, payload) {
         try {
