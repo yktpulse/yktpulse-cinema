@@ -145,7 +145,7 @@
     }
 
     window.addEventListener('message', function (event) {
-        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        if (event.origin !== 'https://yktpulse.github.io' || event.source !== window.parent) return;
         var message = event.data;
         if (!message || !message.yktpulse) return;
         if (message.type === 'YKT_LAMPA_LAUNCH') launchPlugin(message.payload && message.payload.index);
