@@ -2,8 +2,8 @@
 const STORAGE_KEY='yktpulseCinemaProvidersV2';
 const OPEN_VIDEO_API='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search';
 const $=id=>document.getElementById(id);
-const LAMPA_ORIGIN='https://cdn.jsdelivr.net';
-const LAMPA_BASE='https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/lampa/';
+const LAMPA_ORIGIN='https://yktpulse.github.io';
+const LAMPA_BASE='https://yktpulse.github.io/cinema/lampa/';
 let lampaFrame=null,lampaReadyPromise=null,lampaResolve=null,lampaReject=null,lampaReadyTimer=null,lampaPlugins=[],lampaContext=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u:null}catch{return null}};
@@ -78,8 +78,8 @@ async function search(context){const found=[],errors=[];
   await Promise.allSettled(jobs);
   const lampa=await lampaTask;
   (lampa.plugins||[]).forEach((plugin,index)=>found.push({id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),source:'YKTPULSE · '+String(plugin.name||'Источник'),quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index}));
+  return {results:found,errors,lampaStatus:{pluginCount:(lampa.plugins||[]).length,loadedCount:(lampa.loaded||[]).length,errorCount:(lampa.errors||[]).length,pendingCount:Number(lampa.pending||0),timedOut:!!lampa.timedOut}};
  }finally{clearTimeout(timer)}
- return {results:found,errors};
 }
 let currentArtPlayer=null;
 function loadScriptOnce(src,readyKey,globalName){
