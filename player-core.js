@@ -3,7 +3,7 @@ const STORAGE_KEY='yktpulseCinemaProvidersV2';
 const OPEN_VIDEO_API='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search';
 const $=id=>document.getElementById(id);
 const LAMPA_ORIGIN='https://yktpulse.github.io';
-const LAMPA_BASE='https://yktpulse.github.io/cinema/lampa/';
+const LAMPA_BASE='https://yktpulse.github.io/yktpulse-cinema/lampa/';
 let lampaFrame=null,lampaReadyPromise=null,lampaResolve=null,lampaReject=null,lampaReadyTimer=null,lampaPlugins=[],lampaContext=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u:null}catch{return null}};
