@@ -156,9 +156,18 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const status=found.lampaStatus||{};
   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
-  const extensionInfo='Проверка встроенного каталога открытых записей и подключённых API-источников завершена.';
-  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo);
-  else setStatus(found.providersComplete===false?'Проверяем источники…':'Источники не найдены',found.providersComplete===false?'Проверка легального каталога и подключённых API-источников ещё выполняется.':'Встроенный каталог содержит только фильмы с подтверждённой открытой лицензией. Для большинства современных коммерческих релизов видеопотоки не предоставляются. Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+(found.errors||[]).slice(0,3).join(' · '));
+  const pluginStatuses=Array.isArray(status.pluginStatuses)?status.pluginStatuses:[];
+  const loadedPlugins=pluginStatuses.filter(x=>x.status==='loaded').length;
+  const blockedPlugins=pluginStatuses.filter(x=>x.status==='blocked');
+  const failedPlugins=pluginStatuses.filter(x=>x.status==='error'||x.status==='timeout');
+  const lampaInfo=pluginStatuses.length
+   ? 'Расширения Lampa: '+loadedPlugins+'/'+pluginStatuses.length+' JS-файлов загружено; видеопровайдеров зарегистрировано: '+Number(status.pluginCount||0)+'.'
+   : 'Среда расширений Lampa не вернула диагностические данные.';
+  const blockedInfo=blockedPlugins.length?' Заблокировано самой Lampa: '+blockedPlugins.map(x=>x.name).join(', ')+'.':'';
+  const failedInfo=failedPlugins.length?' Не загрузились: '+failedPlugins.map(x=>x.name).join(', ')+'.':'';
+  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo+blockedInfo+failedInfo);
+  else if(found.providersComplete===false)setStatus('Проверяем расширения…','Проверка встроенного каталога и девяти расширений Lampa ещё выполняется.');
+  else setStatus('Проверка завершена','Плагины проверены. Для этого фильма видеопотоки не предоставлены или не найдены. '+lampaInfo+blockedInfo+failedInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
   if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
