@@ -134,7 +134,10 @@
     function publishOnlineModResults() {
         var root = document.querySelector('.torrent-list');
         if (!root) return;
-        var nodes = Array.prototype.slice.call(root.querySelectorAll('.online.selector'));
+        var nodes = Array.prototype.slice.call(root.querySelectorAll('.online.selector')).filter(function (node) {
+            var text = String(node.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+            return !/(заблокировано правообладателем|заблокирован правообладателем|правообладател(ь|ем)|не отвечает на запрос|источник недоступен|ошибка загрузки|доступ ограничен)/i.test(text);
+        });
         if (!nodes.length) return;
 
         var items = nodes.map(function (node, index) {
