@@ -120,12 +120,15 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
     const plugins=Array.isArray(payload.plugins)?payload.plugins:[];
     ctx.plugins=plugins;
     if(!plugins.length){
-     ctx.prompt.textContent='Видеоплагины пока не зарегистрировались';
-     ctx.caption.textContent='Lampa загрузилась, но не вернула список видеоплагинов. Попробуй обновить карточку позже.';
+     const errors=Array.isArray(payload.errors)?payload.errors:[];
+     const loaded=Array.isArray(payload.loaded)?payload.loaded.length:0;
+     ctx.prompt.textContent='Видеоплагины не зарегистрировались';
+     ctx.caption.textContent='Lampa завершила загрузку расширений. Успешно загружено скриптов: '+loaded+'. Ошибок: '+errors.length+'. '+(errors.length?'Не загрузились: '+errors.slice(0,3).map(x=>String(x).split('?')[0]).join('; '):'Проверь доступность источников и их регистрацию в Lampa.')+' Обнови карточку после проверки адресов.';
      return;
     }
+    const errors=Array.isArray(payload.errors)?payload.errors:[];
     ctx.prompt.textContent='Выбери источник';
-    ctx.caption.textContent='Доступно видеоплагинов: '+plugins.length+'. После выбора источник откроется здесь, а видеопоток перейдёт во встроенный плеер.';
+    ctx.caption.textContent='Видеоплагинов: '+plugins.length+'. Скриптов загружено: '+(Array.isArray(payload.loaded)?payload.loaded.length:0)+'. Ошибок загрузки: '+errors.length+'. После выбора источник откроется здесь, а видеопоток перейдёт во встроенный плеер.';
     ctx.matches.innerHTML=plugins.map((plugin,index)=>'<button type="button" class="watch-hub-option" data-lampa-plugin="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(plugin.name)+'</b><small>'+esc(plugin.subtitle||'Видеоплагин')+'</small></span></span><span class="watch-hub-arrow">Выбрать →</span></button>').join('');
     ctx.matches.querySelectorAll('[data-lampa-plugin]').forEach(button=>button.addEventListener('click',()=>{
      const index=Number(button.dataset.lampaPlugin);
