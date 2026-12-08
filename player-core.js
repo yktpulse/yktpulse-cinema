@@ -54,7 +54,7 @@ function handleLampaMessage(event){
   if(caption)caption.textContent=String(payload.message||'Подготавливаем поиск…').replace(/lampa/gi,'источник');
   return;
  }
- if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
+ if(message.type==='YKT_LAMPA_CHOICES'){return} // The source's native choice UI stays inside the embedded Lampa frame.
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
   hideLampaRuntime();
   const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
