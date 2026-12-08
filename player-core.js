@@ -63,6 +63,7 @@ function handleLampaMessage(event){
  }
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
+  if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;reject(Error(payload.message||'Lampa не смогла запустить среду источников.'));}
   const content=playerContent();if(content)content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>';
  }
 }
@@ -81,14 +82,14 @@ function ensureLampa(context){
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
- lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не передала итоговый статус расширений за 16 секунд.'))}},27000);
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не ответила за 16 секунд. Поиск остальных источников завершён; проверь доступность самой Lampa.'))}},16000);
  document.body.appendChild(frame);
  return lampaReadyPromise;
 }
 
 async function search(context){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),11000);
+ const timeout=setTimeout(()=>controller.abort(),10000);
  const results=[],errors=[],providers=getProviders();
  const archivePromise=(async()=>{
   if(context.type==='tv')return;
