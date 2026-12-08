@@ -182,19 +182,18 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток. Остальные найденные варианты остаются доступны.');
   }
  };
- setStatus('Подбираем доступные источники…','Проверяем встроенный каталог и дополнительные источники. Интерфейс выбора останется внутри YKTPULSE.');
- };
- setStatus('Поиск источников…','Параллельно проверяем Lampa и другие источники.');
+
+ const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster:document.querySelector('.poster')?.src||''};
+ setStatus('Поиск источников…','Проверяем доступные источники параллельно.');
  try{
-  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
   const found=await window.YKTPULSEPlayer.search(context);
   showSources(found);
   const status=found.lampaStatus||{};
   if(status.loading){
-   setStatus('Допроверяем расширения Lampa…','Уже найденные варианты доступны. Список Lampa обновится после завершения загрузки расширений.');
-   window.YKTPULSEPlayer.refreshLampa?.(context).then(updated=>{
-    if(updated)showSources(updated);
-   }).catch(()=>{});
+   setStatus('Загружаем остальные расширения Lampa…','Уже найденные источники доступны. Список обновится автоматически после завершения загрузки.');
+   if(typeof window.YKTPULSEPlayer.refreshLampa==='function'){
+    window.YKTPULSEPlayer.refreshLampa(context).then(updated=>{if(updated)showSources(updated)}).catch(()=>{});
+   }
   }
  }catch(error){
   setStatus('Не удалось выполнить поиск','Сейчас не удалось проверить источники. Попробуй обновить карточку позже.');
