@@ -463,6 +463,9 @@
             var index = Number(message.payload && message.payload.index);
             if (Number.isInteger(index) && choiceMode === 'online' && onlineModItems[index]) {
                 var item = onlineModItems[index];
+                if (onlineModObserver) onlineModObserver.disconnect();
+                onlineModObserver = null;
+                choiceMode = 'select';
                 var jq = window.jQuery || window.$;
                 if (jq) jq(item).trigger('hover:enter');
                 else {
