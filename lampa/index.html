@@ -108,25 +108,52 @@
             add(scripts)
         }
 
+        // Seed the user's requested Lampa extensions before the app reads Storage('plugins').
+        // Lampa itself applies its own blacklist and HTTPS rewriting.
+        var YKTPULSE_LAMPA_PLUGINS = [
+            { name: 'Cinema', url: 'https://bylampa.github.io/cinema.js' },
+            { name: "MODS's", url: 'http://lampa.stream/modss' },
+            { name: 'Online Mod', url: 'https://nb557.github.io/plugins/online_mod.js' },
+            { name: 'Showy', url: 'http://showy.online/m.js' },
+            { name: 'Online Stream', url: 'http://llpp.in/v/vod.js' },
+            { name: 'Free', url: 'https://nb557.github.io/plugins/free.js' },
+            { name: 'NUMParser', url: 'https://num.jac-red.ru/plugin/nmprs.js' },
+            { name: 'Smotret24', url: 'http://smotret24.ru/online.js' },
+            { name: 'Synology NAS', url: 'https://and7ey.github.io/lampa/synology_nas.js' }
+        ];
+
+        function ensurePluginsInstalled() {
+            try {
+                var installed = JSON.parse(localStorage.getItem('plugins') || '[]');
+                if (!Array.isArray(installed)) installed = [];
+                installed = installed.map(function (item) {
+                    return typeof item === 'string' ? { url: item, status: 1 } : item;
+                });
+                var changed = false;
+                YKTPULSE_LAMPA_PLUGINS.forEach(function (plugin) {
+                    if (!installed.some(function (item) { return item && item.url === plugin.url; })) {
+                        installed.push({ url: plugin.url, status: 1, name: plugin.name });
+                        changed = true;
+                    }
+                });
+                if (changed) localStorage.setItem('plugins', JSON.stringify(installed));
+                console.info('YKTPULSE: Lampa plugin entries present:', YKTPULSE_LAMPA_PLUGINS.length);
+            } catch (error) {
+                console.error('YKTPULSE: could not seed Lampa plugins', error);
+            }
+        }
+
         function loadCurrentLampa() {
+            ensurePluginsInstalled();
             putScript('app.min.js?v=' + cache_version, function () {
                 var attachIntegrations = function () {
                     if (!window.__yktpulseBridgeLoaded) {
                         window.__yktpulseBridgeLoaded = true;
-                        putScript('./yktpulse-bridge.js?v=1', function () {
-                            console.log('YKTPULSE: TMDB bridge loaded');
+                        putScript('./yktpulse-bridge.js?v=2', function () {
+                            console.log('YKTPULSE: TMDB/player bridge loaded');
                         }, function () {
                             window.__yktpulseBridgeLoaded = false;
-                            console.error('YKTPULSE: TMDB bridge failed to load');
-                        });
-                    }
-                    if (!window.__yktpulseOnlineModLoaded) {
-                        window.__yktpulseOnlineModLoaded = true;
-                        putScript('https://nb557.github.io/plugins/online_mod.js', function () {
-                            console.log('YKTPULSE: Online_Mod loaded');
-                        }, function () {
-                            window.__yktpulseOnlineModLoaded = false;
-                            console.error('YKTPULSE: Online_Mod failed to load');
+                            console.error('YKTPULSE: TMDB/player bridge failed to load');
                         });
                     }
                 };
