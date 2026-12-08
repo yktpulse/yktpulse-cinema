@@ -130,14 +130,14 @@
 
     function pluginVersionDate(plugin) {
         var name = String(plugin && (plugin.name || plugin.title) || '');
-        var match = name.match(/(\\d{2})\\.(\\d{2})\\.(\\d{4})/);
+        var match = name.match(/(\d{2})\.(\d{2})\.(\d{4})/);
         return match ? Number(match[3] + match[2] + match[1]) : 0;
     }
 
     function getVideoPlugins() {
         var available = getAvailableVideoPlugins();
         var onlineMods = available.filter(function (plugin) {
-            return /онлайн\\s*мод|online\\s*mod/i.test(String(plugin.name || plugin.title || ''));
+            return /онлайн\s*мод|online\s*mod/i.test(String(plugin.name || plugin.title || ''));
         });
         if (onlineMods.length > 1) {
             var newest = onlineMods.slice().sort(function (a, b) {
@@ -194,7 +194,7 @@
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         var available = getAvailableVideoPlugins();
         var onlineMods = available.filter(function (item) {
-            return /онлайн\\s*мод|online\\s*mod/i.test(String(item.name || item.title || ''));
+            return /онлайн\s*мод|online\s*mod/i.test(String(item.name || item.title || ''));
         });
         if (onlineMods.length > 1) {
             var newest = onlineMods.slice().sort(function (a, b) {
