@@ -117,6 +117,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    if(!message||!message.yktpulse)return;
    const payload=message.payload||{};
    if(message.type==='YKT_LAMPA_READY'){
+    if(ctx.readyTimer){clearTimeout(ctx.readyTimer);ctx.readyTimer=null;}
     const plugins=Array.isArray(payload.plugins)?payload.plugins:[];
     ctx.plugins=plugins;
     if(!plugins.length){
@@ -192,6 +193,15 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   frame.innerHTML='<div class="inline-player-top"><b>Дополнительные видеоплагины</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe id="yktLampaFrame" title="Дополнительные видеоплагины" src="./lampa/?'+esc(params.toString())+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:min(68vh,680px);min-height:360px;border:0;background:#080d14"></iframe>';
   frame.hidden=false;
   context.iframe=document.getElementById('yktLampaFrame');
+  // The Lampa interface stays hidden while extensions initialize; report a
+  // clear timeout instead of leaving the user on an endless loading message.
+  context.readyTimer=setTimeout(()=>{
+   if(context.iframe&&context.prompt.textContent==='Подключаем дополнительные источники…'){
+    context.prompt.textContent='Не удалось подключить видеоплагины';
+    context.caption.textContent='Lampa не прислала ответ за 25 секунд. Проверь подключение и повтори попытку. Если ошибка повторится, источники могут быть недоступны.';
+   }
+  },25000);
+  context.iframe.addEventListener('load',()=>{context.iframeLoadedAt=Date.now()},{once:true});
   document.getElementById('closeLampaFrame')?.addEventListener('click',()=>{
    if(context.iframe)context.iframe.src='about:blank';
    context.iframe=null;
