@@ -135,12 +135,19 @@ async function search(context){
   return false;
  });
  let settled=false;
- const allProviders=Promise.allSettled([archivePromise,...providerPromises,lampaPromise]).then(()=>{settled=true;return true}).finally(()=>clearTimeout(timeout));
+ const response={results,errors,searchState:'partial',providersComplete:false,_pending:null,lampaStatus};
+ const allProviders=Promise.allSettled([archivePromise,...providerPromises,lampaPromise]).then(()=>{
+  settled=true;
+  response.providersComplete=true;
+  response.lampaStatus=lampaStatus;
+  return true;
+ }).finally(()=>clearTimeout(timeout));
  const early=await Promise.race([allProviders.then(()=> 'done'),new Promise(resolve=>setTimeout(()=>resolve('partial'),1800))]);
- return {
-  results,errors,searchState:early,providersComplete:settled,_pending:allProviders,
-  lampaStatus
- };
+ response.searchState=early;
+ response.providersComplete=settled;
+ if(settled)response.lampaStatus=lampaStatus;
+ response._pending=allProviders;
+ return response;
 }
 async function refreshLampa(context){
  const status=await ensureLampa(context);
