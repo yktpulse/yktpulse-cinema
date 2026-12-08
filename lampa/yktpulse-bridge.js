@@ -43,6 +43,10 @@
     var readySent = false;
     var selectWrapped = false;
     var activityInitAttempted = false;
+    var onlineModItems = [];
+    var onlineModObserver = null;
+    var onlineModFingerprint = '';
+    var choiceMode = 'select';
 
     function send(typeName, payload) {
         try {
@@ -116,6 +120,7 @@
                     disabled: !!item.noenter
                 });
             });
+            choiceMode = 'select';
             send('YKT_LAMPA_CHOICES', {
                 title: String(object.title || 'Выберите вариант').slice(0, 180),
                 items: visible
@@ -124,6 +129,51 @@
         };
         selectWrapped = true;
         console.info('YKTPULSE: native selection bridge installed');
+    }
+
+    function publishOnlineModResults() {
+        var root = document.querySelector('.torrent-list');
+        if (!root) return;
+        var nodes = Array.prototype.slice.call(root.querySelectorAll('.online.selector'));
+        if (!nodes.length) return;
+
+        var items = nodes.map(function (node, index) {
+            var titleNode = node.querySelector('.online__title');
+            var qualityNode = node.querySelector('.online__quality');
+            return {
+                title: String(titleNode && titleNode.textContent || ('Вариант ' + (index + 1))).trim().slice(0, 180),
+                subtitle: String(qualityNode && qualityNode.textContent || '').trim().slice(0, 180)
+            };
+        });
+        var fingerprint = items.map(function (item) {
+            return item.title + '::' + item.subtitle;
+        }).join('|');
+
+        if (fingerprint === onlineModFingerprint) return;
+        onlineModFingerprint = fingerprint;
+        onlineModItems = nodes;
+        choiceMode = 'online';
+        send('YKT_LAMPA_CHOICES', {
+            title: 'Выберите видео',
+            items: items
+        });
+    }
+
+    function watchOnlineModResults() {
+        if (onlineModObserver) onlineModObserver.disconnect();
+        onlineModItems = [];
+        onlineModFingerprint = '';
+        if (!window.MutationObserver) return;
+
+        onlineModObserver = new MutationObserver(function () {
+            publishOnlineModResults();
+        });
+        onlineModObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+        publishOnlineModResults();
     }
 
     function getAvailableVideoPlugins() {
@@ -335,6 +385,7 @@
                 // Some extensions return a Promise from their context entry point.
                 // Treat a rejected async launch exactly like a synchronous failure,
                 // and retry once if the Activity container caused the known append error.
+                watchOnlineModResults();
                 Promise.resolve().then(function () {
                     return invokePlugin();
                 }).then(function () {
@@ -410,7 +461,16 @@
         if (message.type === 'YKT_LAMPA_LAUNCH') launchPlugin(message.payload && message.payload.index);
         if (message.type === 'YKT_LAMPA_SELECT_CHOICE') {
             var index = Number(message.payload && message.payload.index);
-            if (Number.isInteger(index) && Lampa.Select && typeof Lampa.Select.render === 'function') {
+            if (Number.isInteger(index) && choiceMode === 'online' && onlineModItems[index]) {
+                var item = onlineModItems[index];
+                var jq = window.jQuery || window.$;
+                if (jq) jq(item).trigger('hover:enter');
+                else {
+                    var event = document.createEvent('Event');
+                    event.initEvent('hover:enter', true, true);
+                    item.dispatchEvent(event);
+                }
+            } else if (Number.isInteger(index) && Lampa.Select && typeof Lampa.Select.render === 'function') {
                 var rows = Lampa.Select.render().find('.selector');
                 var target = rows.eq(index);
                 if (target.length) target.trigger('hover:enter');
@@ -418,6 +478,11 @@
         }
         if (message.type === 'YKT_LAMPA_RESET') {
             launched = false;
+            if (onlineModObserver) onlineModObserver.disconnect();
+            onlineModObserver = null;
+            onlineModItems = [];
+            onlineModFingerprint = '';
+            choiceMode = 'select';
             if (Lampa.Select && typeof Lampa.Select.closeAll === 'function') Lampa.Select.closeAll();
         }
     });
