@@ -187,7 +187,12 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
    if(found.errors?.length)caption.textContent+=' Часть источников временно не ответила; найденные варианты доступны.';
   }else{
-   setStatus('Пока нет доступных видеопотоков','Автоматический поиск завершён, но совместимые источники не вернули видео для этого фильма. Попробуй открыть карточку позже — доступность каталогов меняется.');
+   const status=found.lampaStatus||{};
+   if(!status.pluginCount){
+    setStatus('Не удалось подключить видеоплагины','Lampa не передала ни одного активного видеоплагина. Загружено расширений: '+(status.loadedCount||0)+'; ошибок загрузки: '+(status.errorCount||0)+'. '+(status.timedOut?'Истечение времени ожидания. ':'')+'Это сбой подключения источников, а не отсутствие фильма в каталоге.');
+   }else{
+    setStatus('Пока нет доступных видеопотоков','Поиск завершён: подключено видеоплагинов '+status.pluginCount+', но они не вернули прямые видеопотоки для этого фильма. Выбери источник, если он отображается, чтобы запустить поиск внутри него.');
+   }
    matches.innerHTML='';
   }
  }catch(error){
