@@ -72,7 +72,7 @@ function ensureLampa(context){
  if(context.episode)params.set('episode',String(context.episode));
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
- frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;z-index:2147483646;';
+ frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
@@ -158,9 +158,9 @@ async function refreshLampa(context){
 let currentArtPlayer=null,lampaCloseButton=null,lampaPreviousOverflow='';
 function showLampaRuntime(){
  if(!lampaFrame)return;
- if(lampaFrame.style.display!=='block')lampaPreviousOverflow=document.body.style.overflow;
+ if(lampaFrame.style.visibility!=='visible')lampaPreviousOverflow=document.body.style.overflow;
  document.body.style.overflow='hidden';
- lampaFrame.style.display='block';
+ lampaFrame.style.visibility='visible';lampaFrame.style.opacity='1';lampaFrame.style.pointerEvents='auto';lampaFrame.style.zIndex='2147483646';
  lampaFrame.setAttribute('aria-hidden','false');
  if(!lampaCloseButton){
   lampaCloseButton=document.createElement('button');
@@ -173,7 +173,7 @@ function showLampaRuntime(){
  }
 }
 function hideLampaRuntime(){
- if(lampaFrame){lampaFrame.style.display='none';lampaFrame.setAttribute('aria-hidden','true');}
+ if(lampaFrame){lampaFrame.style.visibility='hidden';lampaFrame.style.opacity='0';lampaFrame.style.pointerEvents='none';lampaFrame.style.zIndex='-1';lampaFrame.setAttribute('aria-hidden','true');}
  if(lampaCloseButton){lampaCloseButton.remove();lampaCloseButton=null;}
  document.body.style.overflow=lampaPreviousOverflow;
 }
