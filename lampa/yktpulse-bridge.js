@@ -295,11 +295,14 @@
         // The plugin manager may exist before Lampa finishes booting. Activity.push()
         // requires Activity.init() to have populated the internal slides container.
         // appready is set only after startApp() initializes Activity and core modules.
-        if (!window.appready || !diagnostic.managerReady) return false;
+        // Report plugin-manager state even when the embedded shell's app-ready
+        // flag is delayed. Actual playback still checks Activity readiness.
+        if (!diagnostic.managerReady) return false;
         var configuredSettled = diagnostic.configuredPending === 0;
         var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
         var timedOut = elapsed >= 25000;
+        var appReady = !!window.appready;
 
         if (!settled && !emptyQueueStable && !timedOut) return false;
 
@@ -312,6 +315,7 @@
             errors: diagnostic.errors,
             pending: diagnostic.pending.length,
             managerReady: diagnostic.managerReady,
+            appReady: appReady,
             manifestPluginCount: manifestPlugins.length,
             manifestPluginNames: manifestPlugins.map(function (plugin) {
                 return String(plugin && (plugin.name || plugin.title) || 'Дополнение');
