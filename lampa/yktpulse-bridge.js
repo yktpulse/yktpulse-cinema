@@ -254,27 +254,41 @@
 
     function runtimeIsReady() {
         var activity = window.Lampa && Lampa.Activity;
-        var hasSlides = !!document.querySelector('.activitys__slides');
-        return !!window.appready || (hasSlides && activity && typeof activity.render === 'function');
+        var player = window.Lampa && Lampa.Player;
+        return !!(activity && typeof activity.init === 'function' &&
+            typeof activity.render === 'function' && player &&
+            typeof player.play === 'function');
     }
 
     function waitForRuntimeReady(timeoutMs) {
         return new Promise(function (resolve, reject) {
             var started = Date.now();
+            var lastActivityError = null;
             var timer = setInterval(function () {
-                // Core modules may appear after the plugin manager. Reinstall bridges
-                // as soon as the real player/select APIs become available.
+                // Wait for the actual runtime APIs, not appready or a visible
+                // Activity DOM node. Those UI markers can be absent in a headless
+                // iframe even when the plugin and player APIs are already usable.
                 wrapPlayer();
                 wrapSelect();
 
                 if (runtimeIsReady()) {
-                    clearInterval(timer);
-                    resolve(true);
-                } else if (Date.now() - started >= timeoutMs) {
-                    clearInterval(timer);
-                    reject(new Error('Источник не завершил подготовку за отведённое время'));
+                    try {
+                        ensureActivityReady(false);
+                        clearInterval(timer);
+                        resolve(true);
+                        return;
+                    } catch (error) {
+                        lastActivityError = error;
+                    }
                 }
-            }, 200);
+
+                if (Date.now() - started >= timeoutMs) {
+                    clearInterval(timer);
+                    reject(new Error(lastActivityError
+                        ? 'Не удалось подготовить экран источника: ' + String(lastActivityError.message || lastActivityError)
+                        : 'Среда поиска не предоставила необходимые модули'));
+                }
+            }, 250);
         });
     }
 
@@ -298,7 +312,7 @@
         }
         if (launched) return;
         launched = true;
-        send('YKT_LAMPA_PROGRESS', { message: 'Подготавливаем источник к поиску…' });
+        send('YKT_LAMPA_PROGRESS', { message: 'Подготавливаем поиск…' });
 
         waitForRuntimeReady(30000).then(function () {
             try {
@@ -320,7 +334,7 @@
                 try {
                     invokePlugin();
                     console.info('YKTPULSE: source search launched', plugin.name);
-                    send('YKT_LAMPA_PROGRESS', { message: 'Источник запущен. Ожидаем результаты поиска…' });
+                    send('YKT_LAMPA_PROGRESS', { message: 'Поиск выполняется. Ожидаем видеопоток…' });
                 } catch (error) {
                     var appendFailure = /append/i.test(String(error && error.message || error));
                     if (appendFailure && !activityInitAttempted) {
@@ -329,7 +343,7 @@
                             ensureActivityReady(true);
                             invokePlugin();
                             console.info('YKTPULSE: recovered Activity and retried source', plugin.name);
-                            send('YKT_LAMPA_PROGRESS', { message: 'Источник запущен. Ожидаем результаты поиска…' });
+                            send('YKT_LAMPA_PROGRESS', { message: 'Поиск выполняется. Ожидаем видеопоток…' });
                             return;
                         } catch (retryError) {
                             error = retryError;
@@ -367,7 +381,7 @@
                 elapsedMs: Date.now() - startedAt
             };
             send('YKT_LAMPA_ERROR', {
-                message: 'Источник не успел подготовиться к поиску. Попробуй ещё раз.',
+                message: 'Не удалось подготовить поиск. Попробуй ещё раз.',
                 reason: String(error && error.message || error),
                 diagnostics: diagnostics
             });
