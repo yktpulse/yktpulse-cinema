@@ -7,6 +7,7 @@
     if (!tmdb || !/^\d+$/.test(tmdb)) return;
 
     var title = params.get('title') || '';
+    var originalTitle = params.get('originalTitle') || title;
     var year = params.get('year') || '';
     var poster = params.get('poster') || '';
     var season = Number(params.get('season'));
@@ -15,9 +16,9 @@
         id: Number(tmdb),
         source: 'tmdb',
         title: title,
-        original_title: title,
+        original_title: originalTitle,
         name: title,
-        original_name: title,
+        original_name: originalTitle,
         release_date: year ? year + '-01-01' : '',
         first_air_date: year ? year + '-01-01' : '',
         poster_path: poster
