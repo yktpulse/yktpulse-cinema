@@ -47,8 +47,8 @@ function stop(){
 function detectType(stream){
  if(stream.type==='hls'||stream.type==='mp4'||stream.type==='embed')return stream.type;
  const url=String(stream.url||'');
- if(/\\.m3u8(?:$|[?#])/i.test(url))return 'hls';
- if(/\\.mp4(?:$|[?#])/i.test(url))return 'mp4';
+ if(/\.m3u8(?:$|[?#])/i.test(url))return 'hls';
+ if(/\.mp4(?:$|[?#])/i.test(url))return 'mp4';
  return 'mp4';
 }
 async function play(stream){
