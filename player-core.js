@@ -22,7 +22,7 @@ function showLampaChoices(payload){
  const content=playerContent();if(!content)return;
  const items=Array.isArray(payload.items)?payload.items:[];
  if(!items.length){content.innerHTML='<p class="ykt-lampa-message">Источник открыл дополнительный шаг, но не предоставил список вариантов.</p>';return}
- content.innerHTML='<div class="ykt-lampa-native"><h3>'+esc(payload.title||'Выберите вариант')+'</h3><div class="ykt-lampa-options">'+items.map((item,index)=>'<button type="button" class="watch-hub-option" data-lampa-choice="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(item.title||('Вариант '+(index+1)))+'</b>'+(item.subtitle?'<small>'+esc(item.subtitle)+'</small>':'')+'</span></span><span class="watch-hub-arrow">Выбрать →</span></button>').join('')+'</div></div>';
+ content.innerHTML='<div class="ykt-lampa-native"><h3>'+esc(payload.title||'Выберите вариант')+'</h3><div class="ykt-lampa-options">'+items.map((item,index)=>'<button type="button" class="watch-hub-option" data-lampa-choice="'+index+'" '+(item.disabled?'disabled':'')+'><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(item.title||('Вариант '+(index+1)))+'</b>'+(item.subtitle?'<small>'+esc(item.subtitle)+'</small>':'')+'</span></span><span class="watch-hub-arrow">Выбрать →</span></button>').join('')+'</div></div>';
  content.querySelectorAll('[data-lampa-choice]').forEach(button=>button.addEventListener('click',()=>sendLampa('YKT_LAMPA_SELECT_CHOICE',{index:Number(button.dataset.lampaChoice)})));
 }
 function handleLampaMessage(event){
