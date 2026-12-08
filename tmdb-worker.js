@@ -32,17 +32,30 @@ export default {
 
     // Cache TMDB poster images at the edge so visitors do not depend on direct
     // access to image.tmdb.org. Only fixed image sizes and safe path characters.
+    if (path === "/health") {
+      return new Response(JSON.stringify({ ok: true, service: "YKTPULSE TMDB proxy", imageProxy: true, tmdbConfigured: Boolean(env.TMDB_TOKEN) }), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+
     if (path.startsWith("/image/t/p/")) {
       const imagePath = path.slice("/image/t/p/".length);
       if (!/^(w342|w500|w780|original)\/[A-Za-z0-9_./-]+$/.test(imagePath) || imagePath.includes("..")) {
         return new Response("Invalid image path", { status: 400, headers: cors });
       }
       const imageUrl = "https://image.tmdb.org/t/p/" + imagePath;
-      const imageResponse = await fetch(imageUrl, { cf: { cacheTtl: 86400, cacheEverything: true } });
-      if (!imageResponse.ok) return new Response("Poster unavailable", { status: imageResponse.status, headers: cors });
+      let imageResponse;
+      try {
+        imageResponse = await fetch(imageUrl, { cf: { cacheTtl: 86400, cacheEverything: true } });
+      } catch (error) {
+        return new Response("Poster upstream unavailable", { status: 502, headers: { ...cors, "Cache-Control": "no-store" } });
+      }
+      if (!imageResponse.ok) return new Response("Poster unavailable", { status: imageResponse.status, headers: { ...cors, "Cache-Control": "no-store" } });
       const imageHeaders = new Headers(cors);
       imageHeaders.set("Content-Type", imageResponse.headers.get("Content-Type") || "image/jpeg");
       imageHeaders.set("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+      imageHeaders.set("X-Content-Type-Options", "nosniff");
       return new Response(imageResponse.body, { status: 200, headers: imageHeaders });
     }
 
@@ -73,12 +86,20 @@ export default {
       target.searchParams.set(key, value);
     }
 
-    const upstream = await fetch(target.toString(), {
+    let upstream;
+    try {
+      upstream = await fetch(target.toString(), {
       headers: {
         Authorization: "Bearer " + env.TMDB_TOKEN,
         Accept: "application/json"
       }
-    });
+      });
+    } catch (error) {
+      return new Response(JSON.stringify({ error: "TMDB upstream unavailable" }), {
+        status: 502,
+        headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
 
     const headers = new Headers(cors);
     headers.set("Content-Type", upstream.headers.get("Content-Type") || "application/json");
