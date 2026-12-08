@@ -156,7 +156,12 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const status=found.lampaStatus||{};
   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
-  const lampaInfo='Видеопровайдеров Lampa зарегистрировано: '+Number(status.pluginCount||0)+'. Уже установленных JS-расширений загружено: '+Number(status.loadedCount||0)+', ошибок загрузки: '+Number(status.errorCount||0)+'.';
+  const configured=Array.isArray(status.configuredPlugins)?status.configuredPlugins:[];
+  const loadedConfigured=configured.filter(plugin=>plugin.status==='loaded').length;
+  const failedConfigured=configured.filter(plugin=>plugin.status==='error').length;
+  const pendingConfigured=configured.filter(plugin=>plugin.status==='pending').length;
+  const blockedConfigured=configured.filter(plugin=>plugin.status==='blocked').length;
+  const lampaInfo='Видеопровайдеров Lampa: '+Number(status.pluginCount||0)+'. Из 8 подключаемых расширений загружено: '+loadedConfigured+', ошибок: '+failedConfigured+', ожидают: '+pendingConfigured+'. Заблокировано самой Lampa: '+blockedConfigured+'.';
   if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo);
   else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем открытый каталог и уже установленные совместимые расширения.');
   else setStatus('Проверка завершена','Для этого фильма доступные видеопотоки не предоставлены. '+lampaInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
