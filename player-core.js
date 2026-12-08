@@ -51,14 +51,27 @@ function handleLampaMessage(event){
  if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
   hideLampaRuntime();
+  const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
+  if(prompt)prompt.textContent='Источник не поддерживает встроенное воспроизведение';
+  if(caption)caption.textContent='Плагин не передал прямую ссылку на видео.';
   const content=playerContent();
   if(content)content.innerHTML='<p class="ykt-lampa-message">Этот источник не предоставил ссылку, которую можно воспроизвести во встроенном плеере.</p>';
   return;
  }
  if(message.type==='YKT_LAMPA_STREAM'){
   const content=playerContent();if(!content)return;
+  const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
+  if(prompt)prompt.textContent='Видеопоток получен';
+  if(caption)caption.textContent='Подготавливаем встроенный плеер YKTPULSE…';
   const stream={title:payload.title||'Видео',url:payload.url,type:payload.type||'auto',quality:payload.quality||'',subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]};
-  playStreamInto(content,stream).catch(error=>{content.innerHTML='<p class="ykt-lampa-message">'+esc(error.message||'Не удалось запустить поток')+'</p>'});
+  playStreamInto(content,stream).then(()=>{
+   if(prompt)prompt.textContent='Воспроизведение';
+   if(caption)caption.textContent='Источник: '+String(payload.title||'видеопоток');
+  }).catch(error=>{
+   if(prompt)prompt.textContent='Не удалось запустить видеопоток';
+   if(caption)caption.textContent=error.message||'Проверь доступность источника.';
+   content.innerHTML='<p class="ykt-lampa-message">'+esc(error.message||'Не удалось запустить поток')+'</p>';
+  });
   return;
  }
  if(message.type==='YKT_LAMPA_ERROR'){
