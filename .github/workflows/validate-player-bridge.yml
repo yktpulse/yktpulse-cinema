@@ -60,7 +60,7 @@ jobs:
           node --check player-core.js
           node --check title.js
           node --check lampa/yktpulse-bridge.js
-          node -e "const fs=require('fs'); const p=fs.readFileSync('player-core.js','utf8'); const t=fs.readFileSync('title.js','utf8'); const b=fs.readFileSync('lampa/yktpulse-bridge.js','utf8'); if(!p.includes('refreshLampa') || !p.includes('Promise.allSettled')) throw Error('Async parallel source discovery missing'); if(!t.includes('image.tmdb.org/t/p/original')) throw Error('Poster fallback missing'); if(!b.includes('Wait for plugin loading to settle')) throw Error('Lampa plugin settle check missing'); console.log('Player and poster checks passed');"
+          node -e "const fs=require('fs'); const p=fs.readFileSync('player-core.js','utf8'); const t=fs.readFileSync('title.js','utf8'); const b=fs.readFileSync('lampa/yktpulse-bridge.js','utf8'); if(!p.includes('refreshLampa') || !p.includes('Promise.allSettled')) throw Error('Async parallel source discovery missing'); if(!t.includes('image.tmdb.org/t/p/original')) throw Error('Poster fallback missing'); if(!b.includes('emptyQueueStable') || !b.includes('elapsed >= 14000')) throw Error('Fast Lampa plugin status check missing'); console.log('Player and poster checks passed');"
       - name: Verify the isolated runtime CDN entry exists
         run: |
           curl --fail --silent --show-error --location --max-time 30 \
