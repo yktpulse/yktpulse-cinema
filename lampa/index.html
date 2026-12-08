@@ -135,6 +135,10 @@
             // extensions saved during an earlier visit actually start.
             var saved = manager.get() || [];
             var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
+            loaded = Array.isArray(loaded) ? loaded : [];
+            // Lampa.Plugins.push() creates plugin UI through Activity's private slides node.
+            // Calling it before appready is the source of the "append of undefined" crash.
+            var activityReady = !!window.appready;
             var requested = window.__yktpulseRequestedPluginLoads || (window.__yktpulseRequestedPluginLoads = {});
             var allInstalled = true;
 
@@ -162,15 +166,22 @@
                     if (typeof manager.save === 'function') manager.save();
                 }
 
-                if (loaded.indexOf(plugin.url) < 0 && typeof manager.push === 'function' && !requested[plugin.url]) {
-                    try {
-                        requested[plugin.url] = true;
-                        manager.push(current);
-                        console.info('YKTPULSE: requested extension load:', plugin.name);
-                    } catch (error) {
-                        delete requested[plugin.url];
+                if (loaded.indexOf(plugin.url) < 0) {
+                    if (!activityReady || typeof manager.push !== 'function') {
                         allInstalled = false;
-                        console.warn('YKTPULSE: extension load request failed:', plugin.name, error);
+                        return;
+                    }
+                    if (!requested[plugin.url]) {
+                        try {
+                            // Mark as requested only after push() succeeds.
+                            manager.push(current);
+                            requested[plugin.url] = true;
+                            console.info('YKTPULSE: requested extension load:', plugin.name);
+                        } catch (error) {
+                            delete requested[plugin.url];
+                            allInstalled = false;
+                            console.warn('YKTPULSE: extension load request failed:', plugin.name, error);
+                        }
                     }
                 }
             });
@@ -183,7 +194,7 @@
         }
 
         function loadCurrentLampa() {
-            ensurePluginsInstalled();
+            // Do not call Plugins.push() until Lampa has initialized its Activity UI.
             putScript('app.min.js?v=' + cache_version, function () {
                 var bridgeStarted = false;
                 var readyListenerAttached = false;
@@ -204,7 +215,7 @@
                     bridgeStarted = true;
                     window.__yktpulseBridgeLoaded = true;
                     ensurePluginsInstalled();
-                    putScript('./yktpulse-bridge.js?v=24', function () {
+                    putScript('./yktpulse-bridge.js?v=25', function () {
                         console.log('YKTPULSE: TMDB/player bridge loaded');
                     }, function () {
                         window.__yktpulseBridgeLoaded = false;
