@@ -75,56 +75,79 @@ function ensureLampa(context){
 }
 
 async function search(context){
- const found=[],errors=[],lampaStatus={pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:true};
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),9000);
- const tasks=[];
- const lampaTask=ensureLampa(context).then(status=>{
-  Object.assign(lampaStatus,status,{loading:false});
-  (status.plugins||[]).forEach((plugin,index)=>found.push({id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),source:'YKTPULSE · '+String(plugin.name||'Источник'),quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index}));
- }).catch(error=>{
-  lampaStatus.loading=false;
-  errors.push('Lampa: '+error.message);
+ const results=[],errors=[],providers=getProviders();
+ const base={plugins:[],loaded:[],errors:[],pending:0,timedOut:false,loading:true};
+ let lampaPromise=ensureLampa(context).catch(error=>({plugins:[],loaded:[],errors:[error.message],pending:0,timedOut:true}));
+ const archivePromise=(async()=>{
+  if(context.type==='tv')return;
+  try{
+   const params=new URLSearchParams({q:context.title,year:String(context.year||'')});
+   if(context.originalTitle&&context.originalTitle!==context.title)params.set('alt',context.originalTitle);
+   const data=await fetchJson(OPEN_VIDEO_API+'?'+params,controller.signal);
+   for(const x of (Array.isArray(data.results)?data.results:[])){
+    const u=safeUrl(x.playerUrl);
+    if(!u||u.hostname!=='archive.org'||!/^\\/embed\\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
+    results.push({id:'archive-'+results.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
+   }
+   if(Array.isArray(data.errors))errors.push(...data.errors.map(String));
+  }catch(error){errors.push('Internet Archive: '+error.message)}
+ })();
+ const providerPromises=providers.map(async provider=>{
+  try{
+   const u=new URL(provider.endpoint);
+   u.searchParams.set('title',context.title);
+   u.searchParams.set('year',String(context.year||''));
+   u.searchParams.set('mediaType',context.type||'movie');
+   if(context.tmdbId)u.searchParams.set('tmdbId',String(context.tmdbId));
+   if(context.season)u.searchParams.set('season',String(context.season));
+   if(context.episode)u.searchParams.set('episode',String(context.episode));
+   const data=await fetchJson(u.href,controller.signal);
+   for(const item of (Array.isArray(data.results)?data.results:[])){
+    const normalized=normalizeStream(item,provider);
+    if(normalized)results.push(normalized);
+   }
+  }catch(error){errors.push(provider.name+': '+error.message)}
  });
- tasks.push(lampaTask);
- const providers=getProviders();
- providers.forEach(provider=>{
-  const task=(async()=>{
-   try{
-    const u=new URL(provider.endpoint);
-    u.searchParams.set('title',context.title);
-    u.searchParams.set('year',String(context.year||''));
-    u.searchParams.set('mediaType',context.type||'movie');
-    if(context.tmdbId)u.searchParams.set('tmdbId',String(context.tmdbId));
-    if(context.season)u.searchParams.set('season',String(context.season));
-    if(context.episode)u.searchParams.set('episode',String(context.episode));
-    const data=await fetchJson(u.href,controller.signal);
-    for(const item of (Array.isArray(data.results)?data.results:[])){
-     const normalized=normalizeStream(item,provider);
-     if(normalized)found.push(normalized);
-    }
-   }catch(error){errors.push(provider.name+': '+error.message)}
-  })();
-  tasks.push(task);
- });
- if(context.type!=='tv'){
-  tasks.push((async()=>{
-   try{
-    const params=new URLSearchParams({q:context.title,year:String(context.year||'')});
-    if(context.originalTitle&&context.originalTitle!==context.title)params.set('alt',context.originalTitle);
-    const data=await fetchJson(OPEN_VIDEO_API+'?'+params,controller.signal);
-    if(Array.isArray(data.errors))errors.push(...data.errors.map(x=>'Internet Archive: '+String(x)));
-    for(const x of (Array.isArray(data.results)?data.results:[])){
-     const u=safeUrl(x.playerUrl);
-     if(!u||u.hostname!=='archive.org'||!/^\\/embed\\/[A-Za-z0-9._-]+$/.test(u.pathname))continue;
-     found.push({id:'archive-'+found.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
-    }
-   }catch(error){errors.push('Internet Archive: '+error.message)}
-  })());
- }
- await Promise.allSettled(tasks);
+ const early=await Promise.race([
+  Promise.allSettled([archivePromise,...providerPromises]).then(()=> 'done'),
+  new Promise(resolve=>setTimeout(()=>resolve('partial'),2500))
+ ]);
  clearTimeout(timeout);
- return {results:found,errors,lampaStatus:{...lampaStatus,providerCount:providers.length,archiveChecked:context.type!=='tv'}};
+ const lampaNow=await Promise.race([
+  lampaPromise,
+  new Promise(resolve=>setTimeout(()=>resolve(null),300))
+ ]);
+ const lampaStatus=lampaNow?{
+  pluginCount:(lampaNow.plugins||[]).length,
+  loadedCount:(lampaNow.loaded||[]).length,
+  errorCount:(lampaNow.errors||[]).length,
+  pendingCount:Number(lampaNow.pending||0),
+  timedOut:!!lampaNow.timedOut,
+  loading:false
+ }:{...base,loading:true};
+ if(lampaNow){
+  (lampaNow.plugins||[]).forEach((plugin,index)=>results.push({
+   id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),
+   source:'YKTPULSE · '+String(plugin.name||'Источник'),
+   quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
+  }));
+ }
+ return {results,errors,lampaStatus,searchState:early};
+}
+async function refreshLampa(context){
+ const status=await ensureLampa(context);
+ const results=(status.plugins||[]).map((plugin,index)=>({
+  id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),
+  source:'YKTPULSE · '+String(plugin.name||'Источник'),
+  quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
+ }));
+ return {results,errors:status.errors||[],lampaStatus:{
+  pluginCount:(status.plugins||[]).length,loadedCount:(status.loaded||[]).length,
+  errorCount:(status.errors||[]).length,pendingCount:Number(status.pending||0),
+  timedOut:!!status.timedOut,loading:false
+ }};
 }
 let currentArtPlayer=null;
 function loadScriptOnce(src,readyKey,globalName){
