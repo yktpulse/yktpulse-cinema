@@ -143,6 +143,14 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
       quality:payload.quality||'',
       subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]
      });
+     const playerBar=document.createElement('div');
+     playerBar.className='inline-player-top';
+     const playerName=document.createElement('b');
+     playerName.textContent='YKTPULSE PLAYER · '+(payload.title||ctx.title);
+     const closePlayer=document.createElement('button');
+     closePlayer.type='button';closePlayer.textContent='Закрыть';
+     closePlayer.addEventListener('click',()=>{window.YKTPULSEPlayer.stop();ctx.frame.hidden=true;ctx.frame.innerHTML='';ctx.iframe=null});
+     playerBar.append(playerName,closePlayer);ctx.frame.prepend(playerBar);
      ctx.frame.scrollIntoView({behavior:'smooth',block:'center'});
     }catch(error){ctx.prompt.textContent='Не удалось запустить видеопоток';ctx.caption.textContent=error.message||'Источник не поддерживает встроенное воспроизведение.'}
    }
