@@ -252,10 +252,9 @@
     }
 
     function launchPlugin(index) {
-        var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         var available = getAvailableVideoPlugins();
         var onlineMods = available.filter(function (item) {
-            return /онлайн\s*мод|online\s*mod/i.test(String(item.name || item.title || ''));
+            return /онлайн\\s*мод|online\\s*mod/i.test(String(item.name || item.title || ''));
         });
         if (onlineMods.length > 1) {
             var newest = onlineMods.slice().sort(function (a, b) {
@@ -267,58 +266,70 @@
         }
         var plugin = available[Number(index)];
         if (!plugin) {
-            send('YKT_LAMPA_ERROR', { message: 'Выбранный видеоплагин не загрузился. Проверь его доступность в Lampa.' });
+            send('YKT_LAMPA_ERROR', { message: 'Выбранный видеоплагин не зарегистрирован в Lampa.' });
             return;
         }
         if (launched) return;
-        if (!window.appready || !ensureActivityReady()) {
-            send('YKT_LAMPA_ERROR', { message: 'Не удалось подготовить видеоплеер. Обнови страницу и повтори попытку.' });
+        if (!window.appready) {
+            send('YKT_LAMPA_ERROR', { message: 'Lampa ещё не завершила запуск. Подожди несколько секунд и повтори поиск.' });
             return;
         }
+        try {
+            ensureActivityReady(false);
+        } catch (activityError) {
+            send('YKT_LAMPA_ERROR', {
+                message: 'Не удалось подготовить внутренний экран Lampa.',
+                reason: String(activityError && activityError.message || activityError).slice(0, 240)
+            });
+            return;
+        }
+
         launched = true;
         wrapPlayer();
+
+        function invokePlugin() {
+            return (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
+        }
 
         function run(imdbId) {
             if (imdbId) card.imdb_id = imdbId;
             try {
-                (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
+                invokePlugin();
                 console.info('YKTPULSE: launched video search plugin', plugin.name);
             } catch (error) {
-                // Recover a missing private Activity slides reference and retry once.
-                var activity = window.Lampa && Lampa.Activity;
                 var appendFailure = /append/i.test(String(error && error.message || error));
-                if (appendFailure && activity && typeof activity.init === 'function' && !activityInitAttempted) {
+                if (appendFailure && !activityInitAttempted) {
                     activityInitAttempted = true;
                     try {
-                        activity.init();
-                        var repaired = activity.render();
-                        if (repaired && typeof repaired.querySelector === 'function' &&
-                            repaired.querySelector('.activitys__slides')) {
-                            var current = document.querySelector('.activitys');
-                            if (current !== repaired) {
-                                if (current && current.parentNode) current.parentNode.replaceChild(repaired, current);
-                                else (document.querySelector('#app') || document.body).appendChild(repaired);
-                            }
-                            (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
-                            console.info('YKTPULSE: recovered Activity and retried plugin', plugin.name);
-                            return;
-                        }
+                        ensureActivityReady(true);
+                        invokePlugin();
+                        console.info('YKTPULSE: recovered Activity and retried plugin', plugin.name);
+                        return;
                     } catch (retryError) {
                         error = retryError;
                     }
                 }
                 launched = false;
                 send('YKT_LAMPA_ERROR', {
-                    message: 'Не удалось запустить дополнительный поиск. Попробуй обновить страницу или выбрать другой источник.',
-                    reason: String(error && error.message || error).slice(0, 240)
+                    message: 'Плагин «' + String(plugin.name || 'источник') + '» завершился с ошибкой.',
+                    reason: String(error && (error.stack || error.message) || error).slice(0, 500)
                 });
+                console.error('YKTPULSE: plugin launch failed', plugin.name, error);
             }
         }
 
         if (!card.imdb_id && Lampa.TMDB && typeof Lampa.TMDB.external_imdb_id === 'function') {
-            Lampa.TMDB.external_imdb_id({ type: type, id: card.id }, function (imdbId) {
-                run(imdbId);
-            });
+            try {
+                Lampa.TMDB.external_imdb_id({ type: type, id: card.id }, function (imdbId) {
+                    run(imdbId);
+                });
+            } catch (error) {
+                launched = false;
+                send('YKT_LAMPA_ERROR', {
+                    message: 'Не удалось получить IMDb ID для поиска.',
+                    reason: String(error && error.message || error).slice(0, 240)
+                });
+            }
         } else run(card.imdb_id);
     }
 
