@@ -113,16 +113,46 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    bar.className='inline-player-top';
    const name=document.createElement('b');
    name.textContent='YKTPULSE PLAYER · '+(stream.title||title);
+   const expand=document.createElement('button');
+   expand.type='button';
+   expand.className='inline-player-expand';
+   expand.textContent='⛶ На весь экран';
+   const setExpanded=async expanded=>{
+    frame.classList.toggle('is-fullscreen',expanded);
+    expand.textContent=expanded?'Свернуть':'⛶ На весь экран';
+    if(expanded){
+     try{
+      if(frame.requestFullscreen)await frame.requestFullscreen();
+      else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen();
+     }catch(_){/* CSS full-viewport mode remains available on mobile Safari */}
+    }else{
+     try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();}catch(_){}
+    }
+   };
+   expand.addEventListener('click',()=>setExpanded(!frame.classList.contains('is-fullscreen')));
    const close=document.createElement('button');
    close.type='button';
    close.textContent='Закрыть';
    close.addEventListener('click',()=>{
+    setExpanded(false);
     window.YKTPULSEPlayer.stop();
     frame.hidden=true;
     prompt.textContent='Поиск завершён';
     caption.textContent='Чтобы повторить поиск, обнови карточку фильма.';
    });
-   bar.append(name,close);
+   document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement&&frame.classList.contains('is-fullscreen')){
+     frame.classList.remove('is-fullscreen');
+     expand.textContent='⛶ На весь экран';
+    }
+   });
+   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&frame.classList.contains('is-fullscreen')&&!document.fullscreenElement){
+     frame.classList.remove('is-fullscreen');
+     expand.textContent='⛶ На весь экран';
+    }
+   });
+   bar.append(name,expand,close);
    frame.prepend(bar);
    frame.hidden=false;
    setStatus('Воспроизведение', (stream.source||'Источник')+' · '+(stream.title||title)+(stream.quality?' · '+stream.quality:''));
