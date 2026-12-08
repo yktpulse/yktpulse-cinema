@@ -273,7 +273,7 @@
         var configuredSettled = diagnostic.configuredPending === 0;
         var settled = configuredSettled && diagnostic.pending.length > 0 && diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
         var emptyQueueStable = diagnostic.pending.length === 0 && configuredSettled && elapsed >= 3500;
-        var timedOut = elapsed >= 14000;
+        var timedOut = elapsed >= 25000;
 
         if (!settled && !emptyQueueStable && !timedOut) return false;
 
