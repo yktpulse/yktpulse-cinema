@@ -69,7 +69,7 @@ function ensureLampa(context){
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
- lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не передала итоговый статус расширений за 16 секунд.'))}},16000);
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не передала итоговый статус расширений за 16 секунд.'))}},27000);
  document.body.appendChild(frame);
  return lampaReadyPromise;
 }
@@ -139,7 +139,8 @@ async function refreshLampa(context){
  return {results,errors:status.errors||[],lampaStatus:{
   pluginCount:(status.plugins||[]).length,loadedCount:(status.loaded||[]).length,
   errorCount:(status.errors||[]).length,pendingCount:Number(status.pending||0),
-  timedOut:!!status.timedOut,loading:false,pluginNames:(status.plugins||[]).map(x=>String(x.name||'Видеоплагин'))
+  timedOut:!!status.timedOut,loading:false,pluginNames:(status.plugins||[]).map(x=>String(x.name||'Видеоплагин')),
+  configuredPlugins:Array.isArray(status.configuredPlugins)?status.configuredPlugins:[]
  }};
 }
 let currentArtPlayer=null;
