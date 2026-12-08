@@ -3,15 +3,23 @@ const API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3',q=new URLSearchParam
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
 const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
+const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
+const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 function handleTitlePosterError(image){
  const path=image.dataset.posterPath||'';
- if(path&&!image.dataset.directFallback){
-  image.dataset.directFallback='1';
-  image.src='https://image.tmdb.org/t/p/w500'+path;
+ const candidates=[];
+ if(path)candidates.push('https://image.tmdb.org/t/p/w500'+path);
+ if(path)candidates.push('https://image.tmdb.org/t/p/original'+path);
+ const index=Number(image.dataset.posterFallbackIndex||0);
+ if(index<candidates.length){
+  image.dataset.posterFallbackIndex=String(index+1);
+  image.src=candidates[index];
   return;
  }
  const fallback=document.createElement('div');
  fallback.className='poster poster-fallback';
+ fallback.setAttribute('role','img');
+ fallback.setAttribute('aria-label',image.alt||'Постер временно недоступен');
  fallback.textContent=image.alt||'Постер временно недоступен';
  image.replaceWith(fallback);
 }
