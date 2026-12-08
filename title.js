@@ -133,8 +133,9 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    await window.YKTPULSEPlayer.play({...stream,poster});
    const bar=document.createElement('div');
    bar.className='inline-player-top';
+   const isLauncher=stream.type==='lampa-plugin';
    const name=document.createElement('b');
-   name.textContent='YKTPULSE PLAYER · '+(stream.source||stream.title||'Источник');
+   name.textContent=(isLauncher?'YKTPULSE · ДОПОЛНИТЕЛЬНЫЙ ПОИСК':'YKTPULSE PLAYER · '+(stream.source||stream.title||'Источник'));
    const expand=document.createElement('button');
    expand.type='button';expand.className='inline-player-expand';expand.textContent='⛶ На весь экран';
    const setExpanded=async expanded=>{
@@ -147,7 +148,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    const close=document.createElement('button');close.type='button';close.textContent='Закрыть';
    close.addEventListener('click',()=>{setExpanded(false);window.YKTPULSEPlayer.stop();frame.hidden=true;prompt.textContent='Поиск завершён';caption.textContent='Чтобы повторить поиск, обнови карточку фильма.'});
    bar.append(name,expand,close);frame.prepend(bar);frame.hidden=false;
-   setStatus('Воспроизведение','Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:''));
+   setStatus(isLauncher?'Поиск запущен':'Воспроизведение',isLauncher?'Ожидаем, пока источник вернёт варианты видео. Само воспроизведение начнётся только после получения потока.':'Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:''));
    frame.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток.')}
  };
