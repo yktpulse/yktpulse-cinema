@@ -23,18 +23,87 @@ async function search(context){const found=[],errors=[];
  }finally{clearTimeout(timer)}
  return {results:found,errors};
 }
-function loadHls(){if(window.Hls)return Promise.resolve(window.Hls);if(window.__yktHlsPromise)return window.__yktHlsPromise;window.__yktHlsPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';s.onload=()=>resolve(window.Hls);s.onerror=()=>reject(Error('Не удалось загрузить HLS-плеер'));document.head.appendChild(s)});return window.__yktHlsPromise}
-function stop(){const host=$('watchHubFrame');if(!host)return;host.querySelectorAll('video').forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch{}});host.querySelectorAll('iframe').forEach(f=>f.src='about:blank');host.innerHTML='';host.hidden=true}
-async function play(stream){const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');stop();host.hidden=false;
- if(stream.type==='embed'){const u=safeUrl(stream.url);if(!u)throw Error('Некорректный адрес видеоплеера');host.innerHTML='<iframe class="ykt-player-iframe" title="'+esc(stream.title)+'" src="'+esc(u.href)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';return}
- const video=document.createElement('video');video.className='ykt-player-video';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('controlsList','nodownload');host.appendChild(video);
- for(const track of stream.subtitles){const t=document.createElement('track');t.kind='subtitles';t.src=track.url;t.label=track.label;t.srclang=track.lang;video.appendChild(t)}
- if(stream.type==='mp4'){video.src=stream.url}
- else if(stream.type==='hls'){
-  if(video.canPlayType('application/vnd.apple.mpegurl'))video.src=stream.url;
-  else{const Hls=await loadHls();if(!Hls||!Hls.isSupported())throw Error('Этот браузер не поддерживает HLS');const hls=new Hls({enableWorker:true,lowLatencyMode:false});hls.loadSource(stream.url);hls.attachMedia(video);hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)host.dataset.error='Поток недоступен или заблокирован источником'})}
- }else throw Error('Формат потока не поддерживается');
- try{await video.play()}catch(e){/* Safari may require a deliberate tap on Play */}
+let currentArtPlayer=null;
+function loadScriptOnce(src,readyKey,globalName){
+ if(window[globalName])return Promise.resolve(window[globalName]);
+ if(window[readyKey])return window[readyKey];
+ window[readyKey]=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window[globalName]?resolve(window[globalName]):reject(Error('Библиотека не создала '+globalName));s.onerror=()=>reject(Error('Не удалось загрузить '+globalName));document.head.appendChild(s)});
+ return window[readyKey];
 }
-window.YKTPULSEPlayer={version:'1.0.0',getProviders,registerProvider,removeProvider,search,play,stop};
+function loadArtCss(){
+ if(document.querySelector('link[data-ykt-art-css]'))return;
+ const link=document.createElement('link');link.rel='stylesheet';link.href='https://cdn.jsdelivr.net/npm/artplayer@5.2.5/dist/artplayer.css';link.dataset.yktArtCss='1';document.head.appendChild(link);
+}
+function loadArtPlayer(){loadArtCss();return loadScriptOnce('https://cdn.jsdelivr.net/npm/artplayer@5.2.5/dist/artplayer.js','__yktArtPromise','Artplayer')}
+function loadHls(){return loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js','__yktHlsPromise','Hls')}
+function stop(){
+ const host=$('watchHubFrame');
+ if(currentArtPlayer){try{currentArtPlayer.destroy(false)}catch(e){}currentArtPlayer=null}
+ if(!host)return;
+ host.querySelectorAll('video').forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});
+ host.querySelectorAll('iframe').forEach(f=>{try{f.src='about:blank'}catch(e){}});
+ host.innerHTML='';host.hidden=true;
+}
+function detectType(stream){
+ if(stream.type==='hls'||stream.type==='mp4'||stream.type==='embed')return stream.type;
+ const url=String(stream.url||'');
+ if(/\\.m3u8(?:$|[?#])/i.test(url))return 'hls';
+ if(/\\.mp4(?:$|[?#])/i.test(url))return 'mp4';
+ return 'mp4';
+}
+async function play(stream){
+ const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');
+ stop();host.hidden=false;
+ const kind=detectType(stream),url=kind==='embed'?safeUrl(stream.url):safeUrl(stream.url);
+ if(!url)throw Error('Источник передал небезопасную или некорректную ссылку. Нужен HTTPS.');
+ if(kind==='embed'){
+  host.innerHTML='<iframe class="ykt-player-iframe" title="'+esc(stream.title||'Видео')+'" src="'+esc(url.href)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  return;
+ }
+ host.innerHTML='<div class="ykt-artplayer"></div>';
+ const container=host.querySelector('.ykt-artplayer');
+ container.style.cssText='width:100%;height:100%;min-height:260px;background:#050b13;border-radius:12px;overflow:hidden';
+ const Artplayer=await loadArtPlayer();
+ const customType={};
+ if(kind==='hls')customType.m3u8=async function(video,source,art){
+  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=source;return}
+  const Hls=await loadHls();
+  if(!Hls||!Hls.isSupported())throw Error('Этот браузер не поддерживает HLS');
+  if(art.hls)art.hls.destroy();
+  const hls=new Hls({enableWorker:true,lowLatencyMode:false});
+  hls.loadSource(source);hls.attachMedia(video);art.hls=hls;
+  art.on('destroy',()=>hls.destroy());
+  hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)art.notice.show='Поток недоступен или источник отклонил запрос'});
+ };
+ currentArtPlayer=new Artplayer({
+  container:container,
+  url:url.href,
+  type:kind==='hls'?'m3u8':'',
+  customType:customType,
+  title:String(stream.title||'YKTPULSE Cinema'),
+  volume:0.8,
+  autoplay:false,
+  pip:true,
+  autoSize:false,
+  autoMini:true,
+  screenshot:false,
+  setting:true,
+  playbackRate:true,
+  aspectRatio:true,
+  fullscreen:true,
+  fullscreenWeb:true,
+  miniProgressBar:true,
+  mutex:true,
+  backdrop:true,
+  playsInline:true,
+  theme:'#39cbd5',
+  lang:'ru',
+  moreVideoAttr:{crossOrigin:'anonymous',playsInline:true,preload:'metadata'}
+ });
+ if(Array.isArray(stream.subtitles)&&stream.subtitles.length){
+  const first=stream.subtitles.find(x=>x&&x.url);
+  if(first)currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
+ }
+}
+window.YKTPULSEPlayer={version:'1.1.0',getProviders,registerProvider,removeProvider,search,play,stop};
 })();
