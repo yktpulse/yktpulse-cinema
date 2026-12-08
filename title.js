@@ -102,19 +102,73 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  const searchButton=document.getElementById('watchHubSearch');
  const lampaButton=document.getElementById('watchViaLampa');
  if(!host||!region)return;
+ let lampaIframe=null;
+ const lampaContext={frame,matches,prompt,caption,title};
+ window.__yktpulseLampaContext=lampaContext;
+ if(!window.__yktpulseLampaMessageListener){
+  window.__yktpulseLampaMessageListener=true;
+  window.addEventListener('message',async event=>{
+   const ctx=window.__yktpulseLampaContext;
+   if(!ctx||!ctx.iframe||event.source!==ctx.iframe.contentWindow||event.origin!==location.origin)return;
+   const message=event.data;
+   if(!message||!message.yktpulse)return;
+   const payload=message.payload||{};
+   if(message.type==='YKT_LAMPA_READY'){
+    const plugins=Array.isArray(payload.plugins)?payload.plugins:[];
+    if(!plugins.length){ctx.prompt.textContent='Видеоплагины Lampa не найдены';ctx.caption.textContent='Проверь, какие расширения действительно загрузились в Lampa.';return}
+    ctx.prompt.textContent='Доступно видеоплагинов: '+plugins.length;
+    ctx.caption.textContent='Выбери источник. После выбора найденный поток откроется в плеере YKTPULSE.';
+    ctx.matches.innerHTML=plugins.map((plugin,index)=>'<button type="button" class="watch-hub-option" data-lampa-plugin="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(plugin.name)+'</b><small>'+esc(plugin.subtitle||'Видеоплагин Lampa')+'</small></span></span><span class="watch-hub-arrow">Открыть →</span></button>').join('');
+    ctx.matches.querySelectorAll('[data-lampa-plugin]').forEach(button=>button.addEventListener('click',()=>{
+     const index=Number(button.dataset.lampaPlugin);
+     ctx.iframe.style.display='block';
+     ctx.prompt.textContent='Запускаем '+plugins[index].name+'…';
+     ctx.caption.textContent='Выбирай найденный вариант внутри источника. Само видео вернётся в плеер YKTPULSE.';
+     ctx.matches.innerHTML='';
+     ctx.iframe.contentWindow.postMessage({yktpulse:true,type:'YKT_LAMPA_LAUNCH',payload:{index}},location.origin);
+     ctx.frame.scrollIntoView({behavior:'smooth',block:'center'});
+    }));
+   }
+   if(message.type==='YKT_LAMPA_STREAM'){
+    try{
+     ctx.iframe.style.display='none';
+     ctx.prompt.textContent='Запускаем видео в YKTPULSE Player';
+     ctx.caption.textContent=(payload.title||ctx.title)+(payload.quality?' · '+payload.quality:'');
+     await window.YKTPULSEPlayer.play({
+      url:payload.url,
+      type:payload.type||'auto',
+      title:payload.title||ctx.title,
+      quality:payload.quality||'',
+      subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]
+     });
+     ctx.frame.scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(error){ctx.prompt.textContent='Не удалось запустить видеопоток';ctx.caption.textContent=error.message||'Источник не поддерживает встроенное воспроизведение.'}
+   }
+   if(message.type==='YKT_LAMPA_ERROR'){
+    ctx.prompt.textContent='Источник не смог передать видео';
+    ctx.caption.textContent=payload.message||'Попробуй другой плагин.';
+   }
+  });
+ }
  if(lampaButton)lampaButton.onclick=()=>{
-  if(!tmdbId){prompt.textContent='Не удалось определить карточку TMDB';caption.textContent='Для этой записи пока нет подтверждённого ID TMDB.';return}
+  if(!tmdbId){prompt.textContent='Для этой записи пока нет TMDB ID';caption.textContent='Сначала нужно сопоставить карточку с TMDB.';return}
+  if(!window.YKTPULSEPlayer){prompt.textContent='Видеоплеер не загрузился';return}
+  window.YKTPULSEPlayer.stop();
   const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,year:String(releaseYear||'')});
   if(type==='tv'){
    const s=Number(season?.value),e=Number(episode?.value);
    if(Number.isInteger(s)&&s>0)params.set('season',String(s));
    if(Number.isInteger(e)&&e>0)params.set('episode',String(e));
   }
-  const url='./lampa/?'+params.toString();
-  frame.innerHTML='<div class="inline-player-top"><b>Lampa · '+esc(title)+'</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe title="Lampa — '+esc(title)+'" src="'+esc(url)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:min(78vh,820px);min-height:560px;border:0;background:#080d14"></iframe>';
+  frame.innerHTML='<div class="inline-player-top"><b>Источники Lampa · '+esc(title)+'</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe id="yktLampaFrame" title="Источники Lampa" src="./lampa/?'+esc(params.toString())+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:min(72vh,720px);min-height:420px;border:0;background:#080d14"></iframe>';
   frame.hidden=false;
-  document.getElementById('closeLampaFrame')?.addEventListener('click',()=>{frame.innerHTML='';frame.hidden=true});
-  frame.scrollIntoView({behavior:'smooth',block:'start'});
+  lampaIframe=document.getElementById('yktLampaFrame');
+  lampaContext.iframe=lampaIframe;
+  document.getElementById('closeLampaFrame')?.addEventListener('click',()=>{frame.innerHTML='';frame.hidden=true;lampaIframe=null;lampaContext.iframe=null});
+  prompt.textContent='Загружаем видеоплагины Lampa…';
+  caption.textContent='После загрузки появится список доступных источников.';
+  matches.innerHTML='';
+  frame.scrollIntoView({behavior:'smooth',block:'center'});
  };
  if(!window.YKTPULSEPlayer)return;
  const saved=(()=>{try{return localStorage.getItem('yktpulseCinemaRegionV1')||'RU'}catch(e){return 'RU'}})();
