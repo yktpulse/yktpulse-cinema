@@ -81,6 +81,7 @@ async function play(stream){
   type:kind==='hls'?'m3u8':'',
   customType:customType,
   title:String(stream.title||'YKTPULSE Cinema'),
+  poster:stream.poster||'',
   volume:0.8,
   autoplay:false,
   pip:true,
