@@ -164,7 +164,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const lampaInfo='Видеопровайдеров Lampa: '+Number(status.pluginCount||0)+'. Из 8 подключаемых расширений загружено: '+loadedConfigured+', ошибок: '+failedConfigured+', ожидают: '+pendingConfigured+'. Заблокировано самой Lampa: '+blockedConfigured+'.';
   if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo);
   else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем открытый каталог и уже установленные совместимые расширения.');
-  else setStatus('Проверка завершена','Для этого фильма доступные видеопотоки не предоставлены. '+lampaInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
+  else setStatus('Проверка завершена','Для этого фильма доступные видеопотоки не предоставлены. '+lampaInfo+' '+(found.errors||[]).slice(0,3).join(' · ')+(status.diagnostics?' Диагностика запуска Lampa: '+JSON.stringify(status.diagnostics):''));
   if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
