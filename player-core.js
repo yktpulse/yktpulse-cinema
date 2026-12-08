@@ -208,7 +208,7 @@ async function playStreamInto(content,stream){
   if(first&&currentArtPlayer.subtitle&&typeof currentArtPlayer.subtitle.switch==='function')currentArtPlayer.subtitle.switch(first.url,{type:(first.url.split('?')[0].split('.').pop()||'vtt').toLowerCase(),name:first.label||'Субтитры',style:{color:'#fff',fontSize:'20px'}});
  }
 }
-async async function play(stream){
+async function play(stream){
  const host=$('watchHubFrame');if(!host)throw Error('Контейнер плеера не найден');
  stop();host.hidden=false;
  const content=document.createElement('div');content.className='ykt-player-content';host.appendChild(content);
