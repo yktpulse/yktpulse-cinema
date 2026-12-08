@@ -72,10 +72,9 @@
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         if (!Array.isArray(plugins)) return [];
         return plugins.filter(function (plugin) {
-            // Some source extensions register their context launcher under a
-            // plugin type other than "video". Only expose extensions that
-            // explicitly implement Lampa's context-launch callback.
-            return plugin && typeof plugin.onContextLauch === 'function';
+            // Lampa's historical API spells this callback "Lauch"; accept
+            // the correctly-spelled variant too for newer extensions.
+            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
         }).map(function (plugin, index) {
             return {
                 index: index,
@@ -88,7 +87,7 @@
     function launchPlugin(index) {
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         var available = Array.isArray(plugins) ? plugins.filter(function (plugin) {
-            return plugin && typeof plugin.onContextLauch === 'function';
+            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
         }) : [];
         var plugin = available[Number(index)];
         if (!plugin) {
@@ -102,7 +101,7 @@
         function run(imdbId) {
             if (imdbId) card.imdb_id = imdbId;
             try {
-                plugin.onContextLauch(card);
+                (plugin.onContextLauch || plugin.onContextLaunch).call(plugin, card);
                 console.info('YKTPULSE: launched Lampa plugin', plugin.name);
             } catch (error) {
                 launched = false;
@@ -125,18 +124,27 @@
         if (message.type === 'YKT_LAMPA_RESET') launched = false;
     });
 
+    var startedAt = Date.now();
+
     function announce() {
         if (readySent) return true;
+        if (!window.Lampa) return false;
         wrapPlayer();
 
         var plugins = getVideoPlugins();
-        var loaded = Lampa.Plugins && typeof Lampa.Plugins.loaded === 'function' ? Lampa.Plugins.loaded() : [];
-        var errors = Lampa.Plugins && typeof Lampa.Plugins.errors === 'function' ? Lampa.Plugins.errors() : [];
-        var pending = Lampa.Plugins && typeof Lampa.Plugins.awaits === 'function' ? Lampa.Plugins.awaits() : [];
-        var settled = Array.isArray(pending) && pending.length > 0 && (loaded.length + errors.length >= pending.length);
+        var manager = Lampa.Plugins || {};
+        var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
+        var errors = typeof manager.errors === 'function' ? manager.errors() : [];
+        var pending = typeof manager.awaits === 'function' ? manager.awaits() : [];
+        loaded = Array.isArray(loaded) ? loaded : [];
+        errors = Array.isArray(errors) ? errors : [];
+        pending = Array.isArray(pending) ? pending : [];
+        var settled = pending.length > 0 && (loaded.length + errors.length >= pending.length);
+        var timedOut = Date.now() - startedAt >= 18000;
 
-        // Wait until Lampa has finished attempting the configured plugin scripts.
-        if (!plugins.length && !settled) return false;
+        // Always return a definitive status after 18 seconds. A failed
+        // extension host must never leave the parent page spinning forever.
+        if (!plugins.length && !settled && !timedOut) return false;
 
         readySent = true;
         send('YKT_LAMPA_READY', {
@@ -144,32 +152,20 @@
             loaded: loaded,
             errors: errors,
             pending: pending.length,
-            playerBridge: playerWrapped
+            playerBridge: playerWrapped,
+            timedOut: timedOut
         });
         return true;
     }
 
-    if (window.appready && announce()) return;
-    if (window.Lampa && Lampa.Listener) {
-        Lampa.Listener.follow('app', function (event) {
-            if (event.type === 'ready') {
-                var attempts = 0;
-                var timer = setInterval(function () {
-                    attempts++;
-                    if (announce() || attempts > 80) {
-                        clearInterval(timer);
-                        if (attempts > 80) send('YKT_LAMPA_ERROR', { message: 'Lampa запустилась, но видеоплагины не зарегистрировались.' });
-                    }
-                }, 500);
-            }
-        });
-    }
     var attempts = 0;
     var timer = setInterval(function () {
         attempts++;
-        if (announce() || attempts > 120) {
+        if (announce() || attempts > 60) {
             clearInterval(timer);
-            if (attempts > 120) send('YKT_LAMPA_ERROR', { message: 'Не удалось дождаться загрузки видеоплагинов Lampa.' });
+            if (attempts > 60 && !readySent) {
+                send('YKT_LAMPA_ERROR', { message: 'Не удалось получить состояние видеоплагинов Lampa. Проверь доступность расширений и повтори попытку.' });
+            }
         }
     }, 500);
 })();
