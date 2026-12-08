@@ -34,6 +34,22 @@
         window.youtube_lazy_load = true
     </script>
 
+    <script>
+        // YKTPULSE runs this app as a hidden provider runtime, not as a first-time user session.
+        // Select Russian before app.min.js calls loadApp(); otherwise its language wizard
+        // blocks startApp(), appready and all provider plugin registration forever.
+        (function () {
+            try {
+                if (new URLSearchParams(window.location.search).has('yktpulse_bridge')) {
+                    window.localStorage.setItem('language', 'ru');
+                    window.localStorage.setItem('tmdb_lang', 'ru');
+                }
+            } catch (error) {
+                console.warn('YKTPULSE: could not initialize provider runtime language', error);
+            }
+        })();
+    </script>
+
     <div class="welcome"></div>
 
     <div id="app">
