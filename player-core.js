@@ -79,7 +79,7 @@ function ensureLampa(context){
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=6';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=7';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Lampa не ответила за 45 секунд. Приложение или его основной скрипт не успели запуститься.'))}},45000);
