@@ -158,7 +158,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
   const extensionInfo='Проверка встроенного каталога открытых записей и подключённых API-источников завершена.';
   if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo);
-  else setStatus('Источники не найдены','Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
+  else setStatus(found.providersComplete===false?'Проверяем источники…':'Источники не найдены','Подключённых API-источников: '+(window.YKTPULSEPlayer.getProviders?.().length||0)+'. '+extensionInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
   if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
@@ -166,6 +166,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  try{
   const found=await window.YKTPULSEPlayer.search(context);
   renderSources(found);
+  if(found._pending&&typeof found._pending.then==='function')found._pending.then(()=>{found.providersComplete=true;renderSources(found)});
  }catch(error){setStatus('Ошибка поиска источников','Не удалось получить ответ от сервисов. '+(error.message||''));matches.innerHTML=''}
 }
 async function loadTitle(type,id,fallback){
