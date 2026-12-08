@@ -227,5 +227,5 @@ async async function play(stream){
  }
  await playStreamInto(content,stream);
 }
-window.YKTPULSEPlayer={version:'1.2.0',getProviders,registerProvider,removeProvider,search,play,stop};
+window.YKTPULSEPlayer={version:'1.3.0',getProviders,registerProvider,removeProvider,search,refreshLampa,play,stop};
 })();
