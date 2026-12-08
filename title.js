@@ -94,197 +94,65 @@ function renderFallback(x){
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
- return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Выбери источник — найденный видеопоток откроется в плеере прямо здесь.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Готово к просмотру</b><p id="watchHubCaption">Нажми «Найти источники». После выбора источника видео появится в этом окне.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div><div class="watch-hub-controls" id="watchHubControls"><button id="watchViaLampa" class="provider-open" type="button">▶ Найти источники</button><div id="watchHubOptions" class="watch-hub-options"><a href="./extensions.html">Управление плагинами ↗</a></div></div></div><p class="muted inline-player-note">Видеопоток воспроизводится во встроенном плеере YKTPULSE. Доступность источников зависит от их работы и поддержки прямого воспроизведения.</p></section>'
+ return '<section class="block watch-hub" id="inlineWatch"><h2>Смотреть в YKTPULSE</h2><p class="block-sub">Ищем доступные видеопотоки автоматически. Если источник найден, фильм откроется здесь.</p><div class="watch-hub-shell"><div class="watch-hub-screen" id="watchHubScreen"><div class="watch-hub-screen-mark">YKTPULSE <span>PLAYER</span></div><b id="watchHubPrompt">Подбираем источники…</b><p id="watchHubCaption">Проверяем доступные каталоги. Ничего нажимать не нужно.</p><div id="watchHubFrame" class="player-shell" hidden></div><div id="watchHubMatches" class="watch-hub-matches"></div></div></div></section>'
 }
 async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tmdbId=''){
- const controls=document.getElementById('watchHubControls');
  const prompt=document.getElementById('watchHubPrompt');
  const caption=document.getElementById('watchHubCaption');
  const frame=document.getElementById('watchHubFrame');
  const matches=document.getElementById('watchHubMatches');
- const launchButton=document.getElementById('watchViaLampa');
- if(!controls||!prompt||!caption||!frame||!matches||!launchButton)return;
-
- const context={frame,matches,prompt,caption,title,iframe:null,plugins:[]};
- window.__yktpulseLampaContext=context;
-
- if(!window.__yktpulseLampaMessageListener){
-  window.__yktpulseLampaMessageListener=true;
-  window.addEventListener('message',async event=>{
-   const ctx=window.__yktpulseLampaContext;
-   if(!ctx||!ctx.iframe||event.source!==ctx.iframe.contentWindow||event.origin!==location.origin)return;
-   const message=event.data;
-   if(!message||!message.yktpulse)return;
-   const payload=message.payload||{};
-   if(message.type==='YKT_LAMPA_READY'){
-    if(ctx.readyTimer){clearTimeout(ctx.readyTimer);ctx.readyTimer=null;}
-    const plugins=Array.isArray(payload.plugins)?payload.plugins:[];
-    ctx.plugins=plugins;
-    if(!plugins.length){
-     const errors=Array.isArray(payload.errors)?payload.errors:[];
-     const loaded=Array.isArray(payload.loaded)?payload.loaded.length:0;
-     ctx.prompt.textContent='Видеоплагины не зарегистрировались';
-     ctx.caption.textContent='Lampa завершила загрузку расширений. Успешно загружено скриптов: '+loaded+'. Ошибок: '+errors.length+'. '+(errors.length?'Не загрузились: '+errors.slice(0,3).map(x=>String(x).split('?')[0]).join('; '):'Проверь доступность источников и их регистрацию в Lampa.')+' Обнови карточку после проверки адресов.';
-     return;
-    }
-    const errors=Array.isArray(payload.errors)?payload.errors:[];
-    ctx.prompt.textContent='Выбери источник';
-    ctx.caption.textContent='Видеоплагинов: '+plugins.length+'. Скриптов загружено: '+(Array.isArray(payload.loaded)?payload.loaded.length:0)+'. Ошибок загрузки: '+errors.length+'. После выбора источник откроется здесь, а видеопоток перейдёт во встроенный плеер.';
-    ctx.matches.innerHTML=plugins.map((plugin,index)=>'<button type="button" class="watch-hub-option" data-lampa-plugin="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(plugin.name)+'</b><small>'+esc(plugin.subtitle||'Видеоплагин')+'</small></span></span><span class="watch-hub-arrow">Выбрать →</span></button>').join('');
-    ctx.matches.querySelectorAll('[data-lampa-plugin]').forEach(button=>button.addEventListener('click',()=>{
-     const index=Number(button.dataset.lampaPlugin);
-     const plugin=ctx.plugins[index];
-     if(!plugin||!ctx.iframe)return;
-     ctx.iframe.style.display='block';
-     ctx.prompt.textContent='Открываем '+plugin.name;
-     ctx.caption.textContent='Выбери фильм или вариант воспроизведения в источнике. Сам видеопоток вернётся в YKTPULSE Player.';
-     ctx.matches.innerHTML='';
-     ctx.iframe.contentWindow.postMessage({yktpulse:true,type:'YKT_LAMPA_LAUNCH',payload:{index}},location.origin);
-     ctx.frame.scrollIntoView({behavior:'smooth',block:'center'});
-    }));
-   }
-   if(message.type==='YKT_LAMPA_STREAM'){
-    try{
-     if(ctx.iframe)ctx.iframe.style.display='none';
-     ctx.prompt.textContent='Воспроизведение';
-     ctx.caption.textContent=(payload.title||ctx.title)+(payload.quality?' · '+payload.quality:'');
-     await window.YKTPULSEPlayer.play({
-      url:payload.url,
-      type:payload.type||'auto',
-      title:payload.title||ctx.title,
-      poster:document.querySelector('.poster')?.src||'',
-      quality:payload.quality||'',
-      subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]
-     });
-     const playerBar=document.createElement('div');
-     playerBar.className='inline-player-top';
-     const playerName=document.createElement('b');
-     playerName.textContent='YKTPULSE PLAYER · '+(payload.title||ctx.title);
-     const closePlayer=document.createElement('button');
-     closePlayer.type='button';
-     closePlayer.textContent='Закрыть';
-     closePlayer.addEventListener('click',()=>{
-      window.YKTPULSEPlayer.stop();
-      ctx.frame.hidden=true;
-      ctx.frame.innerHTML='';
-      ctx.iframe=null;
-      ctx.prompt.textContent='Готово к просмотру';
-      ctx.caption.textContent='Нажми «Найти источники», чтобы выбрать другой источник.';
-     });
-     playerBar.append(playerName,closePlayer);
-     ctx.frame.prepend(playerBar);
-     ctx.frame.hidden=false;
-     ctx.frame.scrollIntoView({behavior:'smooth',block:'center'});
-    }catch(error){
-     ctx.prompt.textContent='Не удалось запустить видеопоток';
-     ctx.caption.textContent=error.message||'Источник не передал поддерживаемую ссылку на видео.';
-    }
-   }
-   if(message.type==='YKT_LAMPA_ERROR'){
-    ctx.prompt.textContent='Источник не смог передать видео';
-    ctx.caption.textContent=payload.message||'Попробуй другой видеоплагин.';
-   }
-  });
- }
-
- const openLampa=()=>{
-  const params=new URLSearchParams({tmdb:String(tmdbId),type:type==='tv'?'tv':'movie',title,originalTitle:originalTitle||title,year:String(releaseYear||'')});
-  window.YKTPULSEPlayer.stop();
-  frame.innerHTML='<div class="inline-player-top"><b>Дополнительные видеоплагины</b><button type="button" id="closeLampaFrame">Закрыть</button></div><iframe id="yktLampaFrame" title="Дополнительные видеоплагины" src="./lampa/?'+esc(params.toString())+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:min(68vh,680px);min-height:360px;border:0;background:#080d14"></iframe>';
-  frame.hidden=false;
-  context.iframe=document.getElementById('yktLampaFrame');
-  // The Lampa interface stays hidden while extensions initialize; report a
-  // clear timeout instead of leaving the user on an endless loading message.
-  context.readyTimer=setTimeout(()=>{
-   if(context.iframe&&context.prompt.textContent==='Подключаем дополнительные источники…'){
-    context.prompt.textContent='Не удалось подключить видеоплагины';
-    context.caption.textContent='Lampa не прислала ответ за 25 секунд. Проверь подключение и повтори попытку. Если ошибка повторится, источники могут быть недоступны.';
-   }
-  },25000);
-  context.iframe.addEventListener('load',()=>{context.iframeLoadedAt=Date.now()},{once:true});
-  document.getElementById('closeLampaFrame')?.addEventListener('click',()=>{
-   if(context.iframe)context.iframe.src='about:blank';
-   context.iframe=null;
-   frame.innerHTML='';
-   frame.hidden=true;
-   matches.innerHTML='';
-   prompt.textContent='Готово к просмотру';
-   caption.textContent='Нажми «Найти источники», чтобы выполнить поиск.';
-  });
-  prompt.textContent='Подключаем дополнительные источники…';
-  caption.textContent='Загружаем видеоплагины. После выбора найденное видео откроется в этом плеере.';
-  frame.scrollIntoView({behavior:'smooth',block:'center'});
- };
- launchButton.onclick=async()=>{
-  if(!tmdbId){
-   prompt.textContent='Не найден ID TMDB';
-   caption.textContent='Для этой карточки пока нет подтверждённого идентификатора фильма.';
-   return;
-  }
-  if(!window.YKTPULSEPlayer){
-   prompt.textContent='Видеоплеер не загрузился';
-   caption.textContent='Обнови страницу и попробуй снова.';
-   return;
-  }
-  launchButton.disabled=true;
-  launchButton.textContent='Ищем источники…';
-  matches.innerHTML='';
-  frame.hidden=true;
-  window.YKTPULSEPlayer.stop();
-  prompt.textContent='Ищем доступные источники';
-  caption.textContent='Проверяем каталог открытого видео и подключённые расширения…';
+ if(!prompt||!caption||!frame||!matches||!window.YKTPULSEPlayer)return;
+ if(window.__yktpulseDirectSearchStarted)return;
+ window.__yktpulseDirectSearchStarted=true;
+ const setStatus=(heading,message)=>{prompt.textContent=heading;caption.textContent=message};
+ const poster=document.querySelector('.poster')?.src||'';
+ const playResult=async(stream)=>{
   try{
-   const found=await window.YKTPULSEPlayer.search({title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:String(tmdbId)});
-   const results=Array.isArray(found.results)?found.results:[];
-   prompt.textContent=results.length?'Найдено источников: '+results.length:'В открытом каталоге совпадений нет';
-   caption.textContent=results.length?'Выбери источник ниже — воспроизведение откроется здесь.':'Можно проверить дополнительные видеоплагины. Для них доступность зависит от самих источников.';
-   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('')+'<button type="button" class="watch-hub-option" data-lampa-open><span class="watch-hub-option-main"><span class="watch-hub-logo">＋</span><span><b>Дополнительные видеоплагины</b><small>Поиск через подключённые расширения Lampa</small></span></span><span class="watch-hub-arrow">Открыть →</span></button>';
-   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',async()=>{
-    const stream=results[Number(button.dataset.streamIndex)];
-    if(!stream)return;
-    try{
-     await window.YKTPULSEPlayer.play({...stream,poster:document.querySelector('.poster')?.src||''});
-     const bar=document.createElement('div');
-     bar.className='inline-player-top';
-     const name=document.createElement('b');
-     name.textContent='YKTPULSE PLAYER · '+(stream.title||title);
-     const close=document.createElement('button');
-     close.type='button';
-     close.textContent='Закрыть';
-     close.addEventListener('click',()=>{
-      window.YKTPULSEPlayer.stop();
-      frame.hidden=true;
-      prompt.textContent='Готово к просмотру';
-      caption.textContent='Нажми «Найти источники», чтобы выполнить поиск.';
-     });
-     bar.append(name,close);
-     frame.prepend(bar);
-     frame.hidden=false;
-     prompt.textContent='Воспроизведение';
-     caption.textContent=(stream.source||'Источник')+' · '+(stream.title||title);
-     frame.scrollIntoView({behavior:'smooth',block:'center'});
-    }catch(error){
-     prompt.textContent='Не удалось запустить источник';
-     caption.textContent=error.message||'Источник недоступен или не поддерживается браузером.';
-    }
-   }));
-   matches.querySelector('[data-lampa-open]')?.addEventListener('click',openLampa);
-   if(found.errors?.length&&!results.length)caption.textContent+=' Ошибка поиска: '+found.errors.slice(0,2).join('; ');
+   await window.YKTPULSEPlayer.play({...stream,poster});
+   const bar=document.createElement('div');
+   bar.className='inline-player-top';
+   const name=document.createElement('b');
+   name.textContent='YKTPULSE PLAYER · '+(stream.title||title);
+   const close=document.createElement('button');
+   close.type='button';
+   close.textContent='Закрыть';
+   close.addEventListener('click',()=>{
+    window.YKTPULSEPlayer.stop();
+    frame.hidden=true;
+    prompt.textContent='Поиск завершён';
+    caption.textContent='Чтобы повторить поиск, обнови карточку фильма.';
+   });
+   bar.append(name,close);
+   frame.prepend(bar);
+   frame.hidden=false;
+   setStatus('Воспроизведение', (stream.source||'Источник')+' · '+(stream.title||title)+(stream.quality?' · '+stream.quality:''));
+   frame.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){
-   prompt.textContent='Не удалось выполнить поиск';
-   caption.textContent=error.message||'Проверь подключение и попробуй ещё раз.';
-   matches.innerHTML='<button type="button" class="watch-hub-option" data-lampa-open><span class="watch-hub-option-main"><span class="watch-hub-logo">＋</span><span><b>Открыть дополнительные видеоплагины</b><small>Поиск через Lampa</small></span></span><span class="watch-hub-arrow">Открыть →</span></button>';
-   matches.querySelector('[data-lampa-open]')?.addEventListener('click',openLampa);
-  }finally{
-   launchButton.disabled=false;
-   launchButton.textContent='▶ Найти источники';
+   setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток. Остальные найденные варианты остаются доступны.');
   }
-  frame.scrollIntoView({behavior:'smooth',block:'nearest'});
  };
- prompt.textContent='Готово к просмотру';
- caption.textContent='Нажми «Найти источники». Результаты появятся здесь; сезоны и серии выбираются в выбранном источнике.';
+ setStatus('Подбираем доступные источники…','Проверяем каталог открытого видео и подключённые совместимые источники.');
+ try{
+  const found=await window.YKTPULSEPlayer.search({
+   title,originalTitle,year:releaseYear,
+   type:type==='tv'?'tv':'movie',
+   tmdbId:tmdbId?String(tmdbId):''
+  });
+  const results=Array.isArray(found.results)?found.results:[];
+  if(results.length){
+   setStatus('Найдено вариантов: '+results.length,'Выбери найденный видеопоток — он откроется во встроенном плеере YKTPULSE.');
+   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
+   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
+   if(found.errors?.length)caption.textContent+=' Часть источников временно не ответила; найденные варианты доступны.';
+  }else{
+   setStatus('Пока нет доступных видеопотоков','Автоматический поиск завершён, но совместимые источники не вернули видео для этого фильма. Попробуй открыть карточку позже — доступность каталогов меняется.');
+   matches.innerHTML='';
+  }
+ }catch(error){
+  setStatus('Не удалось выполнить поиск','Сейчас не удалось проверить источники. Попробуй обновить карточку позже.');
+  matches.innerHTML='';
+ }
 }
-
 async function loadTitle(type,id,fallback){
  const tv=type==='tv',endpoint=tv?'tv/':'movie/';
  const x=await api('/'+endpoint+id+'?'+new URLSearchParams({language:'ru-RU'}));
