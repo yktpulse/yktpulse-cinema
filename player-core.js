@@ -33,7 +33,14 @@ function handleLampaMessage(event){
   lampaPlugins=Array.isArray(payload.plugins)?payload.plugins:[];
   if(lampaReadyTimer)clearTimeout(lampaReadyTimer);
   const resolve=lampaResolve;lampaResolve=null;lampaReject=null;
-  if(resolve)resolve({plugins:lampaPlugins,loaded:payload.loaded||[],errors:payload.errors||[],timedOut:!!payload.timedOut});
+  if(resolve)resolve({
+   plugins:lampaPlugins,
+   loaded:Array.isArray(payload.loaded)?payload.loaded:[],
+   errors:Array.isArray(payload.errors)?payload.errors:[],
+   pending:Number(payload.pending||0),
+   timedOut:!!payload.timedOut,
+   elapsedMs:Number(payload.elapsedMs||0)
+  });
   return;
  }
  if(message.type==='YKT_LAMPA_CHOICES'){showLampaChoices(payload);return}
