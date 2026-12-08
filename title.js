@@ -156,18 +156,10 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   const status=found.lampaStatus||{};
   matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
   matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
-  const pluginStatuses=Array.isArray(status.pluginStatuses)?status.pluginStatuses:[];
-  const loadedPlugins=pluginStatuses.filter(x=>x.status==='loaded').length;
-  const blockedPlugins=pluginStatuses.filter(x=>x.status==='blocked');
-  const failedPlugins=pluginStatuses.filter(x=>x.status==='error'||x.status==='timeout');
-  const lampaInfo=pluginStatuses.length
-   ? 'Расширения Lampa: '+loadedPlugins+'/'+pluginStatuses.length+' JS-файлов загружено; видеопровайдеров зарегистрировано: '+Number(status.pluginCount||0)+'.'
-   : 'Среда расширений Lampa не вернула диагностические данные.';
-  const blockedInfo=blockedPlugins.length?' Заблокировано самой Lampa: '+blockedPlugins.map(x=>x.name).join(', ')+'.':'';
-  const failedInfo=failedPlugins.length?' Не загрузились: '+failedPlugins.map(x=>x.name).join(', ')+'.':'';
-  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo+blockedInfo+failedInfo);
-  else if(found.providersComplete===false)setStatus('Проверяем расширения…','Проверка встроенного каталога и девяти расширений Lampa ещё выполняется.');
-  else setStatus('Проверка завершена','Плагины проверены. Для этого фильма видеопотоки не предоставлены или не найдены. '+lampaInfo+blockedInfo+failedInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
+  const lampaInfo='Видеопровайдеров Lampa зарегистрировано: '+Number(status.pluginCount||0)+'. Уже установленных JS-расширений загружено: '+Number(status.loadedCount||0)+', ошибок загрузки: '+Number(status.errorCount||0)+'.';
+  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+lampaInfo);
+  else if(found.providersComplete===false)setStatus('Проверяем источники…','Проверяем открытый каталог и уже установленные совместимые расширения.');
+  else setStatus('Проверка завершена','Для этого фильма доступные видеопотоки не предоставлены. '+lampaInfo+' '+(found.errors||[]).slice(0,3).join(' · '));
   if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
