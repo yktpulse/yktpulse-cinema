@@ -4,61 +4,158 @@
     var params = new URLSearchParams(window.location.search);
     var tmdb = params.get('tmdb');
     var type = params.get('type') === 'tv' ? 'tv' : 'movie';
-
-    if (!tmdb || !/^\d+$/.test(tmdb)) return;
+    if (!tmdb || !/^\\d+$/.test(tmdb)) return;
 
     var title = params.get('title') || '';
     var year = params.get('year') || '';
-    var card = {
-        id: Number(tmdb),
-        source: 'tmdb'
-    };
-
-    if (type === 'tv') {
-        card.name = title;
-        card.original_name = title;
-        if (year) card.first_air_date = year + '-01-01';
-    } else {
-        card.title = title;
-        card.original_title = title;
-        if (year) card.release_date = year + '-01-01';
-    }
-
+    var poster = params.get('poster') || '';
     var season = Number(params.get('season'));
     var episode = Number(params.get('episode'));
-    if (type === 'tv' && Number.isInteger(season) && season > 0) {
-        card.episode_season = season;
-    }
-    if (type === 'tv' && Number.isInteger(episode) && episode > 0) {
-        card.episode_number = episode;
+    var card = {
+        id: Number(tmdb),
+        source: 'tmdb',
+        title: title,
+        original_title: title,
+        name: title,
+        original_name: title,
+        release_date: year ? year + '-01-01' : '',
+        first_air_date: year ? year + '-01-01' : '',
+        poster_path: poster
+    };
+    if (type === 'tv') {
+        delete card.title;
+        delete card.original_title;
+        if (Number.isInteger(season) && season > 0) card.episode_season = season;
+        if (Number.isInteger(episode) && episode > 0) card.episode_number = episode;
+    } else {
+        delete card.name;
+        delete card.original_name;
     }
 
-    var opened = false;
-    function openCard() {
-        if (opened || !window.Lampa || !Lampa.Router || typeof Lampa.Router.call !== 'function') return false;
-        opened = true;
+    var launched = false;
+    var playerWrapped = false;
+
+    function send(typeName, payload) {
         try {
-            Lampa.Router.call('full', card);
-            if (window.console) console.info('YKTPULSE: opened TMDB card', card);
-            return true;
+            window.parent.postMessage({ yktpulse: true, type: typeName, payload: payload || {} }, window.location.origin);
         } catch (error) {
-            opened = false;
-            if (window.console) console.error('YKTPULSE: could not open TMDB card', error);
-            return false;
+            console.error('YKTPULSE bridge postMessage failed', error);
         }
     }
 
-    if (window.appready && openCard()) return;
+    function wrapPlayer() {
+        if (playerWrapped || !window.Lampa || !Lampa.Player || typeof Lampa.Player.play !== 'function') return;
+        var originalPlay = Lampa.Player.play;
+        Lampa.Player.play = function (data) {
+            data = data || {};
+            var url = typeof data.url === 'string' ? data.url : '';
+            if (!url || !/^https?:\\/\\//i.test(url)) {
+                send('YKT_LAMPA_ERROR', { message: data.torrent_hash ? 'Этот источник требует отдельный торрент-сервер и не может быть передан встроенному видеоплееру.' : 'Плагин не передал прямую ссылку на видео.' });
+                return;
+            }
+            send('YKT_LAMPA_STREAM', {
+                url: url,
+                title: data.title || data.name || title,
+                quality: data.quality || '',
+                subtitles: Array.isArray(data.subtitles) ? data.subtitles : [],
+                type: /\\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : (/\\.mp4(?:$|[?#])/i.test(url) ? 'mp4' : 'auto')
+            });
+        };
+        Lampa.Player.play.__yktpulseOriginal = originalPlay;
+        playerWrapped = true;
+        console.info('YKTPULSE: Lampa.Player.play bridge installed');
+    }
 
-    if (window.Lampa && Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
-        Lampa.Listener.follow('app', function (event) {
-            if (event.type === 'ready') openCard();
+    function getVideoPlugins() {
+        var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
+        if (!Array.isArray(plugins)) return [];
+        return plugins.filter(function (plugin) {
+            return plugin && plugin.type === 'video' &&
+                typeof plugin.onContextLauch === 'function';
+        }).map(function (plugin, index) {
+            return {
+                index: index,
+                name: String(plugin.name || plugin.title || 'Источник ' + (index + 1)),
+                subtitle: String(plugin.subtitle || plugin.description || '')
+            };
         });
     }
 
+    function launchPlugin(index) {
+        var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
+        var available = Array.isArray(plugins) ? plugins.filter(function (plugin) {
+            return plugin && plugin.type === 'video' && typeof plugin.onContextLauch === 'function';
+        }) : [];
+        var plugin = available[Number(index)];
+        if (!plugin) {
+            send('YKT_LAMPA_ERROR', { message: 'Выбранный видеоплагин не загрузился. Проверь его доступность в Lampa.' });
+            return;
+        }
+        if (launched) return;
+        launched = true;
+        wrapPlayer();
+
+        function run(imdbId) {
+            if (imdbId) card.imdb_id = imdbId;
+            try {
+                plugin.onContextLauch(card);
+                console.info('YKTPULSE: launched Lampa plugin', plugin.name);
+            } catch (error) {
+                launched = false;
+                send('YKT_LAMPA_ERROR', { message: 'Ошибка плагина ' + (plugin.name || '') + ': ' + (error.message || error) });
+            }
+        }
+
+        if (!card.imdb_id && Lampa.TMDB && typeof Lampa.TMDB.external_imdb_id === 'function') {
+            Lampa.TMDB.external_imdb_id({ type: type, id: card.id }, function (imdbId) {
+                run(imdbId);
+            });
+        } else run(card.imdb_id);
+    }
+
+    window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        var message = event.data;
+        if (!message || !message.yktpulse) return;
+        if (message.type === 'YKT_LAMPA_LAUNCH') launchPlugin(message.payload && message.payload.index);
+        if (message.type === 'YKT_LAMPA_RESET') launched = false;
+    });
+
+    function announce() {
+        wrapPlayer();
+        var plugins = getVideoPlugins();
+        if (plugins.length) {
+            send('YKT_LAMPA_READY', {
+                plugins: plugins,
+                loaded: Lampa.Plugins && typeof Lampa.Plugins.loaded === 'function' ? Lampa.Plugins.loaded() : [],
+                errors: Lampa.Plugins && typeof Lampa.Plugins.errors === 'function' ? Lampa.Plugins.errors() : []
+            });
+            return true;
+        }
+        return false;
+    }
+
+    if (window.appready && announce()) return;
+    if (window.Lampa && Lampa.Listener) {
+        Lampa.Listener.follow('app', function (event) {
+            if (event.type === 'ready') {
+                var attempts = 0;
+                var timer = setInterval(function () {
+                    attempts++;
+                    if (announce() || attempts > 80) {
+                        clearInterval(timer);
+                        if (attempts > 80) send('YKT_LAMPA_ERROR', { message: 'Lampa запустилась, но видеоплагины не зарегистрировались.' });
+                    }
+                }, 500);
+            }
+        });
+    }
     var attempts = 0;
     var timer = setInterval(function () {
         attempts++;
-        if (openCard() || attempts >= 100) clearInterval(timer);
-    }, 100);
+        if (announce() || attempts > 120) {
+            clearInterval(timer);
+            if (attempts > 120) send('YKT_LAMPA_ERROR', { message: 'Не удалось дождаться загрузки видеоплагинов Lampa.' });
+        }
+    }, 500);
 })();
