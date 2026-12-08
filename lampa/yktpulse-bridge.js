@@ -111,10 +111,14 @@
 
     function getPluginDiagnostics() {
         var manager = window.Lampa && Lampa.Plugins || {};
-        var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
-        var errors = typeof manager.errors === 'function' ? manager.errors() : [];
-        var pending = typeof manager.awaits === 'function' ? manager.awaits() : [];
+        var ready = typeof manager.loaded === 'function' &&
+            typeof manager.errors === 'function' &&
+            typeof manager.awaits === 'function';
+        var loaded = ready ? manager.loaded() : [];
+        var errors = ready ? manager.errors() : [];
+        var pending = ready ? manager.awaits() : [];
         return {
+            managerReady: ready,
             loaded: Array.isArray(loaded) ? loaded : [],
             errors: Array.isArray(errors) ? errors : [],
             pending: Array.isArray(pending) ? pending : []
@@ -184,21 +188,29 @@
         var plugins = getVideoPlugins();
         var diagnostic = getPluginDiagnostics();
         var elapsed = Date.now() - startedAt;
+        if (!diagnostic.managerReady) return false;
         var settled = diagnostic.pending.length > 0 &&
             diagnostic.loaded.length + diagnostic.errors.length >= diagnostic.pending.length;
-        var timedOut = elapsed >= 22000;
+        // An empty queue is a real state too: do not leave the card waiting
+        // for the old 22-second timeout when Lampa has no plugins to load.
+        var emptyQueueStable = diagnostic.pending.length === 0 && elapsed >= 6500;
+        var timedOut = elapsed >= 14000;
 
-        // Wait for plugin loading to settle, not merely for the first plugin
-        // to register. This prevents Online_Mod from being the only reported
-        // extension when the remaining plugins are still loading.
-        if (!settled && !timedOut) return false;
+        if (!settled && !emptyQueueStable && !timedOut) return false;
 
+        var manifestPlugins = window.Lampa && Lampa.Manifest && Array.isArray(Lampa.Manifest.plugins)
+            ? Lampa.Manifest.plugins : [];
         readySent = true;
         send('YKT_LAMPA_READY', {
             plugins: plugins,
             loaded: diagnostic.loaded,
             errors: diagnostic.errors,
             pending: diagnostic.pending.length,
+            managerReady: diagnostic.managerReady,
+            manifestPluginCount: manifestPlugins.length,
+            manifestPluginNames: manifestPlugins.map(function (plugin) {
+                return String(plugin && (plugin.name || plugin.title) || 'Дополнение');
+            }).slice(0, 20),
             playerBridge: playerWrapped,
             timedOut: timedOut,
             elapsedMs: elapsed,
