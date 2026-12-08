@@ -111,7 +111,7 @@
         // Seed the user's requested Lampa extensions before the app reads Storage('plugins').
         // Lampa itself applies its own blacklist and HTTPS rewriting.
         var YKTPULSE_LAMPA_PLUGINS = [
-            { name: 'Cinema', url: 'https://bylampa.github.io/cinema.js' },
+            { name: 'Cinema', url: 'https://bylampa.github.io/cinema.js', blocked: true },
             { name: "MODS's", url: 'http://lampa.stream/modss' },
             { name: 'Online Mod', url: 'https://nb557.github.io/plugins/online_mod.js' },
             { name: 'Showy', url: 'http://showy.online/m.js' },
@@ -131,13 +131,14 @@
                 });
                 var changed = false;
                 YKTPULSE_LAMPA_PLUGINS.forEach(function (plugin) {
+                    if (plugin.blocked) return;
                     if (!installed.some(function (item) { return item && item.url === plugin.url; })) {
                         installed.push({ url: plugin.url, status: 1, name: plugin.name });
                         changed = true;
                     }
                 });
                 if (changed) localStorage.setItem('plugins', JSON.stringify(installed));
-                console.info('YKTPULSE: Lampa plugin entries present:', YKTPULSE_LAMPA_PLUGINS.length);
+                console.info('YKTPULSE: Lampa plugin entries installed:', YKTPULSE_LAMPA_PLUGINS.filter(function (plugin) { return !plugin.blocked; }).length, 'of', YKTPULSE_LAMPA_PLUGINS.length);
             } catch (error) {
                 console.error('YKTPULSE: could not seed Lampa plugins', error);
             }
