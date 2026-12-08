@@ -111,9 +111,9 @@ async function search(context){
   }catch(error){errors.push(provider.name+': '+error.message)}
  });
  let settled=false;
- Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true});
+ const allProviders=Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true});
  const early=await Promise.race([
-  Promise.allSettled([archivePromise,...providerPromises]).then(()=> 'done'),
+  allProviders.then(()=> 'done'),
   new Promise(resolve=>setTimeout(()=>resolve('partial'),2500))
  ]);
  clearTimeout(timeout);
@@ -136,7 +136,7 @@ async function search(context){
    quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
   }));
  }
- return {results,errors,lampaStatus,searchState:early,providersComplete:settled};
+ return {results,errors,lampaStatus,searchState:early,providersComplete:settled,_pending:allProviders,_lampa:lampaPromise};
 }
 async function refreshLampa(context){
  const status=await ensureLampa(context);
