@@ -4,7 +4,7 @@
     var params = new URLSearchParams(window.location.search);
     var tmdb = params.get('tmdb');
     var type = params.get('type') === 'tv' ? 'tv' : 'movie';
-    if (!tmdb || !/^\\d+$/.test(tmdb)) return;
+    if (!tmdb || !/^\d+$/.test(tmdb)) return;
 
     var title = params.get('title') || '';
     var year = params.get('year') || '';
@@ -49,7 +49,7 @@
         Lampa.Player.play = function (data) {
             data = data || {};
             var url = typeof data.url === 'string' ? data.url : '';
-            if (!url || !/^https?:\\/\\//i.test(url)) {
+            if (!url || !/^https?:\/\//i.test(url)) {
                 send('YKT_LAMPA_ERROR', { message: data.torrent_hash ? 'Этот источник требует отдельный торрент-сервер и не может быть передан встроенному видеоплееру.' : 'Плагин не передал прямую ссылку на видео.' });
                 return;
             }
@@ -58,7 +58,7 @@
                 title: data.title || data.name || title,
                 quality: data.quality || '',
                 subtitles: Array.isArray(data.subtitles) ? data.subtitles : [],
-                type: /\\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : (/\\.mp4(?:$|[?#])/i.test(url) ? 'mp4' : 'auto')
+                type: /\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : (/\.mp4(?:$|[?#])/i.test(url) ? 'mp4' : 'auto')
             });
         };
         Lampa.Player.play.__yktpulseOriginal = originalPlay;
