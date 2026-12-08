@@ -108,9 +108,54 @@
             add(scripts)
         }
 
-        // YKTPULSE does not auto-install arbitrary third-party Lampa JavaScript.
-        // Only reviewed, explicitly configured providers may be used by the cinema site.
-        function ensurePluginsInstalled() { return; }
+        // YKTPULSE: explicitly configure the eight extensions supplied for this project.
+        // Install through Lampa's own plugin manager so its blacklist and status handling remain active.
+        var YKTPULSE_LAMPA_PLUGINS = [
+            { name: 'Lampa Stream', url: 'https://lampa.stream/modss' },
+            { name: 'Online Mod', url: 'https://nb557.github.io/plugins/online_mod.js' },
+            { name: 'Showy', url: 'https://showy.online/m.js' },
+            { name: 'LLPP VOD', url: 'https://llpp.in/v/vod.js' },
+            { name: 'Free', url: 'https://nb557.github.io/plugins/free.js' },
+            { name: 'NUMParser', url: 'https://num.jac-red.ru/plugin/nmprs.js' },
+            { name: 'Smotret24', url: 'https://smotret24.ru/online.js' },
+            { name: 'Synology NAS', url: 'https://and7ey.github.io/lampa/synology_nas.js' }
+        ];
+        window.__YKTPULSE_LAMPA_PLUGIN_CONFIG = YKTPULSE_LAMPA_PLUGINS;
+
+        function ensurePluginsInstalled() {
+            var manager = window.Lampa && Lampa.Plugins;
+            if (!manager || typeof manager.get !== 'function' || typeof manager.add !== 'function') {
+                console.warn('YKTPULSE: Lampa plugin manager is not ready');
+                return false;
+            }
+            if (window.__yktpulseConfiguredPluginsInstalled) return true;
+            window.__yktpulseConfiguredPluginsInstalled = true;
+
+            var saved = manager.get() || [];
+            var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
+            YKTPULSE_LAMPA_PLUGINS.forEach(function (plugin) {
+                var current = saved.find(function (item) {
+                    return item && (item.url === plugin.url || item.link === plugin.url);
+                });
+                if (!current) {
+                    manager.add({ url: plugin.url, status: 1, name: plugin.name, author: 'YKTPULSE' });
+                    console.info('YKTPULSE: requested Lampa extension install:', plugin.name);
+                    return;
+                }
+                if (current.status !== 1) {
+                    current.status = 1;
+                    if (typeof manager.save === 'function') manager.save();
+                }
+                if (loaded.indexOf(plugin.url) < 0 && typeof manager.push === 'function') {
+                    manager.push(current);
+                }
+            });
+
+            // Cinema (bylampa.github.io) is deliberately not force-loaded:
+            // the upstream Lampa runtime explicitly blacklists that host.
+            console.warn('YKTPULSE: Cinema extension is blocked by the upstream Lampa blacklist; no blacklist bypass is applied.');
+            return true;
+        }
 
         function loadCurrentLampa() {
             ensurePluginsInstalled();
@@ -125,7 +170,8 @@
                     if (bridgeStarted) return;
                     bridgeStarted = true;
                     window.__yktpulseBridgeLoaded = true;
-                    putScript('./yktpulse-bridge.js?v=6', function () {
+                    ensurePluginsInstalled();
+                    putScript('./yktpulse-bridge.js?v=7', function () {
                         console.log('YKTPULSE: TMDB/player bridge loaded');
                     }, function () {
                         window.__yktpulseBridgeLoaded = false;
