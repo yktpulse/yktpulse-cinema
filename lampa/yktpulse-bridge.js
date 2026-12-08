@@ -125,17 +125,25 @@
     function announce() {
         if (readySent) return true;
         wrapPlayer();
+
         var plugins = getVideoPlugins();
-        if (plugins.length) {
-            readySent = true;
-            send('YKT_LAMPA_READY', {
-                plugins: plugins,
-                loaded: Lampa.Plugins && typeof Lampa.Plugins.loaded === 'function' ? Lampa.Plugins.loaded() : [],
-                errors: Lampa.Plugins && typeof Lampa.Plugins.errors === 'function' ? Lampa.Plugins.errors() : []
-            });
-            return true;
-        }
-        return false;
+        var loaded = Lampa.Plugins && typeof Lampa.Plugins.loaded === 'function' ? Lampa.Plugins.loaded() : [];
+        var errors = Lampa.Plugins && typeof Lampa.Plugins.errors === 'function' ? Lampa.Plugins.errors() : [];
+        var pending = Lampa.Plugins && typeof Lampa.Plugins.awaits === 'function' ? Lampa.Plugins.awaits() : [];
+        var settled = Array.isArray(pending) && pending.length > 0 && (loaded.length + errors.length >= pending.length);
+
+        // Wait until Lampa has finished attempting the configured plugin scripts.
+        if (!plugins.length && !settled) return false;
+
+        readySent = true;
+        send('YKT_LAMPA_READY', {
+            plugins: plugins,
+            loaded: loaded,
+            errors: errors,
+            pending: pending.length,
+            playerBridge: playerWrapped
+        });
+        return true;
     }
 
     if (window.appready && announce()) return;
