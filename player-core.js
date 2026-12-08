@@ -153,8 +153,8 @@ async function refreshLampa(context){
  const status=await ensureLampa(context);
  const results=(status.plugins||[]).map((plugin,index)=>({
   id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),
-  source:'YKTPULSE · '+String(plugin.name||'Источник'),
-  quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
+  source:String(plugin.name||'Источник'),
+  quality:'Дополнительный поиск',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
  }));
  return {results,errors:status.errors||[],lampaStatus:{
   pluginCount:(status.plugins||[]).length,loadedCount:(status.loaded||[]).length,
