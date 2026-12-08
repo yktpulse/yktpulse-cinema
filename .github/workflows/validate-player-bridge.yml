@@ -52,10 +52,8 @@ jobs:
           node --check title.js
           node --check lampa/yktpulse-bridge.js
           node -e "const fs=require('fs'); const p=fs.readFileSync('player-core.js','utf8'); const t=fs.readFileSync('title.js','utf8'); const b=fs.readFileSync('lampa/yktpulse-bridge.js','utf8'); if(!p.includes('Promise.allSettled') || !p.includes('OPEN_VIDEO_API')) throw Error('Legal source discovery missing'); if(!t.includes('found._pending')) throw Error('Late source refresh missing'); if(!t.includes('image.tmdb.org/t/p/original')) throw Error('Poster fallback missing'); if(!b.includes('emptyQueueStable') || !b.includes('elapsed >= 14000')) throw Error('Fast Lampa plugin status check missing'); console.log('Player and poster checks passed');"
-      - name: Verify the isolated runtime CDN entry exists
+      - name: Verify isolated Lampa runtime source
         run: |
-          curl --fail --silent --show-error --location --max-time 30 \
-            "https://cdn.jsdelivr.net/gh/yktpulse/yktpulse-cinema@main/lampa/index.html" \
-            --output /tmp/yktpulse-lampa-index.html
-          grep -q "function ensurePluginsInstalled() { return; }" /tmp/yktpulse-lampa-index.html
-          echo "Isolated Lampa runtime entry is available through jsDelivr."
+          grep -q "function ensurePluginsInstalled() { return; }" lampa/index.html
+          ! grep -q "YKTPULSE_LAMPA_PLUGINS" lampa/index.html
+          echo "Isolated Lampa runtime does not auto-install unreviewed plugins."
