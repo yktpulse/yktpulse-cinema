@@ -62,7 +62,7 @@ function ensureLampa(context){
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
- lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;reject(Error('Дополнительные источники не успели загрузиться.'))}},28000);
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Дополнительные источники не успели загрузиться.'))}},28000);
  document.body.appendChild(frame);
  return lampaReadyPromise;
 }
