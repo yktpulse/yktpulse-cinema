@@ -52,7 +52,7 @@ function handleLampaMessage(event){
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
   hideLampaRuntime();
   const content=playerContent();
-  if(content)content.innerHTML='<p class="ykt-lampa-message">Источник не передал прямую HTTPS-ссылку на видео. Этот вариант требует собственного плеера Lampa или торрент-модуля и не может быть встроен в YKTPULSE.</p>';
+  if(content)content.innerHTML='<p class="ykt-lampa-message">Этот источник не предоставил ссылку, которую можно воспроизвести во встроенном плеере.</p>';
   return;
  }
  if(message.type==='YKT_LAMPA_STREAM'){
@@ -64,7 +64,7 @@ function handleLampaMessage(event){
  if(message.type==='YKT_LAMPA_ERROR'){
   hideLampaRuntime();
   if(lampaReject){if(lampaReadyTimer)clearTimeout(lampaReadyTimer);const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;const launchError=Error(payload.message||'Не удалось запустить среду источников.');launchError.diagnostics=payload.diagnostics||null;reject(launchError);}
-  const content=playerContent();if(content){const stack=String(payload.stack||'').trim();content.innerHTML='<p class="ykt-lampa-message">'+esc(payload.message||'Источник не ответил')+'</p>'+(stack?'<details class="ykt-lampa-error-details" open><summary>Техническая ошибка (стек вызовов)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(stack)+'</pre></details>':'')+(payload.diagnostics?'<details class="ykt-lampa-error-details" open><summary>Диагностика запуска Lampa</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;line-height:1.45;color:#b9c9dc;margin:12px 0 0">'+esc(JSON.stringify(payload.diagnostics,null,2))+'</pre></details>':'<p class="ykt-lampa-message">Стек ошибки и диагностика не переданы средой Lampa.</p>');}
+  const content=playerContent();if(content){content.innerHTML='<p class="ykt-lampa-message">Не удалось запустить этот источник. Попробуй выбрать другой.</p>';}
  }
 }
 function ensureLampa(context){
