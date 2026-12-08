@@ -199,19 +199,43 @@
 
     function ensureActivityReady() {
         var activity = window.Lampa && Lampa.Activity;
-        if (!activity || typeof activity.init !== 'function') return false;
-        if (document.querySelector('.activitys__slides')) return true;
-        if (activityInitAttempted) return false;
-        activityInitAttempted = true;
-        try {
-            // Some embedded builds signal app readiness before the activity
-            // stack has attached its slides container. Initialize it once
-            // before a provider calls Activity.push().
-            activity.init();
-        } catch (error) {
-            console.error('YKTPULSE: player activity initialization failed', error);
+        if (!activity || typeof activity.init !== 'function' || typeof activity.render !== 'function') return false;
+
+        // Activity.push() writes to a private "slides" reference inside Lampa.
+        // A matching element elsewhere in the DOM is not proof that this
+        // internal reference belongs to the currently active Activity module.
+        var rendered = activity.render();
+        var slides = rendered && typeof rendered.querySelector === 'function'
+            ? rendered.querySelector('.activitys__slides') : null;
+
+        if (!slides) {
+            if (activityInitAttempted) return false;
+            activityInitAttempted = true;
+            try {
+                activity.init();
+                rendered = activity.render();
+                slides = rendered && typeof rendered.querySelector === 'function'
+                    ? rendered.querySelector('.activitys__slides') : null;
+            } catch (error) {
+                console.error('YKTPULSE: player activity initialization failed', error);
+                return false;
+            }
         }
-        return !!document.querySelector('.activitys__slides');
+
+        if (!rendered || !slides) return false;
+
+        // If a stale activity shell exists, mount the exact element returned
+        // by Activity.render(); its slides node is the one Activity.push uses.
+        var current = document.querySelector('.activitys');
+        if (current !== rendered) {
+            if (current && current.parentNode) {
+                current.parentNode.replaceChild(rendered, current);
+            } else {
+                (document.querySelector('#app') || document.body).appendChild(rendered);
+            }
+        }
+
+        return rendered.querySelector('.activitys__slides') === slides;
     }
 
     function launchPlugin(index) {
