@@ -150,36 +150,46 @@
         function loadCurrentLampa() {
             ensurePluginsInstalled();
             putScript('app.min.js?v=' + cache_version, function () {
-                var attachIntegrations = function () {
-                    if (!window.__yktpulseBridgeLoaded) {
-                        window.__yktpulseBridgeLoaded = true;
-                        putScript('./yktpulse-bridge.js?v=3', function () {
-                            console.log('YKTPULSE: TMDB/player bridge loaded');
-                        }, function () {
-                            window.__yktpulseBridgeLoaded = false;
-                            console.error('YKTPULSE: TMDB/player bridge failed to load');
-                        });
-                    }
-                };
-                if (window.appready) attachIntegrations();
-                else if (window.Lampa && Lampa.Listener) {
+                var bridgeStarted = false;
+                var readyListenerAttached = false;
+                var attempts = 0;
+
+                // Do not rely only on Lampa's one-time "ready" event: app.min.js
+                // can finish loading after that event has already fired.
+                function attachIntegrations() {
+                    if (bridgeStarted) return;
+                    bridgeStarted = true;
+                    window.__yktpulseBridgeLoaded = true;
+                    putScript('./yktpulse-bridge.js?v=4', function () {
+                        console.log('YKTPULSE: TMDB/player bridge loaded');
+                    }, function () {
+                        window.__yktpulseBridgeLoaded = false;
+                        bridgeStarted = false;
+                        console.error('YKTPULSE: TMDB/player bridge failed to load');
+                    });
+                }
+
+                if (window.Lampa && Lampa.Listener && !readyListenerAttached) {
+                    readyListenerAttached = true;
                     Lampa.Listener.follow('app', function (e) {
                         if (e.type === 'ready') attachIntegrations();
                     });
-                } else {
-                    var attempts = 0;
-                    var wait = setInterval(function () {
-                        attempts++;
-                        if (window.appready) {
-                            clearInterval(wait);
-                            attachIntegrations();
-                        } else if (attempts > 100) {
-                            clearInterval(wait);
-                            console.error('YKTPULSE: Lampa app:ready event was not observed');
-                        }
-                    }, 100);
                 }
-            })
+
+                if (window.appready || (window.Lampa && Lampa.Manifest)) attachIntegrations();
+
+                var wait = setInterval(function () {
+                    attempts++;
+                    if (window.appready || (window.Lampa && Lampa.Manifest)) {
+                        clearInterval(wait);
+                        attachIntegrations();
+                    } else if (attempts >= 100) {
+                        clearInterval(wait);
+                        if (window.Lampa) attachIntegrations();
+                        else console.error('YKTPULSE: Lampa app did not initialize; bridge was not loaded');
+                    }
+                }, 100);
+            });
         }
 
         function loadLocalLampa(){
