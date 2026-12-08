@@ -12,7 +12,8 @@ if(heroPlatforms){
  heroPlatforms.addEventListener('click',e=>{const link=e.target.closest('a.platform-link');if(!link)return;const pair=platformSites.find(([name])=>link.textContent.includes(name));if(pair)link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+pair[1]+' '+(input.value.trim()||'фильмы сериалы смотреть'));});
 }
 const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
-const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
+const img=p=>p?IMAGE_PROXY+'/w185'+p:'';
+function attachPosterFallback(image,path){const candidates=[IMAGE_PROXY+'/w342'+path,IMAGE_PROXY+'/original'+path,'https://image.tmdb.org/t/p/w342'+path];let index=0;image.onerror=()=>{if(index<candidates.length){image.src=candidates[index++];return}const fallback=document.createElement('span');fallback.className='live-poster-fallback';fallback.textContent='Постер недоступен';image.replaceWith(fallback)}}
 const api=async (p,signal)=>{const r=await fetch(API+p,{signal});if(!r.ok){let msg='API_ERROR';try{const d=await r.json();msg=d.status_message||d.error||msg}catch{}throw Error(r.status===401?'TMDB_AUTH_ERROR':msg)}return r.json()};
 const msg=s=>{panel.innerHTML='<div class="live-empty">'+esc(s)+'</div>';panel.classList.add('open')};
 const open=s=>{detail.innerHTML=s;modal.classList.add('open');panel.classList.remove('open')};
@@ -22,7 +23,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.rem
 function addRow(x){
  const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=img(isPerson?x.profile_path:x.poster_path),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
  const b=document.createElement('button');b.type='button';b.className='live-result';b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
- b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div style="width:48px;height:68px;flex:none;background:#30232d;border-radius:6px"></div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';
+ b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div class="live-poster-fallback">Нет постера</div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';if(poster){const image=b.querySelector('img');attachPosterFallback(image,isPerson?x.profile_path:x.poster_path)}
  b.onclick=()=>isPerson?openPerson(x).catch(()=>msg('Не удалось загрузить фильмографию. Попробуй ещё раз.')):openTitle(x).catch(()=>msg('Не удалось загрузить карточку. Попробуй ещё раз.'));
  panel.appendChild(b)
 }
