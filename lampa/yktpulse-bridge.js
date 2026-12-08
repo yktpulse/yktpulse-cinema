@@ -51,18 +51,13 @@
         var originalPlay = Lampa.Player.play;
         Lampa.Player.play = function (data) {
             data = data || {};
-            var url = typeof data.url === 'string' ? data.url : '';
-            if (!url || !/^https?:\/\//i.test(url)) {
-                send('YKT_LAMPA_ERROR', { message: data.torrent_hash ? 'Этот источник требует отдельный торрент-сервер и не может быть передан встроенному видеоплееру.' : 'Плагин не передал прямую ссылку на видео.' });
-                return;
-            }
-            send('YKT_LAMPA_STREAM', {
-                url: url,
+            // Preserve Lampa's native player, torrent bridge and provider-specific flow.
+            send('YKT_LAMPA_NATIVE_PLAY', {
                 title: data.title || data.name || title,
-                quality: data.quality || '',
-                subtitles: Array.isArray(data.subtitles) ? data.subtitles : [],
-                type: /\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : (/\.mp4(?:$|[?#])/i.test(url) ? 'mp4' : 'auto')
+                hasDirectUrl: typeof data.url === 'string' && /^https?:\/\//i.test(data.url),
+                torrent: !!data.torrent_hash
             });
+            return originalPlay.apply(this, arguments);
         };
         Lampa.Player.play.__yktpulseOriginal = originalPlay;
         playerWrapped = true;
@@ -202,7 +197,6 @@
         if (!window.Lampa) return false;
 
         wrapPlayer();
-        wrapSelect();
 
         var plugins = getVideoPlugins();
         var diagnostic = getPluginDiagnostics();
