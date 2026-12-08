@@ -108,44 +108,9 @@
             add(scripts)
         }
 
-        // Seed the user's requested Lampa extensions before the app reads Storage('plugins').
-        // Lampa itself applies its own blacklist and HTTPS rewriting.
-        var YKTPULSE_LAMPA_PLUGINS = [
-            { name: 'Cinema', url: 'https://bylampa.github.io/cinema.js' },
-            { name: "MODS's", url: 'http://lampa.stream/modss' },
-            { name: 'Online Mod', url: 'https://nb557.github.io/plugins/online_mod.js' },
-            { name: 'Showy', url: 'http://showy.online/m.js' },
-            { name: 'VOD', url: 'http://llpp.in/v/vod.js' },
-            { name: 'Free', url: 'https://nb557.github.io/plugins/free.js' },
-            { name: 'NUMParser', url: 'https://num.jac-red.ru/plugin/nmprs.js' },
-            { name: 'Smotret24', url: 'http://smotret24.ru/online.js' },
-            { name: 'Synology NAS', url: 'https://and7ey.github.io/lampa/synology_nas.js' }
-        ];
-
-        function ensurePluginsInstalled() {
-            try {
-                var installed = JSON.parse(localStorage.getItem('plugins') || '[]');
-                if (!Array.isArray(installed)) installed = [];
-                installed = installed.map(function (item) {
-                    return typeof item === 'string' ? { url: item, status: 1 } : item;
-                }).filter(function (item) { return item && typeof item.url === 'string'; });
-                var changed = false;
-                YKTPULSE_LAMPA_PLUGINS.forEach(function (plugin) {
-                    var existing = installed.find(function (item) { return item.url === plugin.url; });
-                    if (!existing) {
-                        installed.push({ url: plugin.url, status: 1, name: plugin.name, yktpulseManaged: true });
-                        changed = true;
-                    } else {
-                        if (existing.status !== 1) { existing.status = 1; changed = true; }
-                        if (!existing.name) { existing.name = plugin.name; changed = true; }
-                    }
-                });
-                if (changed) localStorage.setItem('plugins', JSON.stringify(installed));
-                console.info('YKTPULSE: all requested Lampa plugin entries enabled:', YKTPULSE_LAMPA_PLUGINS.length);
-            } catch (error) {
-                console.error('YKTPULSE: could not seed Lampa plugins', error);
-            }
-        }
+        // YKTPULSE does not auto-install arbitrary third-party Lampa JavaScript.
+        // Only reviewed, explicitly configured providers may be used by the cinema site.
+        function ensurePluginsInstalled() { return; }
 
         function loadCurrentLampa() {
             ensurePluginsInstalled();
