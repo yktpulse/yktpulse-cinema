@@ -125,80 +125,49 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
  if(window.__yktpulseDirectSearchStarted)return;
  window.__yktpulseDirectSearchStarted=true;
  const setStatus=(heading,message)=>{prompt.textContent=heading;caption.textContent=message};
- const showSources=(found)=>{
  const poster=document.querySelector('.poster')?.src||'';
  const playResult=async(stream)=>{
   try{
+   window.YKTPULSEPlayer.stop();
    await window.YKTPULSEPlayer.play({...stream,poster});
    const bar=document.createElement('div');
    bar.className='inline-player-top';
    const name=document.createElement('b');
    name.textContent='YKTPULSE PLAYER · '+(stream.title||title);
    const expand=document.createElement('button');
-   expand.type='button';
-   expand.className='inline-player-expand';
-   expand.textContent='⛶ На весь экран';
+   expand.type='button';expand.className='inline-player-expand';expand.textContent='⛶ На весь экран';
    const setExpanded=async expanded=>{
     frame.classList.toggle('is-fullscreen',expanded);
     expand.textContent=expanded?'Свернуть':'⛶ На весь экран';
-    if(expanded){
-     try{
-      if(frame.requestFullscreen)await frame.requestFullscreen();
-      else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen();
-     }catch(_){/* CSS full-viewport mode remains available on mobile Safari */}
-    }else{
-     try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();}catch(_){}
-    }
+    if(expanded){try{if(frame.requestFullscreen)await frame.requestFullscreen();else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen()}catch(_){}}
+    else{try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(_){}}
    };
    expand.addEventListener('click',()=>setExpanded(!frame.classList.contains('is-fullscreen')));
-   const close=document.createElement('button');
-   close.type='button';
-   close.textContent='Закрыть';
-   close.addEventListener('click',()=>{
-    setExpanded(false);
-    window.YKTPULSEPlayer.stop();
-    frame.hidden=true;
-    prompt.textContent='Поиск завершён';
-    caption.textContent='Чтобы повторить поиск, обнови карточку фильма.';
-   });
-   document.addEventListener('fullscreenchange',()=>{
-    if(!document.fullscreenElement&&frame.classList.contains('is-fullscreen')){
-     frame.classList.remove('is-fullscreen');
-     expand.textContent='⛶ На весь экран';
-    }
-   });
-   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&frame.classList.contains('is-fullscreen')&&!document.fullscreenElement){
-     frame.classList.remove('is-fullscreen');
-     expand.textContent='⛶ На весь экран';
-    }
-   });
-   bar.append(name,expand,close);
-   frame.prepend(bar);
-   frame.hidden=false;
-   setStatus('Воспроизведение', (stream.source||'Источник')+' · '+(stream.title||title)+(stream.quality?' · '+stream.quality:''));
+   const close=document.createElement('button');close.type='button';close.textContent='Закрыть';
+   close.addEventListener('click',()=>{setExpanded(false);window.YKTPULSEPlayer.stop();frame.hidden=true;prompt.textContent='Поиск завершён';caption.textContent='Чтобы повторить поиск, обнови карточку фильма.'});
+   bar.append(name,expand,close);frame.prepend(bar);frame.hidden=false;
+   setStatus('Воспроизведение',(stream.source||'Источник')+' · '+(stream.title||title)+(stream.quality?' · '+stream.quality:''));
    frame.scrollIntoView({behavior:'smooth',block:'center'});
-  }catch(error){
-   setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток. Остальные найденные варианты остаются доступны.');
-  }
+  }catch(error){setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток.')}
  };
-
- const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster:document.querySelector('.poster')?.src||''};
- setStatus('Поиск источников…','Проверяем доступные источники параллельно.');
+ const renderSources=found=>{
+  const results=Array.isArray(found.results)?found.results:[];
+  const status=found.lampaStatus||{};
+  matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
+  matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
+  if(results.length)setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+(status.pluginCount?'Подключено видеоплагинов Lampa: '+status.pluginCount+'. ':'')+(status.loading?'Остальные расширения ещё проверяются.':''));
+  else setStatus('Источники не найдены','Подключено видеоплагинов: '+(status.pluginCount||0)+'; ошибок загрузки: '+(status.errorCount||0)+'; ожидают загрузки: '+(status.pendingCount||0)+'. '+(found.errors||[]).slice(0,3).join(' · '));
+  if(found.errors?.length)caption.textContent+=' Ошибки: '+found.errors.slice(0,3).join(' · ');
+ };
+ const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
+ setStatus('Поиск источников…','Запускаем независимые проверки параллельно.');
  try{
   const found=await window.YKTPULSEPlayer.search(context);
-  showSources(found);
-  const status=found.lampaStatus||{};
-  if(status.loading){
-   setStatus('Загружаем остальные расширения Lampa…','Уже найденные источники доступны. Список обновится автоматически после завершения загрузки.');
-   if(typeof window.YKTPULSEPlayer.refreshLampa==='function'){
-    window.YKTPULSEPlayer.refreshLampa(context).then(updated=>{if(updated)showSources(updated)}).catch(()=>{});
-   }
+  renderSources(found);
+  if(found.lampaStatus?.loading&&typeof window.YKTPULSEPlayer.refreshLampa==='function'){
+   window.YKTPULSEPlayer.refreshLampa(context).then(renderSources).catch(()=>{});
   }
- }catch(error){
-  setStatus('Не удалось выполнить поиск','Сейчас не удалось проверить источники. Попробуй обновить карточку позже.');
-  matches.innerHTML='';
- }
+ }catch(error){setStatus('Ошибка поиска источников','Не удалось получить ответ от сервисов. '+(error.message||''));matches.innerHTML=''}
 }
 async function loadTitle(type,id,fallback){
  const tv=type==='tv',endpoint=tv?'tv/':'movie/';
