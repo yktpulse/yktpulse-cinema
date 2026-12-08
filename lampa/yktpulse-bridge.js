@@ -15,6 +15,11 @@
     var card = {
         id: Number(tmdb),
         source: 'tmdb',
+        media_type: type,
+        overview: params.get('overview') || '',
+        vote_average: Number(params.get('rating')) || 0,
+        backdrop_path: params.get('backdrop') || '',
+        genres: [],
         title: title,
         original_title: originalTitle,
         name: title,
@@ -115,12 +120,34 @@
         console.info('YKTPULSE: native selection bridge installed');
     }
 
-    function getVideoPlugins() {
+    function getAvailableVideoPlugins() {
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
         if (!Array.isArray(plugins)) return [];
         return plugins.filter(function (plugin) {
             return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
-        }).map(function (plugin) {
+        });
+    }
+
+    function pluginVersionDate(plugin) {
+        var name = String(plugin && (plugin.name || plugin.title) || '');
+        var match = name.match(/(\\d{2})\\.(\\d{2})\\.(\\d{4})/);
+        return match ? Number(match[3] + match[2] + match[1]) : 0;
+    }
+
+    function getVideoPlugins() {
+        var available = getAvailableVideoPlugins();
+        var onlineMods = available.filter(function (plugin) {
+            return /онлайн\\s*мод|online\\s*mod/i.test(String(plugin.name || plugin.title || ''));
+        });
+        if (onlineMods.length > 1) {
+            var newest = onlineMods.slice().sort(function (a, b) {
+                return pluginVersionDate(b) - pluginVersionDate(a);
+            })[0];
+            available = available.filter(function (plugin) {
+                return onlineMods.indexOf(plugin) < 0 || plugin === newest;
+            });
+        }
+        return available.map(function (plugin) {
             return {
                 name: String(plugin.name || plugin.title || 'Видеоплагин'),
                 subtitle: String(plugin.subtitle || plugin.description || '')
@@ -165,9 +192,18 @@
 
     function launchPlugin(index) {
         var plugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
-        var available = Array.isArray(plugins) ? plugins.filter(function (plugin) {
-            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
-        }) : [];
+        var available = getAvailableVideoPlugins();
+        var onlineMods = available.filter(function (item) {
+            return /онлайн\\s*мод|online\\s*mod/i.test(String(item.name || item.title || ''));
+        });
+        if (onlineMods.length > 1) {
+            var newest = onlineMods.slice().sort(function (a, b) {
+                return pluginVersionDate(b) - pluginVersionDate(a);
+            })[0];
+            available = available.filter(function (item) {
+                return onlineMods.indexOf(item) < 0 || item === newest;
+            });
+        }
         var plugin = available[Number(index)];
         if (!plugin) {
             send('YKT_LAMPA_ERROR', { message: 'Выбранный видеоплагин не загрузился. Проверь его доступность в Lampa.' });
@@ -184,7 +220,10 @@
                 console.info('YKTPULSE: launched Lampa plugin', plugin.name);
             } catch (error) {
                 launched = false;
-                send('YKT_LAMPA_ERROR', { message: 'Ошибка плагина ' + (plugin.name || '') + ': ' + (error.message || error) });
+                send('YKT_LAMPA_ERROR', {
+                    message: 'Ошибка плагина ' + (plugin.name || '') + ': ' + (error.message || error),
+                    stack: error && error.stack ? String(error.stack).slice(0, 5000) : ''
+                });
             }
         }
 
