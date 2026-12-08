@@ -175,12 +175,12 @@
 
     function getPluginDiagnostics() {
         var manager = window.Lampa && Lampa.Plugins || {};
-        var ready = typeof manager.loaded === 'function' &&
-            typeof manager.errors === 'function' &&
-            typeof manager.awaits === 'function';
-        var loaded = ready ? manager.loaded() : [];
-        var errors = ready ? manager.errors() : [];
-        var pending = ready ? manager.awaits() : [];
+        // Lampa plugin manager APIs differ between builds. Core get/add
+        // methods confirm availability; diagnostics methods are optional.
+        var ready = typeof manager.get === 'function' && typeof manager.add === 'function';
+        var loaded = typeof manager.loaded === 'function' ? manager.loaded() : [];
+        var errors = typeof manager.errors === 'function' ? manager.errors() : [];
+        var pending = typeof manager.awaits === 'function' ? manager.awaits() : [];
         loaded = Array.isArray(loaded) ? loaded : [];
         errors = Array.isArray(errors) ? errors : [];
         pending = Array.isArray(pending) ? pending : [];
