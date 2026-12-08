@@ -113,6 +113,7 @@ try {
       originalTitle: "Capernaum", year: "2018"
     });
   });
+  console.log("LAMPA_PLUGIN_REPORT", JSON.stringify(lampaReport));
   const pluginStatuses = lampaReport.lampaStatus?.pluginStatuses || [];
   if (pluginStatuses.length !== 9) {
     throw new Error("Expected nine Lampa plugin diagnostics, got " + pluginStatuses.length);
