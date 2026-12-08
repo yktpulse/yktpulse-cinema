@@ -76,10 +76,8 @@ function ensureLampa(context){
 
 async function search(context){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),9000);
+ const timeout=setTimeout(()=>controller.abort(),6000);
  const results=[],errors=[],providers=getProviders();
- const base={plugins:[],loaded:[],errors:[],pending:0,timedOut:false,loading:true};
- const lampaPromise=ensureLampa(context).catch(error=>({plugins:[],loaded:[],errors:[error.message],pending:0,timedOut:true}));
  const archivePromise=(async()=>{
   if(context.type==='tv')return;
   try{
@@ -92,7 +90,7 @@ async function search(context){
     results.push({id:'archive-'+results.length,title:String(x.title||context.title),source:'Internet Archive · Public Domain',quality:'Открытая запись',audio:'Оригинал',type:'embed',url:u.href,subtitles:[],externalUrl:safeUrl(x.itemUrl)?.href||'',providerId:'archive-open-video'});
    }
    if(Array.isArray(data.errors))errors.push(...data.errors.map(String));
-  }catch(error){errors.push('Internet Archive: '+error.message)}
+  }catch(error){errors.push('Каталог открытого кино: '+error.message)}
  })();
  const providerPromises=providers.map(async provider=>{
   try{
@@ -112,31 +110,12 @@ async function search(context){
  });
  let settled=false;
  const allProviders=Promise.allSettled([archivePromise,...providerPromises]).then(()=>{settled=true});
- const early=await Promise.race([
-  allProviders.then(()=> 'done'),
-  new Promise(resolve=>setTimeout(()=>resolve('partial'),2500))
- ]);
+ const early=await Promise.race([allProviders.then(()=> 'done'),new Promise(resolve=>setTimeout(()=>resolve('partial'),1800))]);
  clearTimeout(timeout);
- const lampaNow=await Promise.race([
-  lampaPromise,
-  new Promise(resolve=>setTimeout(()=>resolve(null),300))
- ]);
- const lampaStatus=lampaNow?{
-  pluginCount:(lampaNow.plugins||[]).length,
-  loadedCount:(lampaNow.loaded||[]).length,
-  errorCount:(lampaNow.errors||[]).length,
-  pendingCount:Number(lampaNow.pending||0),
-  timedOut:!!lampaNow.timedOut,
-  loading:false
- }:{...base,loading:true};
- if(lampaNow){
-  (lampaNow.plugins||[]).forEach((plugin,index)=>results.push({
-   id:'lampa-'+index,title:String(plugin.name||'Источник '+(index+1)),
-   source:'YKTPULSE · '+String(plugin.name||'Источник'),
-   quality:'Плагин',audio:String(plugin.subtitle||''),type:'lampa-plugin',pluginIndex:index
-  }));
- }
- return {results,errors,lampaStatus,searchState:early,providersComplete:settled,_pending:allProviders,_lampa:lampaPromise};
+ return {
+  results,errors,searchState:early,providersComplete:settled,
+  lampaStatus:{pluginCount:0,loadedCount:0,errorCount:0,pendingCount:0,timedOut:false,loading:false,unsupported:true}
+ };
 }
 async function refreshLampa(context){
  const status=await ensureLampa(context);
