@@ -4,7 +4,6 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
 const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 
-const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 function handleTitlePosterError(image){
  const path=image.dataset.posterPath||'';
  const candidates=[];
