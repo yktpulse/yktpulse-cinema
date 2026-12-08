@@ -1,0 +1,57 @@
+name: Probe configured Lampa extensions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lampa/index.html"
+      - ".github/workflows/probe-lampa-extensions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe all eight configured extension endpoints
+        shell: bash
+        run: |
+          set -uo pipefail
+          declare -a names=(
+            "Lampa Stream"
+            "Online Mod"
+            "Showy"
+            "LLPP VOD"
+            "Free"
+            "NUMParser"
+            "Smotret24"
+            "Synology NAS"
+          )
+          declare -a urls=(
+            "https://lampa.stream/modss"
+            "https://nb557.github.io/plugins/online_mod.js"
+            "https://showy.online/m.js"
+            "https://llpp.in/v/vod.js"
+            "https://nb557.github.io/plugins/free.js"
+            "https://num.jac-red.ru/plugin/nmprs.js"
+            "https://smotret24.ru/online.js"
+            "https://and7ey.github.io/lampa/synology_nas.js"
+          )
+          failed=0
+          for i in "${!urls[@]}"; do
+            file="/tmp/lampa-plugin-${i}.js"
+            status="$(curl -L --silent --show-error --max-time 15 --retry 1 --output "$file" --write-out '%{http_code}' "${urls[$i]}" || true)"
+            if [ "$status" = "200" ] && grep -Eq 'Lampa\.' "$file"; then
+              echo "OK: ${names[$i]} (HTTP $status, Lampa API marker found)"
+            else
+              echo "::warning::${names[$i]} probe failed or is not recognized as a Lampa plugin (HTTP ${status:-network error})"
+              failed=$((failed + 1))
+            fi
+          done
+          echo "Successful probes: $((8 - failed))/8"
+          if [ "$failed" -gt 0 ]; then
+            echo "::error::$failed extension endpoint(s) did not pass the runtime probe."
+            exit 1
+          fi
