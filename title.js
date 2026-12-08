@@ -189,17 +189,29 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    tmdbId:tmdbId?String(tmdbId):''
   });
   const results=Array.isArray(found.results)?found.results:[];
+  const status=found.lampaStatus||{};
   if(results.length){
-   setStatus('Доступно источников: '+results.length,'Выбери источник — варианты видео и выбор качества появятся здесь, в YKTPULSE.');
+   const diagnostics=[
+    status.pluginCount?'Зарегистрировано видеоплагинов Lampa: '+status.pluginCount:'',
+    status.loading?'Проверка расширений ещё выполняется.':'',
+    status.errorCount?'Ошибок загрузки расширений: '+status.errorCount:'',
+    status.pendingCount?'Ещё загружается: '+status.pendingCount:''
+   ].filter(Boolean).join(' · ');
+   setStatus('Доступно источников: '+results.length,'Выбери источник — видео откроется здесь. '+diagnostics);
    matches.innerHTML=results.map((stream,index)=>'<button type="button" class="watch-hub-option" data-stream-index="'+index+'"><span class="watch-hub-option-main"><span class="watch-hub-logo">▶</span><span><b>'+esc(stream.source||'Видеоплеер')+'</b><small>'+esc(stream.title||title)+(stream.quality?' · '+esc(stream.quality):'')+'</small></span></span><span class="watch-hub-arrow">Смотреть →</span></button>').join('');
    matches.querySelectorAll('[data-stream-index]').forEach(button=>button.addEventListener('click',()=>playResult(results[Number(button.dataset.streamIndex)])));
-   if(found.errors?.length)caption.textContent+=' Часть источников временно не ответила; найденные варианты доступны.';
+   if(found.errors?.length)caption.textContent+=' Некоторые источники не ответили: '+found.errors.slice(0,3).join(' · ');
   }else{
-   const status=found.lampaStatus||{};
+   const diagnostics=[
+    'Видеоплагинов: '+(status.pluginCount||0),
+    'Загружено расширений: '+(status.loadedCount||0),
+    'Ошибок загрузки: '+(status.errorCount||0),
+    'Ожидают загрузки: '+(status.pendingCount||0)
+   ].join(' · ');
    if(!status.pluginCount){
-    setStatus('Не удалось подключить видеоплагины','Lampa не передала ни одного активного видеоплагина. Загружено расширений: '+(status.loadedCount||0)+'; ошибок загрузки: '+(status.errorCount||0)+'. '+(status.timedOut?'Истечение времени ожидания. ':'')+'Это сбой подключения источников, а не отсутствие фильма в каталоге.');
+    setStatus('Не удалось подключить видеоплагины',diagnostics+'. '+(status.timedOut?'Истекло время ожидания. ':'')+'Нет подтверждённых активных видеопровайдеров. '+(found.errors||[]).slice(0,3).join(' · '));
    }else{
-    setStatus('Пока нет доступных видеопотоков','Поиск завершён: подключено видеоплагинов '+status.pluginCount+', но они не вернули прямые видеопотоки для этого фильма. Выбери источник, если он отображается, чтобы запустить поиск внутри него.');
+    setStatus('Пока нет доступных видеопотоков',diagnostics+'. Плагины подключены, но для этого фильма не вернули прямой видеопоток.');
    }
    matches.innerHTML='';
   }
