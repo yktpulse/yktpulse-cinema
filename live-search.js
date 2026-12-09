@@ -129,7 +129,7 @@ input.setAttribute('autocorrect','off');
 input.setAttribute('autocapitalize','none');
 input.setAttribute('spellcheck','false');
 const mobileSearchStyle=document.createElement('style');
-mobileSearchStyle.textContent='@media(max-width:560px){.live-results{position:fixed!important;top:calc(env(safe-area-inset-top) + 122px)!important;left:10px!important;right:10px!important;width:auto!important;max-height:min(58vh,calc(100dvh - 135px))!important;z-index:100!important;border-radius:12px!important}.live-result{min-height:76px}.live-result img,.live-poster-fallback{width:44px;height:62px}}';
+mobileSearchStyle.textContent='@media(max-width:560px){.hero-search .live-results{position:absolute!important;top:calc(100% + 10px)!important;left:0!important;right:0!important;width:100%!important;max-height:min(62vh,calc(100dvh - 210px))!important;z-index:100!important;border-radius:12px!important}.hero-search .live-result{min-height:76px}.hero-search .live-result img,.hero-search .live-poster-fallback{width:44px;height:62px}}';
 document.head.appendChild(mobileSearchStyle);
 document.addEventListener('click',e=>{if(e.target.closest('.live-result'))return;if(!e.target.closest('.search-wrap'))panel.classList.remove('open')});
 })();
