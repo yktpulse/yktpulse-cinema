@@ -224,6 +224,7 @@ body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 
  .section{scroll-margin-top:135px}
 }
 @media(max-width:420px){.movie-credits{font-size:9px}.welcome p{max-width:100%}.mobile-search-dock{padding-left:12px;padding-right:12px}}
+@media(max-width:600px){.welcome h1 br{display:block!important}.welcome h1{line-height:1.12!important;text-wrap:pretty}}
 </style>
 <script>
 addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav .search-wrap'),dock=document.getElementById('mobileSearchDock'),nav=document.querySelector('.nav'),grow=nav?.querySelector('.grow');if(!wrap||!dock||!nav)return;const mq=matchMedia('(max-width:760px)');const place=()=>{if(mq.matches){if(wrap.parentElement!==dock)dock.appendChild(wrap)}else if(wrap.parentElement!==nav){if(grow)grow.after(wrap);else nav.appendChild(wrap)}};place();mq.addEventListener?.('change',place)});
