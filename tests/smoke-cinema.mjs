@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
-const EXPECTED_BUILD = "20261209k";
+const EXPECTED_BUILD = "20261209l";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.setDefaultTimeout(30000);
