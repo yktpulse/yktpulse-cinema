@@ -13,16 +13,18 @@ function positionResults(){
  const rect=input.getBoundingClientRect();
  if(mobile){
   const top=Math.min(rect.bottom+8,window.innerHeight-110);
+  const panelWidth=Math.min(window.innerWidth-28,480);
   panel.style.setProperty('position','fixed','important');
   panel.style.setProperty('top',top+'px','important');
-  panel.style.setProperty('left',Math.max(8,rect.left)+'px','important');
+  panel.style.setProperty('left','50%','important');
   panel.style.setProperty('right','auto','important');
-  panel.style.setProperty('width',Math.min(rect.width,window.innerWidth-16)+'px','important');
+  panel.style.setProperty('width',panelWidth+'px','important');
+  panel.style.setProperty('transform','translateX(-50%)','important');
   panel.style.setProperty('max-height',Math.max(150,window.innerHeight-top-12)+'px','important');
   panel.style.setProperty('z-index','9999','important');
  }else{
   panel.style.removeProperty('position');panel.style.removeProperty('top');panel.style.removeProperty('left');
-  panel.style.removeProperty('right');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('z-index');
+  panel.style.removeProperty('right');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('z-index');panel.style.removeProperty('transform');
  }
 }
 const resultsObserver=new MutationObserver(positionResults);
