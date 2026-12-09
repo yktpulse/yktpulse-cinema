@@ -23,6 +23,8 @@ try {
     isMobile: true,
     hasTouch: true
   });
+  const mobilePageErrors = [];
+  mobile.on("pageerror", error => mobilePageErrors.push(error.message));
   await mobile.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
   const mobileSearch = mobile.locator("#search");
   await mobileSearch.waitFor();
@@ -53,8 +55,25 @@ try {
   await mobileSearch.fill("Капернаум");
   const capernaumResult = mobile.locator(".live-result").filter({ hasText: "Капернаум" }).first();
   await capernaumResult.waitFor({ timeout: 20000 });
+  const capernaumRow = await capernaumResult.evaluate(el => ({
+    text: el.innerText,
+    mediaType: el.dataset.mediaType,
+    id: el.dataset.itemId
+  }));
+  console.log("MOBILE_CAPERNAUM_RESULT", JSON.stringify(capernaumRow));
+  if (capernaumRow.mediaType !== "movie" || capernaumRow.id !== "517814") {
+    throw new Error("Homepage search returned the wrong Capernaum result: " + JSON.stringify(capernaumRow));
+  }
   await capernaumResult.click();
-  await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { waitUntil: "domcontentloaded", timeout: 15000 });
+  await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { waitUntil: "domcontentloaded", timeout: 15000 })
+    .catch(async error => {
+      console.log("CAPERNAUM_CLICK_DIAGNOSTICS", JSON.stringify({
+        url: mobile.url(),
+        pageErrors: mobilePageErrors,
+        panelText: await mobile.locator("#liveResults").innerText().catch(() => "")
+      }));
+      throw error;
+    });
   console.log("MOBILE_CAPERNAUM_NAVIGATION_OK");
   await mobile.close();
 
