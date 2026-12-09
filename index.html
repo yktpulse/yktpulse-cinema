@@ -241,7 +241,7 @@ addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav
 </style>
 
 <style id="yktpulse-mobile-spacing-fix">
-@media(max-width:760px){.mobile-search-dock{position:relative!important;top:auto!important;margin:0!important;padding:2px 12px 0!important;background:transparent!important;border:0!important;backdrop-filter:none!important}.mobile-search-dock .search-wrap{margin:0!important}.mobile-search-dock .search{height:44px!important}.quicknav{position:relative!important;top:auto!important;margin:0 0 0!important;padding:0!important;gap:7px!important}.quicknav a,.quicknav button{padding:8px 11px!important}.portal-value{margin:8px 0 26px!important}.section{margin-top:22px;margin-bottom:30px}}
+@media(max-width:760px){.mobile-search-dock{position:relative!important;top:auto!important;margin:0 0 12px!important;padding:2px 12px 0!important;background:transparent!important;border:0!important;backdrop-filter:none!important}.mobile-search-dock .search-wrap{margin:0!important}.mobile-search-dock .search{height:44px!important}.quicknav{position:relative!important;top:auto!important;margin:0 0 18px!important;padding:0!important;gap:7px!important}.quicknav a,.quicknav button{padding:8px 11px!important}.portal-value{margin:0 0 26px!important}.section{margin-top:22px;margin-bottom:30px}}
 @media(max-width:420px){.mobile-search-dock{padding-left:12px!important;padding-right:12px!important}}
 </style>
 </head>
@@ -597,7 +597,7 @@ async function load(){
 }
 load();
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js?v=20261209a"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js?v=20261209b"></script>
 <button class="home-to-top" id="homeToTop" type="button" aria-label="Наверх" hidden>↑</button><script>const homeTop=document.getElementById("homeToTop");addEventListener("scroll",()=>homeTop.hidden=scrollY<650,{passive:true});homeTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
 <script>
 
