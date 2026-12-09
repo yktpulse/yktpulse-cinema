@@ -105,7 +105,7 @@ try {
   const featuredCapernaum = homepageCard.locator("#recommendationsGrid .movie").filter({ hasText: "Капернаум" }).first();
   await featuredCapernaum.waitFor({ timeout: 20000 });
   await featuredCapernaum.tap();
-  await homepageCard.waitForURL(/title\\.html\\?type=movie&id=517814/, { timeout: 25000 });
+  await homepageCard.waitForURL(/title\\.html\\?type=movie&id=517814/, { timeout: 25000, waitUntil: "commit" });
   await homepageCard.locator("#watchHubPrompt").waitFor();
   await homepageCard.waitForFunction(() => {
     const frame = document.querySelector("iframe[title='YKTPULSE source runtime']");
