@@ -156,6 +156,20 @@
         onlineModFingerprint = fingerprint;
         onlineModItems = nodes;
         choiceMode = 'online';
+        // If Online Mod returns exactly one usable result, select it automatically.
+        // This keeps the advertised one-tap/automatic flow and avoids leaving
+        // mobile users waiting on a choice screen containing a single item.
+        if (nodes.length === 1) {
+            var jq = window.jQuery || window.$;
+            if (jq) jq(nodes[0]).trigger('hover:enter');
+            else {
+                var selectEvent = document.createEvent('Event');
+                selectEvent.initEvent('hover:enter', true, true);
+                nodes[0].dispatchEvent(selectEvent);
+            }
+            choiceMode = 'select';
+            return;
+        }
         send('YKT_LAMPA_CHOICES', {
             title: 'Выберите видео',
             items: items
