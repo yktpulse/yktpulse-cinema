@@ -725,4 +725,26 @@ main{max-width:none;width:100%;margin:0;padding:76px 0 0}
  .brand{display:inline-flex;align-items:center;gap:0}
  .brand i{display:block;margin-left:10px;font-style:normal}
 }
+
+/* Mobile layout correction: align hero content, fill poster background, compact nav. */
+@media(max-width:700px){
+ .nav{min-height:54px!important;padding:7px 16px!important;gap:8px!important}
+ .brand{font-size:20px!important;letter-spacing:1.6px!important;white-space:nowrap!important;flex-wrap:nowrap!important;line-height:1!important}
+ .brand i{display:inline!important;flex-basis:auto!important;margin:0 0 0 7px!important;font-size:7px!important;letter-spacing:2px!important;white-space:nowrap!important}
+ .navlinks{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;white-space:nowrap!important;gap:10px!important;font-size:9px!important;line-height:1!important}
+ .navlinks a{white-space:nowrap!important}
+ .search-hero{height:calc(100svh - 76px)!important;min-height:650px!important;justify-content:flex-start!important;align-items:flex-start!important;padding:calc(env(safe-area-inset-top,0px) + 116px) 20px 46px!important}
+ .search-hero .welcome-copy{margin:0 auto!important;width:100%!important;max-width:560px!important}
+ .search-hero .eyebrow{margin-bottom:0!important}
+ .search-hero h1{margin:17px 0 17px!important}
+ .search-hero p{margin:0 auto!important}
+ .search-hero .hero-search{margin:25px auto 0!important}
+ .search-hero .hero-poster-wall{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:scale(1.02)!important;transform-origin:center!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;opacity:.72!important;mask-image:none!important;-webkit-mask-image:none!important}
+ .search-hero .hero-poster-column{height:145%!important;min-height:100%!important;gap:7px!important}
+ .search-hero .hero-poster-column img{flex:0 0 auto!important;width:100%!important;aspect-ratio:2/3!important}
+ .search-hero .hero-poster-column:nth-child(even){margin-top:-70px!important}
+ .search-hero .hero-poster-shade{background:linear-gradient(180deg,rgba(4,10,19,.48),rgba(4,10,19,.57) 48%,rgba(4,10,19,.76))!important}
+ .quicknav{margin:14px 0 0!important;padding:0 16px!important;gap:9px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+ .quicknav a{min-height:46px!important;padding:0 15px!important;white-space:nowrap!important;flex:none!important}
+}
 </style>
