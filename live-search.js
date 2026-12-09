@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3';
+const API='https://yktpulse-cinema.vercel.app/api/3';
 const input=document.getElementById('search'),panel=document.getElementById('liveResults'),modal=document.getElementById('modal'),detail=document.getElementById('detail');
 if(!input||!panel||!modal||!detail)return;
 let timer,seq=0,activeController=null;const resultCache=new Map();
@@ -11,7 +11,7 @@ if(heroPlatforms){
  heroPlatforms.innerHTML=platformSites.map(([name,domain])=>'<a class="platform-link" href="https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+(input.value.trim()||'фильмы сериалы смотреть'))+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join('');
  heroPlatforms.addEventListener('click',e=>{const link=e.target.closest('a.platform-link');if(!link)return;const pair=platformSites.find(([name])=>link.textContent.includes(name));if(pair)link.href='https://www.google.com/search?q='+encodeURIComponent('site:'+pair[1]+' '+(input.value.trim()||'фильмы сериалы смотреть'));});
 }
-const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
+const IMAGE_PROXY='https://yktpulse-cinema.vercel.app/api/image/t/p';
 const img=p=>p?IMAGE_PROXY+'/w185'+p:'';
 function attachPosterFallback(image,path){const candidates=[IMAGE_PROXY+'/w342'+path,IMAGE_PROXY+'/original'+path,'https://image.tmdb.org/t/p/w342'+path];let index=0;image.onerror=()=>{if(index<candidates.length){image.src=candidates[index++];return}const fallback=document.createElement('span');fallback.className='live-poster-fallback';fallback.textContent='Постер недоступен';image.replaceWith(fallback)}}
 const api=async (p,signal)=>{const r=await fetch(API+p,{signal});if(!r.ok){let msg='API_ERROR';try{const d=await r.json();msg=d.status_message||d.error||msg}catch{}throw Error(r.status===401?'TMDB_AUTH_ERROR':msg)}return r.json()};
