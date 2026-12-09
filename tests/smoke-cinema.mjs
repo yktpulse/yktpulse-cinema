@@ -160,7 +160,7 @@ try {
     const failed = /Источник не вернул видеопоток|Не удалось запустить поиск|Источник не поддерживает встроенное воспроизведение|Не удалось подготовить поиск/i.test(prompt);
     return !!choices || !!video || failed;
   }, null, { timeout: 60000 });
-  const pluginState = await pluginPage.evaluate(() => ({
+  let pluginState = await pluginPage.evaluate(() => ({
     prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
     choices: document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button").length,
     video: !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer")
@@ -176,13 +176,18 @@ try {
     const choice = pluginPage.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").first();
     if (!(await choice.count())) break;
     const previousPrompt = await pluginPage.locator("#watchHubPrompt").textContent();
+    const previousChoices = (await pluginPage.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").allTextContents()).join("|");
     await choice.click();
     try {
-      await pluginPage.waitForFunction(previous => {
+      await pluginPage.waitForFunction(({ previous, choices }) => {
         const prompt = document.querySelector("#watchHubPrompt")?.textContent || "";
+        const currentChoices = Array.from(document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])"))
+          .map(node => node.textContent.trim()).join("|");
         return !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer") ||
-          (prompt && prompt !== previous && !/Выберите видео|Выберите вариант/.test(prompt));
-      }, previousPrompt, { timeout: 30000 });
+          (currentChoices && currentChoices !== choices) ||
+          (prompt && prompt !== previous && !/Выберите видео|Выберите вариант/.test(prompt)) ||
+          /Источник не поддерживает|не удалось запустить|не вернул видеопоток/i.test(prompt);
+      }, { previous: previousPrompt, choices: previousChoices }, { timeout: 30000 });
     } catch {}
     pluginState = await pluginPage.evaluate(() => ({
       prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
