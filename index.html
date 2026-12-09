@@ -171,7 +171,7 @@ main{padding-top:28px}
 .hero-poster-shade{position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(90deg,#081523 0%,rgba(8,21,35,.98) 27%,rgba(8,21,35,.76) 48%,rgba(8,21,35,.08) 80%),linear-gradient(0deg,rgba(5,12,22,.55),transparent 40%)}
 .welcome-copy,.welcome-stat{z-index:2}.welcome-stat{align-self:center;justify-self:end;background:rgba(5,15,27,.76);border-color:#d6e9ff48}
 @keyframes poster-drift{from{transform:translateY(0)}to{transform:translateY(-28%)}}
-@media(prefers-reduced-motion:reduce){.hero-poster-column{animation:none}}
+
 @media(max-width:700px){.welcome{min-height:600px;grid-template-columns:1fr;align-content:start}.hero-poster-wall{top:auto;bottom:-17%;right:-9%;width:115%;height:62%;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;transform:rotate(-7deg);opacity:.88;mask-image:linear-gradient(180deg,transparent 0%,#000 28%,#000 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 28%,#000 100%)}.hero-poster-column{gap:7px}.hero-poster-column:nth-child(even){margin-top:-55px}.hero-poster-column img{border-radius:5px}.hero-poster-shade{background:linear-gradient(180deg,#081523 0%,rgba(8,21,35,.97) 34%,rgba(8,21,35,.4) 63%,rgba(5,12,22,.1) 100%)}.welcome-stat{justify-self:start;align-self:start;margin-top:8px}.hero-photo-credit{display:none}}
 
 
@@ -701,7 +701,7 @@ main{max-width:none;width:100%;margin:0;padding:76px 0 0}
  .quicknav a{white-space:nowrap;flex:none}
  .section{padding-inline:16px}
 }
-@media(prefers-reduced-motion:reduce){.search-hero .hero-poster-column{animation:none}}
+
 
 /* Mobile first-screen polish, Dec 2026 */
 @media(max-width:700px){
@@ -757,7 +757,7 @@ main{max-width:none;width:100%;margin:0;padding:76px 0 0}
  .search-hero p{margin:0 auto!important}
  .search-hero .hero-search{margin:22px auto 0!important}
  .search-hero .hero-poster-wall{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;transform-origin:center!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;opacity:.62!important;overflow:hidden!important}
- .search-hero .hero-poster-column{height:100%!important;min-height:0!important;animation:none!important;transform:none!important;will-change:auto!important;gap:7px!important}
+ .search-hero .hero-poster-column{height:auto!important;min-height:0!important;align-self:start!important;animation:poster-rise-mobile 34s linear infinite!important;animation-play-state:running!important;will-change:transform!important;gap:7px!important}
  .search-hero .hero-poster-column:nth-child(even){margin-top:0!important}
  .search-hero .hero-poster-column img{flex:0 0 auto!important;width:100%!important;aspect-ratio:2/3!important}
  .search-hero .hero-poster-shade{background:linear-gradient(180deg,rgba(4,10,19,.42),rgba(4,10,19,.54) 52%,rgba(4,10,19,.78))!important}
@@ -786,5 +786,5 @@ main{max-width:none;width:100%;margin:0;padding:76px 0 0}
  .quicknav a{min-height:46px!important;padding:8px 10px!important;border-radius:14px!important;background:rgba(17,34,54,.92)!important;border:1px solid rgba(95,139,174,.48)!important;box-shadow:0 5px 16px #0005!important;font-size:11px!important;line-height:1.18!important}
 }
 @keyframes poster-rise-mobile{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-@media(prefers-reduced-motion:reduce){@media(max-width:700px){.search-hero .hero-poster-column{animation:none!important}}}
+}
 </style>
