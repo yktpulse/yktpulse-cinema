@@ -10,11 +10,13 @@
     var originalTitle = params.get('originalTitle') || title;
     var year = params.get('year') || '';
     var poster = params.get('poster') || '';
+    var imdbId = params.get('imdbId') || '';
     var season = Number(params.get('season'));
     var episode = Number(params.get('episode'));
     var card = {
         id: Number(tmdb),
         source: 'tmdb',
+        imdb_id: imdbId,
         media_type: type,
         overview: params.get('overview') || '',
         vote_average: Number(params.get('rating')) || 0,
