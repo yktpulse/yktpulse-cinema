@@ -179,31 +179,40 @@
         publishOnlineModResults();
     }
 
-    function getModssComponent() {
+    function getLampaComponent(name) {
         var registry = window.Lampa && Lampa.Component;
         if (!registry) return null;
         try {
-            if (typeof registry.get === 'function') return registry.get('modss_online') || null;
-            if (registry.components && registry.components.modss_online) return registry.components.modss_online;
+            if (typeof registry.get === 'function') return registry.get(name) || null;
+            if (registry.components && registry.components[name]) return registry.components[name];
         } catch (error) {
-            console.warn('YKTPULSE: MODs component lookup failed', error);
+            console.warn('YKTPULSE: component lookup failed (' + name + ')', error);
         }
         return null;
     }
 
-    function getAvailableVideoPlugins() {
-        var manifestPlugins = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
-        var plugins = Array.isArray(manifestPlugins) ? manifestPlugins.filter(function (plugin) {
-            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
-        }) : [];
+    function getModssComponent() {
+        return getLampaComponent('modss_online');
+    }
 
-        // MOD's is not a Manifest plugin with onContextLaunch. It registers
-        // the modss_online Activity component and is opened through Activity.push().
-        // Expose it as a real search source only after that component is registered.
+    function getAvailableVideoPlugins() {
+        var manifestValue = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
+        // Online Mod 06.12.2026 registers one manifest object, not an array.
+        // Treating it as an array silently drops its only callable search source.
+        var manifestPlugins = Array.isArray(manifestValue)
+            ? manifestValue
+            : (manifestValue && typeof manifestValue === 'object' ? [manifestValue] : []);
+        var plugins = manifestPlugins.filter(function (plugin) {
+            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
+        });
+
+        // MOD's and Online Mod are different components. Keep MOD's available only
+        // when its component was really registered by its own extension.
         if (getModssComponent()) {
             plugins.unshift({
                 name: "MOD's · Онлайн-источники",
                 subtitle: 'Поиск через компонент modss_online',
+                component: 'modss_online',
                 __yktpulseModss: true
             });
         }
@@ -437,13 +446,14 @@
             }
 
             function invokePlugin() {
-                if (plugin.__yktpulseModss) {
-                    var activity = window.Lampa && Lampa.Activity;
+                var activity = window.Lampa && Lampa.Activity;
+                var displayTitle = card.title || card.name || title;
+                var original = card.original_title || card.original_name || originalTitle || displayTitle;
+
+                if (plugin.__yktpulseModss || plugin.component === 'modss_online') {
                     if (!activity || typeof activity.push !== 'function' || !getModssComponent()) {
                         throw new Error('Компонент дополнительного видеопоиска недоступен');
                     }
-                    var displayTitle = card.title || card.name || title;
-                    var original = card.original_title || card.original_name || originalTitle || displayTitle;
                     return activity.push({
                         url: '',
                         title: "MOD's · " + displayTitle,
@@ -455,6 +465,28 @@
                         page: 1
                     });
                 }
+
+                // Online Mod's onContextLauch() first performs IP/host probes.
+                // Those probes can stall indefinitely on restricted mobile networks.
+                // The plugin has already registered its online_mod Activity component;
+                // open that component directly and let its own search flow run without
+                // the unrelated pre-flight IP checks.
+                if (plugin.component === 'online_mod' && getLampaComponent('online_mod')) {
+                    if (!activity || typeof activity.push !== 'function') {
+                        throw new Error('Компонент Online Mod недоступен в текущей сессии');
+                    }
+                    return activity.push({
+                        url: '',
+                        title: String(plugin.name || 'Online Mod'),
+                        component: 'online_mod',
+                        search: displayTitle,
+                        search_one: displayTitle,
+                        search_two: original,
+                        movie: card,
+                        page: 1
+                    });
+                }
+
                 var launch = plugin.onContextLauch || plugin.onContextLaunch;
                 if (typeof launch !== 'function') throw new Error('У источника отсутствует функция запуска поиска');
                 return launch.call(plugin, card);
