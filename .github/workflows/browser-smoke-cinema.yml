@@ -24,9 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Playwright Chromium
+      - name: Install Playwright Chromium and WebKit
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Test live search images, title poster and actual video playback
         run: node tests/smoke-cinema.mjs
+      - name: Test Online Mod on mobile WebKit (Safari engine)
+        run: node tests/safari-online-mod.mjs
