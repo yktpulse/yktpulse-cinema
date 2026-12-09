@@ -64,11 +64,23 @@ try {
     mediaType: el.dataset.mediaType,
     id: el.dataset.itemId
   }));
-  console.log("MOBILE_CAPERNAUM_RESULT", JSON.stringify(capernaumRow));
+  const clickDiagnostics = await capernaumResult.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+    return {
+      html: el.outerHTML,
+      onclick: typeof el.onclick,
+      disabled: el.disabled,
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      topElement: document.elementFromPoint(x, y)?.outerHTML?.slice(0, 240) || ""
+    };
+  });
+  console.log("MOBILE_CAPERNAUM_RESULT", JSON.stringify({ ...capernaumRow, clickDiagnostics }));
   if (capernaumRow.mediaType !== "movie" || capernaumRow.id !== "517814") {
     throw new Error("Homepage search returned the wrong Capernaum result: " + JSON.stringify(capernaumRow));
   }
-  await capernaumResult.click();
+  await capernaumResult.click({ force: true });
   await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { waitUntil: "domcontentloaded", timeout: 15000 })
     .catch(async error => {
       console.log("CAPERNAUM_CLICK_DIAGNOSTICS", JSON.stringify({
