@@ -5,10 +5,6 @@
       "destination": "/api/proxy?path=health"
     },
     {
-      "source": "/api/image/:path*",
-      "destination": "/api/proxy?path=image/:path*"
-    },
-    {
       "source": "/api/3/:path*",
       "destination": "/api/proxy?path=3/:path*"
     }
