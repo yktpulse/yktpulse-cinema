@@ -124,7 +124,7 @@ try {
     await capernaum.waitForFunction(() => {
       const value = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
       return value && !["Подготовка источника", "Поиск выполняется", "Поиск запущен"].includes(value);
-    }, { timeout: 55000 });
+    }, null, { timeout: 55000 });
     console.log("CAPERNAUM_PROVIDER_LAUNCH_SETTLED", await capernaum.locator("#watchHubPrompt").textContent());
   }
 
