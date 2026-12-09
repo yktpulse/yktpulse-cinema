@@ -31,6 +31,8 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Test live search images, title poster and actual video playback
         run: node tests/smoke-cinema.mjs
+      - name: Test Capernaum playback on mobile WebKit and desktop Chromium
+        run: node tests/capernaum-playback.mjs
       - name: Test Online Mod on mobile WebKit (Safari engine)
         run: node tests/safari-online-mod.mjs
       - name: Test Online Mod on desktop Chromium
