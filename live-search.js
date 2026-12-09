@@ -50,7 +50,15 @@ async function search(q,n,controller){
  const timeout=setTimeout(()=>controller.abort(),9000);
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
-  const responses=await Promise.all([...new Set(terms)].map(term=>api('/search/multi?'+params(term),controller.signal)));
+  const uniqueTerms=[...new Set(terms)],responses=[];
+  // Fast path: one request for the exact query. Alternate keyboard layouts
+  // and title aliases are queried only when the primary search has no hits.
+  responses.push(await api('/search/multi?'+params(uniqueTerms[0]),controller.signal));
+  const hasPrimaryHits=(responses[0]?.results||[]).some(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path));
+  if(!hasPrimaryHits&&uniqueTerms.length>1){
+   const fallback=await Promise.all(uniqueTerms.slice(1).map(term=>api('/search/multi?'+params(term),controller.signal)));
+   responses.push(...fallback);
+  }
   if(n!==seq)return;
   resultCache.set(cacheKey,{time:Date.now(),data:responses});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
   renderSearchResults(responses,q,n);
