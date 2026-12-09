@@ -22,7 +22,7 @@ document.getElementById('close')?.addEventListener('click',close);modal.addEvent
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.remove('open');close()}});
 function addRow(x){
  const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=img(isPerson?x.profile_path:x.poster_path),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
- const b=document.createElement('button');b.type='button';b.className='live-result';b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
+ const b=document.createElement('button');b.type='button';b.className='live-result';b.dataset.mediaType=x.media_type||'';b.dataset.itemId=String(x.id||'');b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
  b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div class="live-poster-fallback">Нет постера</div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';if(poster){const image=b.querySelector('img');attachPosterFallback(image,isPerson?x.profile_path:x.poster_path)}
  b.onclick=()=>isPerson?openPerson(x).catch(()=>msg('Не удалось загрузить фильмографию. Попробуй ещё раз.')):openTitle(x).catch(()=>msg('Не удалось загрузить карточку. Попробуй ещё раз.'));
  panel.appendChild(b)
