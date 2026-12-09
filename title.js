@@ -72,8 +72,10 @@ async function loadRussianReviews(type,id){
 }
 function people(items,role){if(!items?.length)return '';return '<div class="people">'+items.slice(0,18).map(p=>'<div class="person"><b>'+esc(p.name||p.original_name)+'</b><small>'+esc(role(p))+'</small></div>').join('')+'</div>'}
 async function loadCatalogFallback(){
- // Render the local, bundled catalogue immediately. Never leave a blank card
- // while waiting for a third-party metadata proxy that may be unreachable.
+ // Resolve Wikidata catalogue entries to the same TMDB identity used by live
+ // search BEFORE starting the player. Starting playback with a Wikidata Q-id
+ // leaves the source runtime without a TMDB id; the old global start guard then
+ // prevented the corrected TMDB search from ever starting.
  const response=await fetch('./data/catalog.json',{cache:'force-cache'});
  if(!response.ok)throw Error('Локальный каталог временно недоступен');
  const data=await response.json(),all=[...(data.movies||[]),...(data.series||[])];
@@ -81,30 +83,32 @@ async function loadCatalogFallback(){
  if(!item)throw Error('Запись не найдена в каталоге');
  renderFallback(item);
  const media=item.media_type==='tv'?'tv':'movie';
- // Enrichment is optional and happens only after the usable local card is visible.
- (async()=>{
-  let match=null;
-  if(item.imdb_id){
-   try{
-    const found=await api('/find/'+encodeURIComponent(item.imdb_id)+'?'+new URLSearchParams({external_source:'imdb_id'}));
-    match=(media==='tv'?found.tv_results:found.movie_results)?.[0]||null;
-   }catch(e){}
-  }
-  if(!match){
-   const cleanTitle=String(item.title||'').replace(/\\s*\\((?:фильм|сериал)\\)\\s*$/i,'').trim();
-   try{
-    const params=new URLSearchParams({query:cleanTitle,language:'ru-RU',include_adult:'false',page:'1'});
-    const results=await api('/search/multi?'+params);
-    const normalize=v=>String(v||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
-    const candidates=(results.results||[]).filter(x=>x.media_type===media&&normalize(x.title||x.name)===normalize(cleanTitle));
-    match=candidates.sort((a,b)=>Math.abs(Number(year(a)||item.year)-Number(item.year||year(a)||0))-Math.abs(Number(year(b)||item.year)-Number(item.year||year(b)||0)))[0]||null;
-   }catch(e){}
-  }
-  if(match){
-   history.replaceState(null,'','?type='+media+'&id='+match.id);
-   try{await loadTitle(media,match.id,item)}catch(e){/* keep the already rendered local card */}
-  }
- })();
+ let match=null;
+ if(item.imdb_id){
+  try{
+   const found=await api('/find/'+encodeURIComponent(item.imdb_id)+'?'+new URLSearchParams({external_source:'imdb_id'}));
+   const candidates=media==='tv'?(found.tv_results||[]):(found.movie_results||[]);
+   match=candidates.sort((a,b)=>Math.abs(Number(year(a)||item.year)-Number(item.year||year(a)||0))-Math.abs(Number(year(b)||item.year)-Number(item.year||year(b)||0)))[0]||null;
+  }catch(e){}
+ }
+ if(!match){
+  const cleanTitle=String(item.title||'').replace(/\\s*\\((?:фильм|сериал)(?:,\\s*\\d{4})?\\)\\s*$/i,'').trim();
+  try{
+   const params=new URLSearchParams({query:cleanTitle,language:'ru-RU',include_adult:'false',page:'1'});
+   const results=await api('/search/multi?'+params);
+   const normalize=v=>String(v||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+   const candidates=(results.results||[]).filter(x=>x.media_type===media&&normalize(x.title||x.name)===normalize(cleanTitle));
+   match=candidates.sort((a,b)=>Math.abs(Number(year(a)||item.year)-Number(item.year||year(a)||0))-Math.abs(Number(year(b)||item.year)-Number(item.year||year(b)||0)))[0]||null;
+  }catch(e){}
+ }
+ if(match){
+  history.replaceState(null,'','?type='+media+'&id='+match.id);
+  await loadTitle(media,match.id,item);
+  return;
+ }
+ // No TMDB match: keep the local card and still allow the local/provider search
+ // to run once with its best available title and year.
+ setupInlinePlayer(null,item.title,media,item.year,item.title,'');
 }
 function renderFallback(x){
  const type=x.media_type==='tv'?'tv':'movie',title=x.title||'Без названия',releaseYear=x.year||'',poster=x.poster||'';
@@ -112,7 +116,8 @@ function renderFallback(x){
  root.className='';
  root.innerHTML='<section class="hero">'+(poster?'<img class="poster" loading="eager" fetchpriority="high" src="'+esc(poster)+'" data-poster-path="'+esc(x.poster_path||'')+'" alt="'+esc(title)+'" onerror="handleTitlePosterError(this)">':'')+'<div><div class="eyebrow">'+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ')+' · '+esc(releaseYear||'Год не указан')+'</div><h1>'+esc(title)+'</h1><div class="meta">'+(x.rating?'★ '+Number(x.rating).toFixed(1)+' / 10 · '+esc(x.rating_source||'Рейтинг'):'Рейтинг не указан')+'</div><p class="overview">'+esc(x.overview||'Описание отсутствует.')+'</p><div class="facts">'+(x.genres||[]).map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div><div class="save-actions" id="saveActions" aria-label="Мои списки"></div></div></section>'+inlineWatchMarkup(title,releaseYear)+'<section class="block" id="trailerBlock"><h2>Трейлер</h2><p class="block-sub">Официальный трейлер, если он доступен</p><div id="trailerContent"><p class="muted">Для этой записи пока ищем точную страницу TMDB. Поиск трейлера появится после сопоставления.</p></div></section><section class="block" id="creditsBlock"><h2>'+(type==='tv'?'Создатели и актёры':'Режиссёр и актёры')+'</h2>'+(x.directors?.length?'<h3>'+(type==='tv'?'Создатели':'Режиссёр')+'</h3>'+people(x.directors.map(name=>({name})),()=>'Создатель'):'')+(x.cast?.length?'<h3>В ролях</h3>'+people(x.cast.map(name=>({name})),()=>'Актёр'):'<p class="muted">Сведения о съёмочной группе пока не найдены.</p>')+'</section>'+criticsAwardsMarkup(title,releaseYear,x.imdb_id||'',type)+'<p class="footnote">Основные сведения взяты из локального каталога. Когда TMDB найдёт точное совпадение, страница автоматически дополнится официальным трейлером, рейтингом, доступностью и расширенными данными. YKTPULSE не размещает видеозаписи на своём сервере.</p>';
  renderSaveButtons(item);
- setupInlinePlayer(null,title,type,releaseYear,title,x.tmdb_id||'');
+ // Player startup is deferred until the catalogue entry has been resolved to
+ // its canonical TMDB card (or the resolver has definitively failed).
  loadAwards(title,releaseYear,x.imdb_id||'');
 }
 function inlineWatchMarkup(title,y){
