@@ -19,7 +19,7 @@ function sameLampaContext(a,b){return !!a&&!!b&&String(a.tmdbId||'')===String(b.
 function sendLampa(type,payload){if(!lampaFrame||!lampaFrame.contentWindow)return;try{lampaFrame.contentWindow.postMessage({yktpulse:true,type:type,payload:payload||{}},LAMPA_ORIGIN)}catch(e){}}
 function playerContent(){return $('watchHubFrame')?.querySelector('.ykt-player-content')||null}
 function clearLampaLaunchTimer(){if(lampaLaunchTimer){clearTimeout(lampaLaunchTimer);lampaLaunchTimer=null}}
-function armLampaLaunchTimer(){clearLampaLaunchTimer();lampaLaunchTimer=setTimeout(()=>{lampaLaunchTimer=null;const content=playerContent(),prompt=$('watchHubPrompt'),caption=$('watchHubCaption');if(prompt)prompt.textContent='Источник не вернул видеопоток';if(caption)caption.textContent='Поиск завершился без прямой ссылки на видео. Источник не передал поток.';if(content)content.innerHTML='<p class="ykt-lampa-message">Источник не предоставил воспроизводимый видеопоток за 45 секунд. Попробуй другой доступный источник.</p>';sendLampa('YKT_LAMPA_RESET',{})},45000)}
+function armLampaLaunchTimer(){clearLampaLaunchTimer();lampaLaunchTimer=setTimeout(()=>{lampaLaunchTimer=null;const content=playerContent(),prompt=$('watchHubPrompt'),caption=$('watchHubCaption');if(prompt)prompt.textContent='Источник не вернул видеопоток';if(caption)caption.textContent='Поиск завершился без прямой ссылки на видео. Источник не передал поток.';if(content)content.innerHTML='<p class="ykt-lampa-message">Источник не предоставил воспроизводимый видеопоток за 30 секунд. Попробуй другой доступный источник.</p>';sendLampa('YKT_LAMPA_RESET',{})},30000)}
 function showLampaChoices(payload){
  const content=playerContent();if(!content)return;
  const items=Array.isArray(payload.items)?payload.items:[];
@@ -121,7 +121,7 @@ function ensureLampa(context){
  frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=26&yktpulse_build=20261209v3';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
- lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 45 секунд. Обнови страницу и повтори попытку.'))}},45000);
+ lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 25 секунд. Можно повторить подключение.'))}},25000);
  document.body.appendChild(frame);
  return lampaReadyPromise;
 }
