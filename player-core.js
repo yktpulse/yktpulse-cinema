@@ -65,6 +65,7 @@ function handleLampaMessage(event){
   return;
  }
  if(message.type==='YKT_LAMPA_NATIVE_PLAY'){
+  clearLampaLaunchTimer();
   hideLampaRuntime();
   const prompt=$('watchHubPrompt'),caption=$('watchHubCaption');
   if(prompt)prompt.textContent='Источник не поддерживает встроенное воспроизведение';
@@ -81,8 +82,8 @@ function handleLampaMessage(event){
   if(caption)caption.textContent='Подготавливаем встроенный плеер YKTPULSE…';
   const stream={title:payload.title||'Видео',url:payload.url,type:payload.type||'auto',quality:payload.quality||'',subtitles:Array.isArray(payload.subtitles)?payload.subtitles:[]};
   playStreamInto(content,stream).then(()=>{
-   if(prompt)prompt.textContent='Воспроизведение';
-   if(caption)caption.textContent='Источник: '+String(payload.title||'видеопоток');
+   if(prompt)prompt.textContent='Поток готов';
+   if(caption)caption.textContent='Источник: '+String(payload.title||'видеопоток')+'. Нажми ▶ в плеере, чтобы начать просмотр.';
   }).catch(error=>{
    if(prompt)prompt.textContent='Не удалось запустить видеопоток';
    if(caption)caption.textContent=error.message||'Проверь доступность источника.';
@@ -239,8 +240,8 @@ function stop(){
 function detectType(stream){
  if(stream.type==='hls'||stream.type==='mp4'||stream.type==='embed')return stream.type;
  const url=String(stream.url||'');
- if(/\\.m3u8(?:$|[?#])/i.test(url))return 'hls';
- if(/\\.mp4(?:$|[?#])/i.test(url))return 'mp4';
+ if(/\.m3u8(?:$|[?#])/i.test(url))return 'hls';
+ if(/\.mp4(?:$|[?#])/i.test(url))return 'mp4';
  return 'auto';
 }
 async function playStreamInto(content,stream){
