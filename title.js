@@ -1,7 +1,7 @@
 (()=>{'use strict';
-const API='https://yktpulse-tmdb.sakhagorniy.workers.dev/3',q=new URLSearchParams(location.search),root=document.getElementById('content');
+const API='https://yktpulse-cinema.vercel.app/api/3',q=new URLSearchParams(location.search),root=document.getElementById('content');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IMAGE_PROXY='https://yktpulse-tmdb.sakhagorniy.workers.dev/image/t/p';
+const IMAGE_PROXY='https://yktpulse-cinema.vercel.app/api/image/t/p';
 const img=p=>p?IMAGE_PROXY+'/w500'+p:'';
 
 function handleTitlePosterError(image){
