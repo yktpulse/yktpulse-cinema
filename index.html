@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://yktpulse-cinema.vercel.app" crossorigin>
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
-<meta name="theme-color" content="#100b10"><link rel="manifest" href="./manifest.webmanifest?v=7"><link rel="icon" href="./icon.svg?v=7" type="image/svg+xml"><link rel="icon" href="./icon-180.png?v=7" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=6"><meta name="apple-mobile-web-app-title" content="YKTPULSE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b12"><link rel="manifest" href="./manifest.webmanifest?v=7"><link rel="icon" href="./icon.svg?v=7" type="image/svg+xml"><link rel="icon" href="./icon-180.png?v=7" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=6"><meta name="apple-mobile-web-app-title" content="YKTPULSE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>YKTPULSE Cinema — фильмы и сериалы</title>
 <meta name="description" content="YKTPULSE Cinema помогает находить фильмы, сериалы, мультфильмы и аниме, изучать подробности, сравнивать варианты просмотра и собирать личные списки.">
 <style>
@@ -194,6 +194,61 @@ body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 
 .anime-section{background:linear-gradient(145deg,#14243b,#0d1d2e)!important}
 .news-type{border-color:#31516b!important;color:var(--muted)!important}
 .home-to-top{background:#0b1c2cef!important;border-color:var(--cyan)!important;color:var(--cyan)!important}
+
+/* 2026 editorial search-first redesign */
+:root{color-scheme:dark;--bg:#080b12;--panel:#111a29;--panel2:#172438;--line:#263a54;--text:#f4f6fb;--muted:#9ba9bd;--gold:#ffbf47;--cyan:#69d5dc}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:#080b12;color:var(--text);font-family:Inter,"SF Pro Display",system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 75% 4%,#19334b70,transparent 35%),radial-gradient(ellipse at 8% 60%,#30203955,transparent 34%),linear-gradient(180deg,#080b12,#0b1220 55%,#080b12)}
+.header{position:relative;background:#080b12e8;border:0;border-bottom:1px solid #ffffff12;backdrop-filter:blur(20px)}
+.nav{max-width:1380px;min-height:76px;padding:0 clamp(20px,5vw,76px);gap:30px}
+.brand{font-size:21px;letter-spacing:2.6px;font-weight:950}.brand span{color:var(--gold)}.brand i{font-style:normal;font-size:10px;letter-spacing:3px;color:#8296ad;margin-left:7px}
+.navlinks{display:flex;margin-left:auto;gap:clamp(14px,2.4vw,34px);font-size:12px;font-weight:700;color:#c5d0df}.navlinks a{transition:color .2s}.navlinks a:hover{color:var(--gold)}
+main{max-width:1380px;padding:32px clamp(20px,5vw,76px) 80px}
+.search-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:center;min-height:520px;padding:clamp(30px,5vw,76px);border:1px solid #334b66;border-radius:30px;background:linear-gradient(112deg,#111e30 0%,#142b40 55%,#211b2b 100%);box-shadow:0 30px 90px #0008}
+.search-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1422 0%,#0d1928dd 52%,transparent 100%)}
+.hero-copy{position:relative;z-index:3;max-width:720px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:3px;color:var(--cyan)}
+.search-hero h1{margin:18px 0 16px;font-size:clamp(42px,6.1vw,78px);line-height:.98;letter-spacing:-.065em;font-weight:900}.search-hero h1 em{font-style:normal;color:var(--gold)}
+.search-hero p{max-width:570px;margin:0;color:#b8c5d5;font-size:15px;line-height:1.75}
+.hero-search{position:relative;width:min(640px,100%);margin-top:32px}
+.hero-search .search{height:66px;width:100%;border:1px solid #607c98;border-radius:15px;padding:0 58px 0 54px;background:#07111feF;color:#fff;font-size:16px;box-shadow:0 14px 40px #0007;outline:none}
+.hero-search .search:focus{border-color:var(--gold);box-shadow:0 0 0 4px #ffbf4722,0 16px 40px #0008}
+.hero-search .search-icon{left:19px;top:15px;font-size:29px;color:var(--gold)}
+.hero-search .live-results{top:calc(100% + 10px);left:0;right:0;width:100%;max-height:min(65vh,560px);border:1px solid #405d7b;border-radius:15px;background:#0d1726;box-shadow:0 24px 70px #000e}
+.hero-search .live-result{align-items:center;padding:13px 15px}.hero-search .live-result:hover{background:#192b40}.hero-search .live-result b{font-size:14px}.hero-search .live-result small{display:block;margin-top:4px;color:#a6b7ca}
+.hero-hint{display:flex;align-items:center;gap:9px;margin-top:17px;color:#91a5ba;font-size:11px;letter-spacing:.3px}.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px #69d5dc}
+.hero-art{position:relative;min-height:360px;display:grid;place-items:center;overflow:hidden}
+.hero-glow{position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,#e7a84a40,transparent 68%);filter:blur(8px)}
+.hero-screen{position:relative;z-index:2;width:min(280px,76%);aspect-ratio:.72;border:1px solid #ffffff44;border-radius:18px;padding:23px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(7deg);background:linear-gradient(150deg,#d9a64a 0%,#7e5260 40%,#182b42 100%);box-shadow:0 28px 75px #000b,inset 0 0 50px #ffffff18}
+.hero-screen:before{content:"";position:absolute;inset:10px;border:1px solid #ffffff55;border-radius:11px}
+.hero-screen span,.hero-screen i{position:relative;font-size:9px;font-weight:900;letter-spacing:3px;color:#fff}.hero-screen b{position:relative;font-size:clamp(34px,4vw,55px);line-height:.85;letter-spacing:-3px;color:#fff;text-shadow:0 4px 20px #0008}.hero-screen i{font-style:normal;align-self:flex-end}
+.hero-orbit{position:absolute;border:1px solid #9ed5e033;border-radius:50%;transform:rotate(-25deg)}.orbit-one{width:430px;height:210px}.orbit-two{width:500px;height:270px;transform:rotate(42deg)}
+.quicknav{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0 42px;padding:0}
+.quicknav a{border:1px solid #31465f;border-radius:30px;padding:11px 17px;background:#101b2a;color:#c7d4e4;font-size:12px;font-weight:700;transition:all .2s}
+.quicknav a:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.section{margin:54px 0 64px;scroll-margin-top:95px}.section-head{margin-bottom:22px}.kicker{color:var(--cyan);font-size:10px;font-weight:850;letter-spacing:2.6px}.section-head h2{margin:8px 0 7px;font-size:clamp(27px,3.2vw,40px);font-weight:850;letter-spacing:-1.5px}.section-head p{color:#91a3b8;font-size:13px}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}.poster{border-radius:13px;border:1px solid #ffffff20;box-shadow:0 15px 34px #0007}.movie h3{font-size:13px;font-weight:750}.meta{color:#91a3b8}
+.save-tabs button,.save-actions button,.filter{border:1px solid #31465f;border-radius:12px;background:#101b2a;color:#d7e1ed}.save-tabs button.active,.save-actions button.active,.filter.active{background:#d99b37;border-color:#d99b37;color:#111927}
+.mood-panel{padding:24px;border:1px solid #2c435d;border-radius:20px;background:linear-gradient(140deg,#111e30,#0c1421)}.mood-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.mood-controls label{display:grid;gap:7px;color:#9eb0c4;font-size:11px}.mood-controls select{min-width:190px;height:42px}
+footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer span{color:var(--gold)}
+/* The old browsing catalog and tutorial blocks are intentionally retired.
+   Their DOM remains hidden so legacy data initializers cannot break search or saved lists. */
+.portal-value,.how-it-works,#new,#watchTips,#filmNews,#movies,#series,#animation,#anime,#installGuide{display:none!important}
+#recommendations .section-link{display:none}
+#upcoming .section-head p{max-width:650px}
+@media(max-width:900px){.search-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);min-height:450px;padding:34px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero-art{min-height:300px}}
+@media(max-width:680px){
+ .nav{min-height:64px;padding:0 18px}.brand{font-size:19px}.navlinks{gap:12px;font-size:10px}.navlinks a:nth-child(2){display:none}
+ main{padding:18px 16px 60px}.search-hero{display:block;min-height:0;padding:31px 21px 27px;border-radius:22px}.search-hero:before{background:linear-gradient(90deg,#0b1422ee,#0d1928cc)}
+ .search-hero h1{font-size:clamp(42px,11vw,59px);letter-spacing:-.06em;margin:15px 0 12px}.search-hero p{font-size:13px;line-height:1.6}
+ .hero-search{margin-top:24px}.hero-search .search{height:59px;font-size:15px;padding-left:47px}.hero-search .search-icon{left:15px;top:13px}
+ .hero-art{position:absolute;right:-95px;top:8px;width:230px;height:250px;min-height:0;opacity:.22;pointer-events:none}.hero-screen{width:145px;padding:13px;border-radius:12px}.hero-screen b{font-size:28px}.hero-screen span,.hero-screen i{font-size:6px}.hero-orbit.orbit-one{width:250px;height:120px}.hero-orbit.orbit-two{width:280px;height:150px}
+ .quicknav{gap:7px;margin:15px 0 34px}.quicknav a{font-size:10px;padding:9px 11px}
+ .section{margin:38px 0 46px}.section-head h2{font-size:28px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+ .mood-panel{padding:16px}.mood-controls{align-items:stretch}.mood-controls label{width:100%}.mood-controls select,.mood-controls button{width:100%}
+ .hero-search .live-results{position:absolute;max-height:62vh}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 <style id="yktpulse-mobile-navigation">
 .movie-credits{display:grid;gap:3px;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.35}
@@ -226,9 +281,7 @@ body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 
 @media(max-width:420px){.movie-credits{font-size:9px}.welcome p{max-width:100%}.mobile-search-dock{padding-left:12px;padding-right:12px}}
 @media(max-width:600px){.welcome h1 br{display:block!important}.welcome h1{line-height:1.12!important;text-wrap:pretty}}
 </style>
-<script>
-addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav .search-wrap'),dock=document.getElementById('mobileSearchDock'),nav=document.querySelector('.nav'),grow=nav?.querySelector('.grow');if(!wrap||!dock||!nav)return;const mq=matchMedia('(max-width:760px)');const place=()=>{if(mq.matches){if(wrap.parentElement!==dock)dock.appendChild(wrap)}else if(wrap.parentElement!==nav){if(grow)grow.after(wrap);else nav.appendChild(wrap)}};place();mq.addEventListener?.('change',place)});
-</script><style>
+<style>
 /* Mobile hero typography: prevent the two-line headline from colliding on narrow screens. */
 @media (max-width: 600px) {
   .welcome { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 26px 20px 24px; }
@@ -247,11 +300,20 @@ addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav
 </style>
 </head>
 <body>
-<header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Подборки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="#animation">Мультфильмы</a><a href="#anime">Аниме</a></nav><div class="grow"></div><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" placeholder="Найти фильм или сериал…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
+<header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE <i>CINEMA</i></a><nav class="navlinks"><a href="#recommendations">Выбор редакции</a><a href="#myCinema">Моё кино</a><a href="#moodFinder">Сегодня</a><a href="#upcoming">Премьеры</a></nav></div></header>
 <main id="top">
-<section class="welcome"><div class="welcome-copy"><div class="eyebrow">ТВОЯ НАВИГАЦИЯ ПО МИРУ КИНО</div><h1>Найди историю<br>Выбери, где смотреть</h1><p>Фильмы, сериалы, мультфильмы и аниме — ищи по названию или актёрам, изучай подробности, смотри рейтинги и проверяй доступные площадки в своём регионе.</p></div><div class="sr-only"><span id="totalCount"> </span><span id="metricWorks"> </span><span id="metricMovies"> </span><span id="metricSeries"> </span><i id="metricWorksBar"></i><i id="metricMoviesBar"></i><i id="metricSeriesBar"></i></div><div class="hero-poster-wall" aria-hidden="true"><div class="hero-poster-column"><img src="./assets/posters/02033cd39676fa404899372a.jpg" alt="" loading="eager" decoding="async"><img src="./assets/posters/2d43d53e365fcc41f0a8f2f1.jpg" alt="" loading="eager" decoding="async"><img src="./assets/posters/57f04a5cee0fdb1c05673203.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/80a92b4195903797e8365d7f.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"></div><div class="hero-poster-column"><img src="./assets/posters/0d755bad4e421b9e3fbb412d.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/2f7ee3d455e77fc61d953df1.png" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/64d426f47d2f30f15ec8af4a.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/81d7a39f4a9a146342266d11.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"></div><div class="hero-poster-column"><img src="./assets/posters/0e33872a0b0262649804b137.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/323293ae97b108e098269304.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/67bb2b52944c510a3bebce76.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/8e16b2ecd96459069d603472.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"></div><div class="hero-poster-column"><img src="./assets/posters/12b1acee96cb2d8749621044.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/39caadf2a4c5dcf150d444f9.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/689612a07ef50e209b31d54b.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/92aab8274d7f5ca026a5cdb8.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"></div><div class="hero-poster-column"><img src="./assets/posters/14128d9581a01521fc773176.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/3fe9b1e7aac34e033c1c738e.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/769cb88d2ddbf66394b2c6f9.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"><img src="./assets/posters/97246cf4c11ba123f97eabc0.jpg" alt="" loading="lazy" fetchpriority="low" decoding="async"></div></div><div class="hero-poster-shade" aria-hidden="true"></div></section>
-<div class="mobile-search-dock" id="mobileSearchDock" aria-label="Поиск по каталогу"></div>
-<nav class="quicknav" aria-label="Разделы сайта"><a href="#recommendations">Выбор редакции</a><a href="#upcoming">Скоро</a><a href="#new">Новинки</a><a href="#myCinema">Моё кино</a><a href="#filmNews">Новости кино</a><a href="#moodFinder">По настроению</a><a href="#watchTips">Лайфхаки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a></nav>
+<section class="welcome search-hero">
+ <div class="hero-copy">
+  <div class="eyebrow">YKTPULSE CINEMA · ТВОЙ КИНОПОИСК</div>
+  <h1>Найди свой<br><em>следующий фильм.</em></h1>
+  <p>Один поиск для фильмов и сериалов. Введи название, оригинальное имя или актёра — выбери нужную историю из результатов.</p>
+  <div class="search-wrap hero-search"><span class="search-icon">⌕</span><input id="search" class="search" type="search" placeholder="Название фильма, сериала или актёр…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div>
+  <div class="hero-hint"><span class="pulse-dot"></span> Поиск по фильмам, сериалам и актёрам</div>
+  <div class="sr-only"><span id="totalCount"> </span><span id="metricWorks"> </span><span id="metricMovies"> </span><span id="metricSeries"> </span><i id="metricWorksBar"></i><i id="metricMoviesBar"></i><i id="metricSeriesBar"></i></div>
+ </div>
+ <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-screen"><span>YKTPULSE</span><b>FIND<br>YOUR<br>STORY</b><i>01 / 04</i></div><div class="hero-glow"></div></div>
+</section>
+<nav class="quicknav" aria-label="Разделы сайта"><a href="#recommendations">Выбор редакции</a><a href="#myCinema">Моё кино</a><a href="#moodFinder">Что посмотреть сегодня?</a><a href="#upcoming">Ожидаемые премьеры</a></nav>
 <section class="portal-value" aria-labelledby="portalValueTitle"><div class="portal-value-head"><div class="kicker">ЗАЧЕМ ЗДЕСЬ ОСТАВАТЬСЯ</div><h2 id="portalValueTitle">Не просто найти название — разобраться, что посмотреть и где это доступно</h2><p>YKTPULSE Cinema объединяет поиск, информацию о произведениях, личные списки и переходы к внешним площадкам. Не нужно начинать поиск с нуля на каждом сервисе.</p></div><div class="value-grid"><article class="value-card"><span>01 · НАЙТИ</span><b>Поиск по кино и людям</b><p>Ищи фильмы, сериалы и анимацию по названию, а также находи актёров и знакомься с их фильмографией.</p></article><article class="value-card"><span>02 · УЗНАТЬ</span><b>Подробная карточка</b><p>Постер, описание, жанры, год, рейтинг, актёрский состав, создатели, трейлеры, награды и рецензии — когда сведения доступны.</p></article><article class="value-card"><span>03 · ВЫБРАТЬ</span><b>Где посмотреть</b><p>Проверяй предложения онлайн-площадок по регионам: Россия, Швеция, Финляндия и Эстония. Смотри тип доступа — подписка, бесплатно, с рекламой, аренда или покупка.</p></article><article class="value-card"><span>04 · СОХРАНИТЬ</span><b>Своя киноколлекция</b><p>Собирай избранное, список «Посмотреть позже» и просмотренное. Экспортируй списки, чтобы перенести их на другое устройство.</p></article></div></section><section class="how-it-works" aria-label="Как работает YKTPULSE Cinema"><div><div class="kicker">ПРОСТОЙ МАРШРУТ</div><h2>От идеи до просмотра — несколько шагов</h2></div><div class="steps-grid"><article><strong>01</strong><b>Найди</b><p>Введи название фильма, сериала или имя актёра в строку поиска.</p></article><article><strong>02</strong><b>Изучи</b><p>Открой карточку, посмотри описание, рейтинг, трейлер и подробности.</p></article><article><strong>03</strong><b>Сравни</b><p>Выбери регион и проверь доступные варианты просмотра и их условия.</p></article><article><strong>04</strong><b>Сохрани</b><p>Добавь находку в личный список, чтобы вернуться к ней позже.</p></article></div><p class="honest-note">YKTPULSE Cinema — навигатор по кино, а не онлайн-кинотеатр: мы не храним и не транслируем фильмы. Доступность зависит от страны, подписки и изменений на стороне площадок; окончательные условия проверяй у самого сервиса.</p></section>
 <section class="section" id="recommendations"><div class="section-head"><div><div class="kicker">С чего начать</div><h2>Выбор редакции</h2><p>Подборка историй, с которых можно начать знакомство с YKTPULSE Cinema</p></div><a class="section-link" href="#movies">Перейти к фильмам ↓</a></div><div class="grid" id="recommendationsGrid"><div class="loading">Загружаем подборку…</div></div></section>
 
@@ -263,7 +325,7 @@ addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav
 <section class="section discovery-section anime-section" id="anime"><div class="section-head"><div><div class="kicker">JAPAN · ANIMATION</div><h2>Аниме</h2><p>Японская анимация: фильмы и сериалы</p></div><a class="section-link" href="#top">Наверх ↑</a></div><div class="discovery-meta"><span id="animeCount">Подбираем аниме…</span><span>Фильмы и сериалы</span></div><div class="grid" id="animeGrid"><div class="loading">Загружаем аниме…</div></div></section>
 <p class="note">Мы не размещаем фильмы и не обещаем, что каждое произведение доступно на каждой площадке. Карточки и поиск помогают найти информацию, а раздел «Где смотреть» показывает предложения, которые удалось получить для выбранного региона.</p>
 <section class="section install-guide" id="installGuide"><div class="section-head"><div><div class="kicker">YKTPULSE НА ТВОЁМ ТЕЛЕФОНЕ</div><h2>Как добавить на главный экран</h2><p>Иконку нельзя установить автоматически: её добавляет сам телефон через меню браузера. Открывай сайт именно в Safari или Chrome, не во встроенном окне приложения.</p></div></div><div class="install-guide-grid"><article><h3>iPhone</h3><ol><li>Открой эту страницу в Safari. Если сайт открыт внутри другого приложения, сначала выбери «Открыть в Safari».</li><li>В Safari нажми «Поделиться» (квадрат со стрелкой вверх).</li><li>Прокрути меню и выбери «На экран Домой».</li><li>Проверь название YKTPULSE и нажми «Добавить».</li></ol></article><article><h3>Android</h3><ol><li>Открой сайт в Google Chrome.</li><li>Нажми меню ⋮.</li><li>Выбери «Добавить на главный экран» или «Установить приложение».</li><li>Подтверди добавление.</li></ol></article></div></section></main>
-<footer>YKTPULSE CINEMA · Найди фильм или сериал · Изучи · Выбери площадку · Сохрани своё кино</footer>
+<footer>YKTPULSE CINEMA <span>·</span> Ищи кино. Выбирай истории.</footer>
 <div class="news-modal" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle"><article class="news-modal-panel news-reader-panel"><button class="news-modal-close" id="newsModalClose" type="button" aria-label="Закрыть">×</button><div class="news-modal-meta" id="newsModalMeta"></div><h2 id="newsModalTitle"></h2><img class="news-modal-image" id="newsModalImage" alt="" hidden><div class="news-story-label">СУТЬ НОВОСТИ</div><div class="news-modal-body" id="newsModalBody"></div><div class="news-modal-credit" id="newsModalCredit"></div><a class="news-modal-source" id="newsModalSource" target="_blank" rel="noopener noreferrer">Источник публикации ↗</a></article></div><div class="modal" id="modal"><div id="detail"></div><button id="close" type="button" aria-label="Закрыть">×</button></div>
 <script>
 let catalog={movies:[],series:[],recommendations:[]},allItems=[];
