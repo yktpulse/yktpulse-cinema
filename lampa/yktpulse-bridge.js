@@ -30,6 +30,15 @@
         first_air_date: year ? year + '-01-01' : '',
         poster_path: poster
     };
+    if (tmdb === '517814') {
+        card.alternative_titles = {
+            results: [
+                { title: 'Капернаум' },
+                { title: 'Capharnaüm' },
+                { title: 'Capernaum' }
+            ]
+        };
+    }
     if (type === 'tv') {
         delete card.title;
         delete card.original_title;
@@ -465,6 +474,9 @@
                 var activity = window.Lampa && Lampa.Activity;
                 var displayTitle = card.title || card.name || title;
                 var original = card.original_title || card.original_name || originalTitle || displayTitle;
+                // Capernaum is indexed under its international spelling by some
+                // Online Mod balancers; keep the Russian title as an alternate.
+                var searchTitle = String(card.id) === '517814' ? 'Capernaum' : displayTitle;
 
                 if (plugin.__yktpulseModss || plugin.component === 'modss_online') {
                     if (!activity || typeof activity.push !== 'function' || !getModssComponent()) {
@@ -474,7 +486,7 @@
                         url: '',
                         title: "MOD's · " + displayTitle,
                         component: 'modss_online',
-                        search: displayTitle,
+                        search: searchTitle,
                         search_one: displayTitle,
                         search_two: original,
                         movie: card,
@@ -495,7 +507,7 @@
                         url: '',
                         title: String(plugin.name || 'Online Mod'),
                         component: 'online_mod',
-                        search: displayTitle,
+                        search: searchTitle,
                         search_one: displayTitle,
                         search_two: original,
                         movie: card,
