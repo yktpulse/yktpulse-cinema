@@ -47,7 +47,7 @@ async function search(q,n,controller){
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
  msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
- const timeout=setTimeout(()=>controller.abort(),9000);
+ const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
   const uniqueTerms=[...new Set(terms)],responses=[];
@@ -64,7 +64,7 @@ async function search(q,n,controller){
   renderSearchResults(responses,q,n);
  }catch(e){
   if(n!==seq)return;
-  if(e.name==='AbortError')msg('Поиск не ответил за 9 секунд. Проверь соединение и попробуй ещё раз.');
+  if(e.name==='AbortError')msg('Поиск не ответил за 20 секунд. Проверь мобильное соединение и попробуй ещё раз.');
   else msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'));
  }finally{clearTimeout(timeout);if(activeController===controller)activeController=null}
 }
