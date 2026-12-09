@@ -83,6 +83,16 @@ async function loadCatalogFallback(){
  if(!item)throw Error('Запись не найдена в каталоге');
  renderFallback(item);
  const media=item.media_type==='tv'?'tv':'movie';
+ if(item.tmdb_id){
+  const canonicalId=String(item.tmdb_id);
+  try{
+   history.replaceState(null,'','?type='+media+'&id='+encodeURIComponent(canonicalId));
+   await loadTitle(media,canonicalId,item);
+  }catch(error){
+   setupInlinePlayer(null,item.title,media,item.year,item.original_title||item.title,canonicalId);
+  }
+  return;
+ }
  let match=null;
  if(item.imdb_id){
   try{
@@ -108,7 +118,7 @@ async function loadCatalogFallback(){
  }
  // No TMDB match: keep the local card and still allow the local/provider search
  // to run once with its best available title and year.
- setupInlinePlayer(null,item.title,media,item.year,item.title,'');
+ setupInlinePlayer(null,item.title,media,item.year,item.original_title||item.title,String(item.tmdb_id||''));
 }
 function renderFallback(x){
  const type=x.media_type==='tv'?'tv':'movie',title=x.title||'Без названия',releaseYear=x.year||'',poster=x.poster||'';
