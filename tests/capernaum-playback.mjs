@@ -27,6 +27,12 @@ async function testCapernaum(engine, label) {
     if (!/Капернаум/i.test(title || "")) {
       throw new Error(label + ": opened the wrong title: " + String(title));
     }
+    await page.waitForFunction(() => {
+      const frame = document.querySelector("iframe[title='YKTPULSE source runtime']");
+      if (!frame) return false;
+      try { return new URL(frame.src).searchParams.get("imdbId") === "tt8267604"; }
+      catch { return false; }
+    }, null, { timeout: 30000 });
 
     const launcher = page.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).first();
     await launcher.waitFor({ timeout: 60000 });
