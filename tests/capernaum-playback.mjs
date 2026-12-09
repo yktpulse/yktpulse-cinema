@@ -1,0 +1,78 @@
+import { chromium } from "playwright";
+import { webkit } from "playwright";
+
+const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
+const TMDB_ID = "517814";
+
+async function testCapernaum(engine, label) {
+  const browser = await engine.launch({ headless: true });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+    isMobile: label === "WEBKIT"
+  });
+  page.setDefaultTimeout(30000);
+
+  try {
+    await page.goto(BASE + "title.html?type=movie&id=" + TMDB_ID + "&ci=capernaum-playback-20261209", {
+      waitUntil: "domcontentloaded"
+    });
+    await page.locator("#watchHubPrompt").waitFor();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector("iframe[title='YKTPULSE source runtime']");
+      return !!frame && getComputedStyle(frame).visibility !== "hidden" &&
+        Number(getComputedStyle(frame).opacity) > 0;
+    }, null, { timeout: 60000 });
+
+    const title = await page.locator(".hero h1").textContent();
+    if (!/Капернаум/i.test(title || "")) {
+      throw new Error(label + ": opened the wrong title: " + String(title));
+    }
+
+    const launcher = page.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).first();
+    await launcher.waitFor({ timeout: 60000 });
+    await launcher.click();
+
+    const video = page.locator("#watchHubFrame video.ykt-player-video").first();
+    for (let step = 0; step < 4; step++) {
+      try {
+        await video.waitFor({ state: "attached", timeout: 20000 });
+        break;
+      } catch {
+        const choices = page.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])");
+        if (!(await choices.count())) break;
+        await choices.first().click();
+      }
+    }
+
+    await video.waitFor({ timeout: 60000 });
+    await video.evaluate(v => new Promise((resolve, reject) => {
+      if (v.readyState >= 1) return resolve();
+      v.addEventListener("loadedmetadata", resolve, { once: true });
+      v.addEventListener("error", () => reject(new Error("Video metadata failed: " + (v.error?.code || "unknown"))), { once: true });
+      setTimeout(() => reject(new Error("Video metadata timed out")), 45000);
+    }));
+
+    const playback = await video.evaluate(v => new Promise(resolve => {
+      const started = Date.now();
+      v.muted = true;
+      v.play().catch(() => {});
+      const poll = () => {
+        if (v.readyState >= 2 && v.currentTime > 0) {
+          resolve({ ok: true, currentTime: v.currentTime, readyState: v.readyState });
+        } else if (Date.now() - started > 45000) {
+          resolve({ ok: false, currentTime: v.currentTime, readyState: v.readyState, error: v.error?.code || null });
+        } else setTimeout(poll, 500);
+      };
+      poll();
+    }));
+
+    console.log(label + "_CAPERNAUM_PLAYBACK", JSON.stringify({ title: title.trim(), tmdbId: TMDB_ID, ...playback }));
+    if (!playback.ok) throw new Error(label + ": Capernaum video did not start: " + JSON.stringify(playback));
+  } finally {
+    await browser.close();
+  }
+}
+
+await testCapernaum(webkit, "WEBKIT");
+await testCapernaum(chromium, "CHROMIUM");
+console.log("CAPERNAUM_PLAYBACK_OK");
