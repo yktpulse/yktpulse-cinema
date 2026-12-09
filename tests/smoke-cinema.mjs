@@ -114,7 +114,7 @@ try {
   console.log("SEARCH_POSTER_OK", searchPosterResponse.status());
 
   await firstResult.click();
-  await page.waitForURL(/title\.html\?type=movie&id=961/);
+  await page.waitForURL(/title\.html\?type=movie&id=961/, { waitUntil: "domcontentloaded" });
   const poster = page.locator("img.poster");
   await poster.waitFor();
   await page.waitForFunction(() => {
