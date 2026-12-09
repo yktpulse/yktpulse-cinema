@@ -476,7 +476,7 @@
                 var original = card.original_title || card.original_name || originalTitle || displayTitle;
                 // Capernaum is indexed under its international spelling by some
                 // Online Mod balancers; keep the Russian title as an alternate.
-                var searchTitle = String(card.id) === '517814' ? 'Capernaum' : displayTitle;
+                var searchTitle = String(card.id) === '517814' ? 'Capharnaüm' : displayTitle;
 
                 if (plugin.__yktpulseModss || plugin.component === 'modss_online') {
                     if (!activity || typeof activity.push !== 'function' || !getModssComponent()) {
