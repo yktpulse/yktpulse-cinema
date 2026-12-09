@@ -24,6 +24,7 @@ function handleTitlePosterError(image){
  fallback.textContent=image.alt||'Постер временно недоступен';
  image.replaceWith(fallback);
 }
+window.handleTitlePosterError=handleTitlePosterError;
 const api=async p=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);try{const r=await fetch(API+p,{signal:controller.signal});if(!r.ok)throw Error('Ошибка загрузки данных ('+r.status+')');return await r.json()}catch(e){if(e.name==='AbortError')throw Error('Сервис отвечает слишком долго. Попробуй обновить страницу.');throw e}finally{clearTimeout(timer)}};
 const year=x=>(x.release_date||x.first_air_date||'').slice(0,4);
 const platformList=[['VK Видео','https://vk.com/video?q=','Поиск видеозаписей'],['YouTube','https://www.youtube.com/results?search_query=','Поиск видео'],['Rutube','https://rutube.ru/search/?query=','Поиск видео'],['Одноклассники Видео','https://ok.ru/video/search?st.query=','Поиск видео'],['Кинопоиск','https://www.kinopoisk.ru/index.php?kp_query=','Карточки и просмотр'],['Иви','https://www.ivi.ru/search/?q=','Каталог Иви'],['Okko','https://okko.tv/search?text=','Каталог Okko'],['Wink','https://wink.ru/search?query=','Каталог Wink'],['КИОН','https://kion.ru/search?query=','Каталог КИОН'],['START','https://start.ru/search?query=','Каталог START'],['PREMIER','https://premier.one/search?query=','Каталог PREMIER'],['Amediateka','https://amediateka.ru/search/?q=','Каталог Amediateka'],['Netflix','https://www.netflix.com/search?q=','Каталог Netflix']];
