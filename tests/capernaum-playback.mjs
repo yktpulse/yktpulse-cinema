@@ -44,7 +44,19 @@ async function testCapernaum(engine, label) {
       }
     }
 
-    await video.waitFor({ timeout: 60000 });
+    try {
+      await video.waitFor({ timeout: 60000 });
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
+        caption: document.querySelector("#watchHubCaption")?.textContent || "",
+        sourceOptions: document.querySelector("#watchHubMatches")?.innerText || "",
+        nativeChoices: Array.from(document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])")).map(x => x.innerText),
+        playerText: document.querySelector("#watchHubFrame")?.innerText || ""
+      }));
+      console.log(label + "_CAPERNAUM_DIAGNOSTICS", JSON.stringify(diagnostics));
+      throw error;
+    }
     await video.evaluate(v => new Promise((resolve, reject) => {
       if (v.readyState >= 1) return resolve();
       v.addEventListener("loadedmetadata", resolve, { once: true });
