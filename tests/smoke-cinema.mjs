@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
-const EXPECTED_BUILD = "20261209g";
+const EXPECTED_BUILD = "20261209h";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.setDefaultTimeout(30000);
@@ -113,6 +113,16 @@ try {
   }
   console.log("SEARCH_POSTER_OK", searchPosterResponse.status());
 
+  const generalRow = await firstResult.evaluate(el => ({
+    text: el.innerText,
+    mediaType: el.dataset.mediaType,
+    id: el.dataset.itemId,
+    href: el.getAttribute("href")
+  }));
+  console.log("DESKTOP_GENERAL_RESULT", JSON.stringify(generalRow));
+  if (generalRow.mediaType !== "movie" || generalRow.id !== "961") {
+    throw new Error("Desktop search returned the wrong The General result: " + JSON.stringify(generalRow));
+  }
   await firstResult.click();
   await page.waitForURL(/title\.html\?type=movie&id=961/, { waitUntil: "domcontentloaded" });
   const poster = page.locator("img.poster");
