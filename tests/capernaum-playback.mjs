@@ -34,35 +34,53 @@ async function testCapernaum(engine, label) {
       catch { return false; }
     }, null, { timeout: 30000 });
 
-    const launcher = page.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).first();
-    await launcher.waitFor({ timeout: 60000 });
-    await launcher.click();
+    const launchers = page.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" });
+    await launchers.first().waitFor({ timeout: 60000 });
+    const launcherCount = await launchers.count();
+    const launcherNames = await launchers.allTextContents();
+    console.log(label + "_CAPERNAUM_SOURCES", JSON.stringify({ launcherCount, launcherNames }));
 
     const video = page.locator("#watchHubFrame video.ykt-player-video").first();
-    for (let step = 0; step < 4; step++) {
-      try {
-        await video.waitFor({ state: "attached", timeout: 20000 });
-        break;
-      } catch {
+    let videoStarted = false;
+    for (let sourceIndex = 0; sourceIndex < Math.min(launcherCount, 8) && !videoStarted; sourceIndex++) {
+      const launcher = page.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).nth(sourceIndex);
+      await launcher.click();
+      const deadline = Date.now() + 35000;
+      while (Date.now() < deadline && !videoStarted) {
+        if (await video.count()) {
+          try {
+            await video.waitFor({ state: "attached", timeout: 1000 });
+            videoStarted = true;
+            break;
+          } catch {}
+        }
         const choices = page.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])");
-        if (!(await choices.count())) break;
-        await choices.first().click();
+        if (await choices.count()) {
+          await choices.first().click();
+          await page.waitForTimeout(1000);
+        } else {
+          await page.waitForTimeout(1000);
+        }
+      }
+      if (!videoStarted) {
+        const diagnostics = await page.evaluate(() => ({
+          prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
+          caption: document.querySelector("#watchHubCaption")?.textContent || "",
+          nativeChoices: Array.from(document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])")).map(x => x.innerText),
+          playerText: document.querySelector("#watchHubFrame")?.innerText || ""
+        }));
+        console.log(label + "_CAPERNAUM_SOURCE_" + (sourceIndex + 1), JSON.stringify(diagnostics));
       }
     }
-
-    try {
-      await video.waitFor({ timeout: 60000 });
-    } catch (error) {
+    if (!videoStarted) {
       const diagnostics = await page.evaluate(() => ({
         prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
         caption: document.querySelector("#watchHubCaption")?.textContent || "",
-        sourceOptions: document.querySelector("#watchHubMatches")?.innerText || "",
-        nativeChoices: Array.from(document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])")).map(x => x.innerText),
-        playerText: document.querySelector("#watchHubFrame")?.innerText || ""
+        sourceOptions: document.querySelector("#watchHubMatches")?.innerText || ""
       }));
-      console.log(label + "_CAPERNAUM_DIAGNOSTICS", JSON.stringify(diagnostics));
-      throw error;
+      throw new Error(label + ": none of the available sources returned a Capernaum video: " + JSON.stringify(diagnostics));
     }
+    await video.waitFor({ timeout: 15000 });
     await video.evaluate(v => new Promise((resolve, reject) => {
       if (v.readyState >= 1) return resolve();
       v.addEventListener("loadedmetadata", resolve, { once: true });
