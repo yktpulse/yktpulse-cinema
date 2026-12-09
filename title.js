@@ -182,6 +182,26 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
   else if(!status.managerReady)setStatus('Поиск временно недоступен','Не удалось подготовить дополнительные источники. Попробуй обновить страницу позже.');
   else setStatus('Источники не найдены','Пока нет доступных видеопотоков. Попробуй запустить дополнительный поиск.');
   if(publicErrors.length)caption.textContent+=' '+publicErrors.join(' · ');
+  if(status.timedOut||(!status.managerReady&&!status.loading)){
+   const retry=document.createElement('button');
+   retry.type='button';
+   retry.className='watch-hub-option watch-hub-retry';
+   retry.textContent='Повторить подключение источника →';
+   retry.addEventListener('click',async()=>{
+    retry.disabled=true;
+    retry.textContent='Подключаем источник…';
+    setStatus('Повторно подключаем источники…','Перезапускаем встроенный поиск. Отдельное приложение не откроется.');
+    try{
+     const retried=await window.YKTPULSEPlayer.refreshLampa(context);
+     renderSources({results:retried.results||[],errors:retried.errors||[],providersComplete:true,lampaStatus:retried.lampaStatus||{}});
+    }catch(error){
+     retry.disabled=false;
+     retry.textContent='Повторить подключение источника →';
+     setStatus('Источник пока недоступен',error.message||'Не удалось повторить подключение.');
+    }
+   });
+   matches.appendChild(retry);
+  }
  };
  const context={title,originalTitle,year:releaseYear,type:type==='tv'?'tv':'movie',tmdbId:tmdbId?String(tmdbId):'',poster};
  setStatus('Поиск источников…','Запускаем независимые проверки параллельно.');
