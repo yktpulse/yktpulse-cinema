@@ -154,7 +154,7 @@ async function setupInlinePlayer(data,title,type,releaseYear,originalTitle='',tm
    close.setAttribute('aria-label','Закрыть плеер');close.title='Закрыть плеер';
    close.addEventListener('click',()=>{setExpanded(false);window.YKTPULSEPlayer.stop();frame.hidden=true;prompt.textContent='Поиск завершён';caption.textContent='Чтобы повторить поиск, обнови карточку фильма.'});
    bar.append(name,expand,close);frame.prepend(bar);frame.hidden=false;
-   setStatus(isLauncher?'Поиск запущен':'Воспроизведение',isLauncher?'Ожидаем, пока источник вернёт варианты видео. Само воспроизведение начнётся только после получения потока.':'Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:''));
+   setStatus(isLauncher?'Поиск запущен':(stream.type==='embed'?'Источник открыт':'Поток готов'),isLauncher?'Ожидаем, пока источник вернёт варианты видео. Само воспроизведение начнётся только после получения потока.':'Источник: '+(stream.source||stream.title||'Видеопоток')+(stream.quality?' · '+stream.quality:'')+'. Нажми ▶ в плеере, чтобы начать просмотр.');
    frame.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){setStatus('Источник недоступен',error.message||'Не удалось запустить видеопоток.')}
  };
