@@ -148,6 +148,9 @@
         }
 
         function ensurePluginsInstalled() {
+            // Install the manifest capture adapter before loading any extension;
+            // otherwise later plugin manifests overwrite earlier ones.
+            if (!window.__yktpulseBridgeReady) return false;
             var manager = window.Lampa && Lampa.Plugins;
             if (!manager || typeof manager.get !== 'function' || typeof manager.add !== 'function') {
                 console.warn('YKTPULSE: Lampa plugin manager is not ready');
@@ -237,9 +240,10 @@
                 function attachIntegrations() {
                     if (bridgeStarted) return;
                     bridgeStarted = true;
-                    window.__yktpulseBridgeLoaded = true;
-                    ensurePluginsInstalled();
-                    putScript('./yktpulse-bridge.js?v=45', function () {
+                    window.__yktpulseBridgeLoaded = false;
+                    putScript('./yktpulse-bridge.js?v=46', function () {
+                        window.__yktpulseBridgeLoaded = true;
+                        ensurePluginsInstalled();
                         console.log('YKTPULSE: TMDB/player bridge loaded');
                     }, function () {
                         window.__yktpulseBridgeLoaded = false;
