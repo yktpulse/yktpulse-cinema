@@ -3,7 +3,28 @@
 const API='https://yktpulse-cinema.vercel.app/api/3';
 const input=document.getElementById('search'),panel=document.getElementById('liveResults'),modal=document.getElementById('modal'),detail=document.getElementById('detail');
 if(!input||!panel||!modal||!detail)return;
-let timer,seq=0,activeController=null;const resultCache=new Map();
+let timer,seq=0,activeController=null;const resultCache=new Map();let localCatalogPromise=null;
+const normalizeCatalogTitle=value=>String(value||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\([^)]*\)/g,' ').replace(/\b(фильм|сериал|телесериал|мультфильм|аниме|сезон|часть)\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+async function findLocalCatalog(query){
+ try{
+  if(!localCatalogPromise)localCatalogPromise=fetch('./data/catalog.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()});
+  const data=await localCatalogPromise,needle=normalizeCatalogTitle(query);
+  if(!needle)return [];
+  const all=[...(data.movies||[]),...(data.series||[])],aliases={tt8267604:['Capernaum','Capharnaüm']};
+  return all.map(item=>{
+   const clean=String(item.title||'').replace(/\s*\((?:фильм|сериал)(?:,\s*\d{4})?\)\s*$/i,'').trim();
+   const names=[clean,...(aliases[item.imdb_id]||[])].map(normalizeCatalogTitle).filter(Boolean);
+   const exact=names.some(name=>name===needle);
+   const prefix=!exact&&names.some(name=>name.startsWith(needle)&&needle.length>=3);
+   return {item,clean,score:exact?3:prefix?2:0};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(({item,clean})=>({
+   id:String(item.id),media_type:item.media_type==='tv'?'tv':'movie',title:clean,
+   release_date:item.year?String(item.year)+'-01-01':'',
+   vote_average:item.rating||0,catalogId:String(item.id),catalogSource:String(item.source||''),
+   catalogPoster:String(item.poster||''),imdb_id:String(item.imdb_id||''),tmdb_id:item.tmdb_id||''
+  }));
+ }catch(_){return []}
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const platformSites=[['VK Видео','vk.com'],['YouTube','youtube.com'],['Rutube','rutube.ru'],['Одноклассники Видео','ok.ru'],['Кинопоиск','kinopoisk.ru'],['Иви','ivi.ru'],['Okko','okko.tv'],['Wink','wink.ru'],['КИОН','kion.ru'],['START','start.ru'],['PREMIER','premier.one'],['Amediateka','amediateka.ru'],['Netflix','netflix.com']];
 const heroPlatforms=document.getElementById('heroPlatforms');
@@ -21,11 +42,11 @@ const close=()=>modal.classList.remove('open');
 document.getElementById('close')?.addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.remove('open');close()}});
 function addRow(x){
- const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=img(isPerson?x.profile_path:x.poster_path),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
+ const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=isPerson?img(x.profile_path):(x.catalogPoster?new URL(x.catalogPoster,document.baseURI).href:img(x.poster_path)),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
  const b=document.createElement(isPerson?'button':'a');
- if(isPerson){b.type='button'}else{b.href='title.html?type='+(x.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(x.id);let navigating=false;const navigate=event=>{if(navigating)return;navigating=true;event.preventDefault();input.blur();window.location.assign(b.href)};b.addEventListener('click',navigate);b.addEventListener('pointerup',navigate)}
+ if(isPerson){b.type='button'}else{b.href=x.catalogId?'title.html?catalog='+encodeURIComponent(x.catalogId)+'&source='+encodeURIComponent(x.catalogSource||''):'title.html?type='+(x.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(x.id);let navigating=false;const navigate=event=>{if(navigating)return;navigating=true;event.preventDefault();input.blur();window.location.assign(b.href)};b.addEventListener('click',navigate);b.addEventListener('pointerup',navigate)}
  b.className='live-result';b.dataset.mediaType=x.media_type||'';b.dataset.itemId=String(x.id||'');b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
- b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div class="live-poster-fallback">Нет постера</div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';if(poster){const image=b.querySelector('img');attachPosterFallback(image,isPerson?x.profile_path:x.poster_path)}
+ b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div class="live-poster-fallback">Нет постера</div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';if(poster){const image=b.querySelector('img');if(!x.catalogPoster)attachPosterFallback(image,isPerson?x.profile_path:x.poster_path)}
  if(isPerson)b.addEventListener('click',()=>openPerson(x).catch(()=>msg('Не удалось загрузить фильмографию. Попробуй ещё раз.')));
  panel.appendChild(b)
 }
@@ -44,7 +65,8 @@ function russianLayout(q){
 }
 async function search(q,n,controller){
  const cacheKey=q.toLocaleLowerCase('ru').trim(),cached=resultCache.get(cacheKey);
- if(cached&&Date.now()-cached.time<120000){if(n===seq)renderSearchResults(cached.data,q,n);return}
+ if(cached&&Date.now()-cached.time<120000){if(n===seq){const data=cached.data;renderSearchResults(data.responses||data,q,n,data.localItems||[])}return}
+ const localPromise=findLocalCatalog(q);
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),terms=[q];
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
@@ -62,16 +84,19 @@ async function search(q,n,controller){
    responses.push(...fallback);
   }
   if(n!==seq)return;
-  resultCache.set(cacheKey,{time:Date.now(),data:responses});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
-  renderSearchResults(responses,q,n);
+  const localItems=await localPromise;
+  resultCache.set(cacheKey,{time:Date.now(),data:{responses,localItems}});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
+  renderSearchResults(responses,q,n,localItems);
  }catch(e){
   if(n!==seq)return;
   if(e.name==='AbortError')msg('Поиск не ответил за 20 секунд. Проверь мобильное соединение и попробуй ещё раз.');
   else msg('Поиск временно недоступен. Ошибка: '+(e.message||'неизвестная ошибка'));
  }finally{clearTimeout(timeout);if(activeController===controller)activeController=null}
 }
-function renderSearchResults(responses,q,n){
- const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path)),merged=[],seen=new Set();responses.forEach(response=>unpack(response).forEach(item=>{const key=item.media_type+':'+item.id;if(!seen.has(key)){seen.add(key);merged.push(item)}}));if(koreanSubstitute){const korean=merged.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));merged.splice(0,merged.length,...korean.sort((a,b)=>(b.popularity||0)-(a.popularity||0)),...merged.filter(x=>!korean.includes(x)))}const items=merged.filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=merged.filter(x=>x.media_type==='person');panel.innerHTML='';if(converted&&items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(h)}if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent=koreanSubstitute?'Южнокорейские дорамы и другие совпадения':'Фильмы и сериалы';panel.appendChild(h);items.slice(0,14).forEach(addRow)}if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}panel.classList.add('open')
+function renderSearchResults(responses,q,n,localItems=[]){
+ const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path)),merged=[],seen=new Set(),seenTitles=new Set();
+ const addUnique=item=>{const key=item.media_type+':'+item.id,titleKey=item.media_type+':'+normalizeCatalogTitle(item.title||item.name);if(seen.has(key)||seenTitles.has(titleKey))return;seen.add(key);seenTitles.add(titleKey);merged.push(item)};
+ localItems.forEach(addUnique);responses.forEach(response=>unpack(response).forEach(addUnique));if(koreanSubstitute){const korean=merged.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));merged.splice(0,merged.length,...korean.sort((a,b)=>(b.popularity||0)-(a.popularity||0)),...merged.filter(x=>!korean.includes(x)))}const items=merged.filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=merged.filter(x=>x.media_type==='person');panel.innerHTML='';if(converted&&items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(h)}if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent=koreanSubstitute?'Южнокорейские дорамы и другие совпадения':'Фильмы и сериалы';panel.appendChild(h);items.slice(0,14).forEach(addRow)}if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}panel.classList.add('open')
 }
 function discoveryBlock(title,year){const q='"'+title+'"'+(year?' '+year:'')+' смотреть';const sites=[['VK Видео','vk.com/video'],['YouTube','youtube.com'],['Rutube','rutube.ru/video'],['Одноклассники Видео','ok.ru/video'],['Кинопоиск','kinopoisk.ru'],['Иви','ivi.ru'],['Okko','okko.tv'],['Wink','wink.ru'],['КИОН','kion.ru'],['START','start.ru'],['PREMIER','premier.one'],['Amediateka','amediateka.ru'],['Netflix','netflix.com']];const links=sites.map(([name,domain])=>'<a class="btn" style="min-height:36px;padding:0 12px;font-size:12px" href="https://www.google.com/search?q='+encodeURIComponent(q+' site:'+domain)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join('');return '<div class="detail-section"><h3>Поиск на видеоплощадках</h3><p class="note">Ссылки открывают поиск по названию на выбранной площадке. Это результаты поиска, а не подтверждение наличия фильма или прав на публикацию.</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+links+'</div><p class="note" style="margin-top:12px">Перед просмотром проверь канал, правообладателя и доступность в своём регионе. YKTPULSE не размещает и не транслирует видео.</p></div>'}
 function providersBlock(data,title,year){const r=data?.results?.RU;const groups=r?[['Подписка',r.flatrate],['Бесплатно',r.free],['С рекламой',r.ads],['Аренда',r.rent],['Покупка',r.buy]]:[];const body=groups.filter(g=>g[1]?.length).map(([name,list])=>'<div style="margin:12px 0"><b>'+name+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+list.map(p=>'<span style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #4a3441;border-radius:9px;background:#241923">'+(p.logo_path?'<img src="'+esc(img(p.logo_path))+'" style="width:22px;height:22px;object-fit:contain" alt="">':'')+esc(p.provider_name)+'</span>').join('')+'</div></div>').join('');return '<div class="detail-section"><h3>Где смотреть в России</h3>'+(body||'<p class="note">TMDB не нашла подтверждённые предложения для России. Ниже можно отдельно поискать название на видеоплощадках.</p>')+(r?.link?'<p><a class="btn btn-primary" href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть варианты просмотра ↗</a></p>':'')+'<p class="note">Данные о подписке, аренде и покупке предоставляются TMDB/JustWatch и могут меняться.</p></div>'+discoveryBlock(title,year)}
