@@ -207,8 +207,12 @@ body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 
  .mobile-search-dock .search-icon{left:15px;top:11px}
  .nav{min-height:56px;padding:8px 15px;gap:10px}
  .nav .brand{font-size:18px}
- .welcome{padding:9px 0 12px;border:0;gap:0}
- .welcome-copy{max-width:none}
+ /* Restore the cinematic mobile hero: min-height:0 collapsed the
+    absolutely positioned poster mosaic and hid the background artwork. */
+ .welcome{position:relative;min-height:520px!important;padding:24px 18px 210px!important;border:1px solid #29445f!important;border-radius:20px!important;gap:12px!important;overflow:hidden}
+ .hero-poster-wall{top:auto!important;bottom:-12%!important;right:-9%!important;width:115%!important;height:64%!important;opacity:.9!important}
+ .hero-poster-shade{background:linear-gradient(180deg,#081523 0%,rgba(8,21,35,.97) 30%,rgba(8,21,35,.48) 62%,rgba(5,12,22,.08) 100%)!important}
+ .welcome-copy{position:relative;z-index:2;max-width:none}
  .welcome-copy .eyebrow{font-size:9px;letter-spacing:1.8px}
  .welcome h1{font-size:clamp(23px,6vw,29px);line-height:1.12;margin:4px 0 5px}
  .welcome h1 br{display:none}
