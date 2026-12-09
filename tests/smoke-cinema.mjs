@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
-const EXPECTED_BUILD = "20261209h";
+const EXPECTED_BUILD = "20261209i";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.setDefaultTimeout(30000);
@@ -93,6 +93,37 @@ try {
     });
   console.log("MOBILE_CAPERNAUM_NAVIGATION_OK");
   await mobile.close();
+
+  // A homepage catalogue card must resolve to the exact same TMDB identity as
+  // a live-search result before the source runtime is launched.
+  const homepageCard = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  });
+  await homepageCard.goto(BASE + "?ci=homepage-catalog-playback-20261209i", { waitUntil: "domcontentloaded" });
+  const featuredCapernaum = homepageCard.locator("#recommendationsGrid .movie").filter({ hasText: "Капернаум" }).first();
+  await featuredCapernaum.waitFor({ timeout: 20000 });
+  await featuredCapernaum.tap();
+  await homepageCard.waitForURL(/title\\.html\\?type=movie&id=517814/, { timeout: 25000 });
+  await homepageCard.locator("#watchHubPrompt").waitFor();
+  await homepageCard.waitForFunction(() => {
+    const frame = document.querySelector("iframe[title='YKTPULSE source runtime']");
+    if (!frame) return false;
+    try { return new URL(frame.src).searchParams.get("tmdb") === "517814"; }
+    catch { return false; }
+  }, null, { timeout: 30000 });
+  const homepagePlaybackContext = await homepageCard.evaluate(() => ({
+    title: document.querySelector(".hero h1")?.textContent?.trim() || "",
+    tmdbId: new URL(document.querySelector("iframe[title='YKTPULSE source runtime']").src).searchParams.get("tmdb"),
+    runtimeCount: document.querySelectorAll("iframe[title='YKTPULSE source runtime']").length,
+    playerPrompt: document.querySelector("#watchHubPrompt")?.textContent?.trim() || ""
+  }));
+  if (homepagePlaybackContext.title !== "Капернаум" || homepagePlaybackContext.tmdbId !== "517814" || homepagePlaybackContext.runtimeCount !== 1) {
+    throw new Error("Homepage card did not use the canonical search/player context: " + JSON.stringify(homepagePlaybackContext));
+  }
+  console.log("HOMEPAGE_CARD_CANONICAL_PLAYER_OK", JSON.stringify(homepagePlaybackContext));
+  await homepageCard.close();
 
   await page.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
   const search = page.locator("#search");
