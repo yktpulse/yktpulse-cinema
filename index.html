@@ -227,7 +227,18 @@ body:before{background:radial-gradient(ellipse at 12% 18%,#10395a40,transparent 
 </style>
 <script>
 addEventListener('DOMContentLoaded',()=>{const wrap=document.querySelector('.nav .search-wrap'),dock=document.getElementById('mobileSearchDock'),nav=document.querySelector('.nav'),grow=nav?.querySelector('.grow');if(!wrap||!dock||!nav)return;const mq=matchMedia('(max-width:760px)');const place=()=>{if(mq.matches){if(wrap.parentElement!==dock)dock.appendChild(wrap)}else if(wrap.parentElement!==nav){if(grow)grow.after(wrap);else nav.appendChild(wrap)}};place();mq.addEventListener?.('change',place)});
-</script></head>
+</script><style>
+/* Mobile hero typography: prevent the two-line headline from colliding on narrow screens. */
+@media (max-width: 600px) {
+  .welcome { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 26px 20px 24px; }
+  .welcome-copy { min-width: 0; width: 100%; max-width: 100%; }
+  .welcome h1 { max-width: 100%; font-size: clamp(30px, 8.2vw, 38px); line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: pretty; }
+  .welcome h1:after { margin-top: 16px; }
+  .welcome p { max-width: 100%; font-size: 14px; line-height: 1.55; }
+  .hero-poster-wall { min-width: 0; max-width: 100%; }
+}
+</style>
+</head>
 <body>
 <header class="header"><div class="nav"><a class="brand" href="#top"><span>YKT</span>PULSE</a><nav class="navlinks"><a href="#recommendations">Подборки</a><a href="#movies">Фильмы</a><a href="#series">Сериалы</a><a href="#animation">Мультфильмы</a><a href="#anime">Аниме</a></nav><div class="grow"></div><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" placeholder="Найти фильм или сериал…" aria-label="Поиск фильмов и сериалов"><div id="liveResults" class="live-results" role="listbox"></div></div></div></header>
 <main id="top">
