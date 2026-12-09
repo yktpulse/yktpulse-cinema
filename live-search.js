@@ -21,7 +21,7 @@ async function findLocalCatalog(query){
    id:String(item.id),media_type:item.media_type==='tv'?'tv':'movie',title:clean,
    release_date:item.year?String(item.year)+'-01-01':'',
    vote_average:item.rating||0,catalogId:String(item.id),catalogSource:String(item.source||''),
-   catalogPoster:String(item.poster||''),imdb_id:String(item.imdb_id||''),tmdb_id:item.tmdb_id||''
+   catalogPoster:String(item.poster||''),original_title:String(item.original_title||item.title||''),imdb_id:String(item.imdb_id||''),tmdb_id:item.tmdb_id||''
   }));
  }catch(_){return []}
 }
