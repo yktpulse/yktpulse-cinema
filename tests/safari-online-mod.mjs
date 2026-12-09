@@ -59,13 +59,19 @@ try {
   for (let step = 0; step < 4 && !state.video; step++) {
     const choice = page.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").first();
     if (!(await choice.count())) break;
+    const previousPrompt = await page.locator("#watchHubPrompt").textContent();
+    const previousChoices = (await page.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").allTextContents()).join("|");
     await choice.click();
     try {
-      await page.waitForFunction(() =>
-        !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer") ||
-        !!document.querySelector(".ykt-lampa-native .ykt-lampa-options button:not([disabled])"),
-        null, { timeout: 30000 }
-      );
+      await page.waitForFunction(({ previous, choices }) => {
+        const prompt = document.querySelector("#watchHubPrompt")?.textContent || "";
+        const currentChoices = Array.from(document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])"))
+          .map(node => node.textContent.trim()).join("|");
+        return !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer") ||
+          (currentChoices && currentChoices !== choices) ||
+          (prompt && prompt !== previous && !/Выберите видео|Выберите вариант/.test(prompt)) ||
+          /Источник не поддерживает|не удалось запустить|не вернул видеопоток/i.test(prompt);
+      }, { previous: previousPrompt, choices: previousChoices }, { timeout: 30000 });
     } catch {}
     state = await page.evaluate(() => ({
       prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
