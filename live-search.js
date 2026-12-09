@@ -70,7 +70,7 @@ async function search(q,n,controller){
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),terms=[q];
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
- const localItems=await localPromise;
+ const localItems=await Promise.race([localPromise,new Promise(resolve=>setTimeout(()=>resolve([]),2500))]);
  if(n!==seq)return;
  if(localItems.length)renderSearchResults([],q,n,localItems);
  else msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
@@ -108,8 +108,10 @@ function scheduleSearch(immediate){
  clearTimeout(timer);
  const q=input.value.trim();
  if(activeController){activeController.abort();activeController=null}
- if(q.length<2){seq++;panel.classList.remove('open');return}
+ if(q.length<2){seq++;panel.classList.remove('open');panel.innerHTML='';return}
  const n=++seq,controller=new AbortController();activeController=controller;
+ panel.innerHTML='<div class="live-empty">Ищем совпадения…</div>';
+ panel.classList.add('open');
  const run=()=>{if(n===seq&&!controller.signal.aborted)search(q,n,controller)};
  if(immediate)run();else timer=setTimeout(run,180);
 }
