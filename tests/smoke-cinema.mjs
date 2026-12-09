@@ -53,7 +53,13 @@ try {
     const img = document.querySelector(".live-result img");
     return !!img && img.complete && img.naturalWidth > 0;
   });
-  console.log("SEARCH_POSTER_OK");
+  const searchPosterUrl = await firstResult.locator("img").getAttribute("src");
+  if (!searchPosterUrl) throw new Error("Search result has no poster URL.");
+  const searchPosterResponse = await page.request.get(searchPosterUrl, { timeout: 15000 });
+  if (!searchPosterResponse.ok() || !(searchPosterResponse.headers()["content-type"] || "").startsWith("image/")) {
+    throw new Error("TMDB image proxy failed: " + searchPosterResponse.status() + " " + searchPosterUrl);
+  }
+  console.log("SEARCH_POSTER_OK", searchPosterResponse.status());
 
   await firstResult.click();
   await page.waitForURL(/title\.html\?type=movie&id=961/);
@@ -63,7 +69,13 @@ try {
     const img = document.querySelector("img.poster");
     return !!img && img.complete && img.naturalWidth > 0;
   });
-  console.log("TITLE_POSTER_OK");
+  const titlePosterUrl = await poster.getAttribute("src");
+  if (!titlePosterUrl) throw new Error("Title page poster has no source URL.");
+  const titlePosterResponse = await page.request.get(titlePosterUrl, { timeout: 15000 });
+  if (!titlePosterResponse.ok() || !(titlePosterResponse.headers()["content-type"] || "").startsWith("image/")) {
+    throw new Error("Title poster proxy failed: " + titlePosterResponse.status() + " " + titlePosterUrl);
+  }
+  console.log("TITLE_POSTER_OK", titlePosterResponse.status());
 
   const source = page.locator(".watch-hub-option").filter({ hasText: "Internet Archive" }).first();
   await source.waitFor();
@@ -105,6 +117,16 @@ try {
   }, { timeout: 20000 });
   const capernaumStatus = await capernaum.locator("#watchHubPrompt").textContent();
   console.log("CAPERNAUM_SEARCH_SETTLED", capernaumStatus);
+
+  const additionalSearch = capernaum.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).first();
+  if (await additionalSearch.count()) {
+    await additionalSearch.click();
+    await capernaum.waitForFunction(() => {
+      const value = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
+      return value && !["Подготовка источника", "Поиск выполняется", "Поиск запущен"].includes(value);
+    }, { timeout: 55000 });
+    console.log("CAPERNAUM_PROVIDER_LAUNCH_SETTLED", await capernaum.locator("#watchHubPrompt").textContent());
+  }
 
   await capernaum.close();
 } finally {
