@@ -92,7 +92,7 @@ async function loadCatalogFallback(){
   }catch(e){}
  }
  if(!match){
-  const cleanTitle=String(item.title||'').replace(/\\s*\\((?:фильм|сериал)(?:,\\s*\\d{4})?\\)\\s*$/i,'').trim();
+  const cleanTitle=String(item.title||'').replace(/\s*\((?:фильм|сериал)(?:,\s*\d{4})?\)\s*$/i,'').trim();
   try{
    const params=new URLSearchParams({query:cleanTitle,language:'ru-RU',include_adult:'false',page:'1'});
    const results=await api('/search/multi?'+params);
