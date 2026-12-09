@@ -129,6 +129,47 @@ try {
   }
 
   await capernaum.close();
+
+  // Exercise the real Online Mod component on a title the user confirmed works
+  // in the original Lampa environment. A successful CI run requires the
+  // provider to return selectable variants or a playable stream, not just
+  // the generic "search launched" message.
+  const lookup = await page.request.get(
+    "https://yktpulse-cinema.vercel.app/api/3/search/multi?" +
+    new URLSearchParams({ query: "Плетёный муж", language: "ru-RU", include_adult: "false" }),
+    { timeout: 20000 }
+  );
+  if (!lookup.ok()) throw new Error("Could not resolve Pleteny Muzh in TMDB: " + lookup.status());
+  const lookupData = await lookup.json();
+  const wanted = (lookupData.results || []).find(item =>
+    item.media_type === "movie" &&
+    String(item.title || "").toLocaleLowerCase("ru") === "плетёный муж"
+  );
+  if (!wanted) throw new Error("Плетёный муж was not found in TMDB search results.");
+
+  const pluginPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pluginPage.goto(BASE + "title.html?type=movie&id=" + wanted.id + "&ci=online-mod-e2e", { waitUntil: "domcontentloaded" });
+  await pluginPage.locator("#watchHubPrompt").waitFor();
+  const launch = pluginPage.locator(".watch-hub-option").filter({ hasText: "Запустить поиск" }).first();
+  await launch.waitFor({ timeout: 55000 });
+  await launch.click();
+  await pluginPage.waitForFunction(() => {
+    const prompt = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
+    const choices = document.querySelector(".ykt-lampa-native .ykt-lampa-options button");
+    const video = document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer");
+    const failed = /Источник не вернул видеопоток|Не удалось запустить поиск|Источник не поддерживает встроенное воспроизведение|Не удалось подготовить поиск/i.test(prompt);
+    return !!choices || !!video || failed;
+  }, null, { timeout: 60000 });
+  const pluginState = await pluginPage.evaluate(() => ({
+    prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
+    choices: document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button").length,
+    video: !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer")
+  }));
+  console.log("ONLINE_MOD_E2E", JSON.stringify(pluginState));
+  if (!pluginState.choices && !pluginState.video) {
+    throw new Error("Online Mod did not return selectable video variants or a playable stream: " + JSON.stringify(pluginState));
+  }
+  await pluginPage.close();
 } finally {
   await browser.close();
 }
