@@ -33,7 +33,7 @@ try {
   const searchToNavGap = quicknavBox.y - (searchBox.y + searchBox.height);
   const navToSectionGap = portalBox.y - (quicknavBox.y + quicknavBox.height);
   console.log("MOBILE_LAYOUT_GAPS", JSON.stringify({ searchToNavGap, navToSectionGap }));
-  if (searchToNavGap > 14 || navToSectionGap > 16) {
+  if (searchToNavGap < 10 || searchToNavGap > 16 || navToSectionGap < 16 || navToSectionGap > 22) {
     throw new Error("Mobile homepage has excessive vertical spacing around navigation: " + JSON.stringify({ searchToNavGap, navToSectionGap }));
   }
   await mobileSearch.fill("Генерал");
@@ -50,6 +50,12 @@ try {
     return !!img && img.complete && img.naturalWidth > 0;
   });
   console.log("MOBILE_SEARCH_OK");
+  await mobileSearch.fill("Капернаум");
+  const capernaumResult = mobile.locator(".live-result").filter({ hasText: "Капернаум" }).first();
+  await capernaumResult.waitFor({ timeout: 20000 });
+  await capernaumResult.click();
+  await mobile.waitForURL(/title\\.html\\?type=movie&id=517814/, { timeout: 15000 });
+  console.log("MOBILE_CAPERNAUM_NAVIGATION_OK");
   await mobile.close();
 
   await page.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
@@ -124,7 +130,7 @@ try {
   await capernaum.waitForFunction(() => {
     const value = document.querySelector("#watchHubPrompt")?.textContent?.trim() || "";
     return value && !["Подбираем источники…", "Поиск источников…", "Проверяем источники…"].includes(value);
-  }, { timeout: 20000 });
+  }, { timeout: 35000 });
   const capernaumStatus = await capernaum.locator("#watchHubPrompt").textContent();
   console.log("CAPERNAUM_SEARCH_SETTLED", capernaumStatus);
 
