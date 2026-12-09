@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
-const EXPECTED_BUILD = "20261209f";
+const EXPECTED_BUILD = "20261209g";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.setDefaultTimeout(30000);
@@ -81,7 +81,7 @@ try {
   if (capernaumRow.mediaType !== "movie" || capernaumRow.id !== "517814") {
     throw new Error("Homepage search returned the wrong Capernaum result: " + JSON.stringify(capernaumRow));
   }
-  await capernaumResult.click();
+  await capernaumResult.tap();
   await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { waitUntil: "domcontentloaded", timeout: 15000 })
     .catch(async error => {
       console.log("CAPERNAUM_CLICK_DIAGNOSTICS", JSON.stringify({
