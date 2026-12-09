@@ -169,6 +169,41 @@ try {
   if (!pluginState.choices && !pluginState.video) {
     throw new Error("Online Mod did not return selectable video variants or a playable stream: " + JSON.stringify(pluginState));
   }
+
+  // Follow the first available variant/voice choice through to the actual
+  // YKTPULSE video element. A list of variants alone is not playback success.
+  for (let step = 0; step < 4 && !pluginState.video; step++) {
+    const choice = pluginPage.locator(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").first();
+    if (!(await choice.count())) break;
+    const previousPrompt = await pluginPage.locator("#watchHubPrompt").textContent();
+    await choice.click();
+    try {
+      await pluginPage.waitForFunction(previous => {
+        const prompt = document.querySelector("#watchHubPrompt")?.textContent || "";
+        return !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer") ||
+          (prompt && prompt !== previous && !/Выберите видео|Выберите вариант/.test(prompt));
+      }, previousPrompt, { timeout: 30000 });
+    } catch {}
+    pluginState = await pluginPage.evaluate(() => ({
+      prompt: document.querySelector("#watchHubPrompt")?.textContent || "",
+      choices: document.querySelectorAll(".ykt-lampa-native .ykt-lampa-options button:not([disabled])").length,
+      video: !!document.querySelector("#watchHubFrame video, #watchHubFrame iframe, #watchHubFrame .ykt-artplayer")
+    }));
+    console.log("ONLINE_MOD_SELECTION_" + (step + 1), JSON.stringify(pluginState));
+  }
+  if (!pluginState.video) {
+    throw new Error("Online Mod returned choices but did not hand a playable stream to YKTPULSE: " + JSON.stringify(pluginState));
+  }
+  const embeddedVideo = pluginPage.locator("#watchHubFrame video.ykt-player-video").first();
+  if (await embeddedVideo.count()) {
+    await embeddedVideo.waitFor();
+    await embeddedVideo.evaluate(v => new Promise((resolve, reject) => {
+      if (v.readyState >= 1) return resolve();
+      v.addEventListener("loadedmetadata", resolve, { once: true });
+      v.addEventListener("error", () => reject(new Error("Online Mod stream failed to load metadata")), { once: true });
+      setTimeout(() => reject(new Error("Online Mod stream metadata timed out")), 30000);
+    }));
+  }
   await pluginPage.close();
 } finally {
   await browser.close();
