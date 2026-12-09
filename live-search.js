@@ -18,7 +18,7 @@ async function findLocalCatalog(query){
    const prefix=!exact&&names.some(name=>name.startsWith(needle)&&needle.length>=3);
    return {item,clean,score:exact?3:prefix?2:0};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(({item,clean})=>({
-   id:String(item.id),media_type:item.media_type==='tv'?'tv':'movie',title:clean,
+   id:String(item.tmdb_id||item.id),media_type:item.media_type==='tv'?'tv':'movie',title:clean,
    release_date:item.year?String(item.year)+'-01-01':'',
    vote_average:item.rating||0,catalogId:String(item.id),catalogSource:String(item.source||''),
    catalogPoster:String(item.poster||''),original_title:String(item.original_title||item.title||''),imdb_id:String(item.imdb_id||''),tmdb_id:item.tmdb_id||''
@@ -44,7 +44,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.rem
 function addRow(x){
  const isPerson=x.media_type==='person',title=x.title||x.name||'Без названия',year=(x.release_date||x.first_air_date||'').slice(0,4),poster=isPerson?img(x.profile_path):(x.catalogPoster?new URL(x.catalogPoster,document.baseURI).href:img(x.poster_path)),kind=isPerson?'Актёр / создатель':x.media_type==='tv'?'Сериал':'Фильм',country=(x.origin_country||[]).includes('KR')?' · Южная Корея':'';
  const b=document.createElement(isPerson?'button':'a');
- if(isPerson){b.type='button'}else{b.href=x.catalogId?'title.html?catalog='+encodeURIComponent(x.catalogId)+'&source='+encodeURIComponent(x.catalogSource||''):'title.html?type='+(x.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(x.id);let navigating=false;const navigate=event=>{if(navigating)return;navigating=true;event.preventDefault();input.blur();window.location.assign(b.href)};b.addEventListener('click',navigate);b.addEventListener('pointerup',navigate)}
+ if(isPerson){b.type='button'}else{b.href=x.tmdb_id?'title.html?type='+(x.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(x.tmdb_id):(x.catalogId?'title.html?catalog='+encodeURIComponent(x.catalogId)+'&source='+encodeURIComponent(x.catalogSource||''):'title.html?type='+(x.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(x.id));let navigating=false;const navigate=event=>{if(navigating)return;navigating=true;event.preventDefault();input.blur();window.location.assign(b.href)};b.addEventListener('click',navigate);b.addEventListener('pointerup',navigate)}
  b.className='live-result';b.dataset.mediaType=x.media_type||'';b.dataset.itemId=String(x.id||'');b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit';
  b.innerHTML=(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'<div class="live-poster-fallback">Нет постера</div>')+'<span><b>'+esc(title)+'</b><small>'+kind+(isPerson?' · открыть фильмографию':' · '+esc(year||'Год не указан')+country+(x.vote_average?' · ★ '+Number(x.vote_average).toFixed(1):''))+'</small></span>';if(poster){const image=b.querySelector('img');if(!x.catalogPoster)attachPosterFallback(image,isPerson?x.profile_path:x.poster_path)}
  if(isPerson)b.addEventListener('click',()=>openPerson(x).catch(()=>msg('Не удалось загрузить фильмографию. Попробуй ещё раз.')));
