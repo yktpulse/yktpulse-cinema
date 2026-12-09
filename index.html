@@ -648,7 +648,7 @@ async function load(){
 }
 load();
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js?v=20261209n"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script src="./live-search.js?v=20261209o"></script>
 <button class="home-to-top" id="homeToTop" type="button" aria-label="Наверх" hidden>↑</button><script>const homeTop=document.getElementById("homeToTop");addEventListener("scroll",()=>homeTop.hidden=scrollY<650,{passive:true});homeTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
 <script>
 
@@ -746,5 +746,22 @@ main{max-width:none;width:100%;margin:0;padding:76px 0 0}
  .search-hero .hero-poster-shade{background:linear-gradient(180deg,rgba(4,10,19,.48),rgba(4,10,19,.57) 48%,rgba(4,10,19,.76))!important}
  .quicknav{margin:14px 0 0!important;padding:0 16px!important;gap:9px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow-x:auto!important;flex-wrap:nowrap!important}
  .quicknav a{min-height:46px!important;padding:0 15px!important;white-space:nowrap!important;flex:none!important}
+}
+
+/* Mobile search screen: content-height hero, static poster wall, visible section links. */
+@media(max-width:700px){
+ .search-hero{height:auto!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 108px) 20px 24px!important;overflow:visible!important}
+ .search-hero .welcome-copy{margin:0 auto!important;width:100%!important;max-width:560px!important}
+ .search-hero .eyebrow{margin:0!important}
+ .search-hero h1{margin:15px 0 15px!important}
+ .search-hero p{margin:0 auto!important}
+ .search-hero .hero-search{margin:22px auto 0!important}
+ .search-hero .hero-poster-wall{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;transform-origin:center!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;opacity:.62!important;overflow:hidden!important}
+ .search-hero .hero-poster-column{height:100%!important;min-height:0!important;animation:none!important;transform:none!important;will-change:auto!important;gap:7px!important}
+ .search-hero .hero-poster-column:nth-child(even){margin-top:0!important}
+ .search-hero .hero-poster-column img{flex:0 0 auto!important;width:100%!important;aspect-ratio:2/3!important}
+ .search-hero .hero-poster-shade{background:linear-gradient(180deg,rgba(4,10,19,.42),rgba(4,10,19,.54) 52%,rgba(4,10,19,.78))!important}
+ .quicknav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:10px 0 0!important;padding:0 14px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+ .quicknav a{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:44px!important;padding:8px 9px!important;white-space:normal!important;text-align:center!important;line-height:1.2!important;font-size:11px!important;flex:none!important}
 }
 </style>
