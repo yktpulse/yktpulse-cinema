@@ -203,11 +203,27 @@ try {
   if (await embeddedVideo.count()) {
     await embeddedVideo.waitFor();
     await embeddedVideo.evaluate(v => new Promise((resolve, reject) => {
-      if (v.readyState >= 1) return resolve();
-      v.addEventListener("loadedmetadata", resolve, { once: true });
-      v.addEventListener("error", () => reject(new Error("Online Mod stream failed to load metadata")), { once: true });
-      setTimeout(() => reject(new Error("Online Mod stream metadata timed out")), 30000);
+      if (v.readyState < 1) {
+        v.addEventListener("loadedmetadata", resolve, { once: true });
+        v.addEventListener("error", () => reject(new Error("Online Mod stream failed to load metadata")), { once: true });
+        setTimeout(() => reject(new Error("Online Mod stream metadata timed out")), 30000);
+      } else resolve();
     }));
+    const playback = await embeddedVideo.evaluate(v => new Promise(resolve => {
+      const started = Date.now();
+      v.muted = true;
+      v.play().catch(() => {});
+      const poll = () => {
+        if (v.readyState >= 2 && v.currentTime > 0) {
+          resolve({ ok: true, currentTime: v.currentTime, readyState: v.readyState });
+        } else if (Date.now() - started > 45000) {
+          resolve({ ok: false, currentTime: v.currentTime, readyState: v.readyState, paused: v.paused, error: v.error?.code || null });
+        } else setTimeout(poll, 500);
+      };
+      poll();
+    }));
+    console.log("ONLINE_MOD_VIDEO_PLAYBACK", JSON.stringify(playback));
+    if (!playback.ok) throw new Error("Online Mod stream did not advance in the embedded player: " + JSON.stringify(playback));
   }
   await pluginPage.close();
 } finally {
