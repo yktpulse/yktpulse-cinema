@@ -3,6 +3,35 @@
 const API='https://yktpulse-cinema.vercel.app/api/3';
 const input=document.getElementById('search'),panel=document.getElementById('liveResults'),modal=document.getElementById('modal'),detail=document.getElementById('detail');
 if(!input||!panel||!modal||!detail)return;
+// Search results are a floating layer, not part of the hero's layout.
+// Move the panel to body so it can overlay the quick-navigation pills.
+const panelHome=panel.parentElement;
+document.body.appendChild(panel);
+function positionResults(){
+ if(!panel.classList.contains('open'))return;
+ const rect=input.getBoundingClientRect(),mobile=matchMedia('(max-width:700px)').matches;
+ if(mobile){
+  const top=Math.min(rect.bottom+8,window.innerHeight-110);
+  panel.style.setProperty('position','fixed','important');
+  panel.style.setProperty('top',top+'px','important');
+  panel.style.setProperty('left',Math.max(8,rect.left)+'px','important');
+  panel.style.setProperty('right','auto','important');
+  panel.style.setProperty('width',Math.min(rect.width,window.innerWidth-16)+'px','important');
+  panel.style.setProperty('max-height',Math.max(150,window.innerHeight-top-12)+'px','important');
+  panel.style.setProperty('z-index','9999','important');
+ }else{
+  panel.style.removeProperty('position');panel.style.removeProperty('top');panel.style.removeProperty('left');
+  panel.style.removeProperty('right');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('z-index');
+ }
+}
+const resultsObserver=new MutationObserver(positionResults);
+resultsObserver.observe(panel,{attributes:true,attributeFilter:['class'],childList:true});
+window.addEventListener('resize',positionResults,{passive:true});
+window.addEventListener('scroll',positionResults,{passive:true});
+window.visualViewport?.addEventListener('resize',positionResults,{passive:true});
+window.visualViewport?.addEventListener('scroll',positionResults,{passive:true});
+input.addEventListener('focus',positionResults);
+input.addEventListener('input',positionResults);
 let timer,seq=0,activeController=null;const resultCache=new Map();let localCatalogPromise=null;
 const normalizeCatalogTitle=value=>String(value||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\([^)]*\)/g,' ').replace(/\b(фильм|сериал|телесериал|мультфильм|аниме|сезон|часть)\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim();
 async function findLocalCatalog(query){
@@ -129,7 +158,7 @@ input.setAttribute('autocorrect','off');
 input.setAttribute('autocapitalize','none');
 input.setAttribute('spellcheck','false');
 const mobileSearchStyle=document.createElement('style');
-mobileSearchStyle.textContent='@media(max-width:560px){.hero-search .live-results{position:absolute!important;top:calc(100% + 10px)!important;left:0!important;right:0!important;width:100%!important;max-height:min(62vh,calc(100dvh - 210px))!important;z-index:100!important;border-radius:12px!important}.hero-search .live-result{min-height:76px}.hero-search .live-result img,.hero-search .live-poster-fallback{width:44px;height:62px}}';
+mobileSearchStyle.textContent='@media(max-width:700px){body>#liveResults{position:fixed!important;z-index:9999!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:rgba(8,17,30,.99)!important;border:1px solid #536a83!important;border-radius:14px!important;box-shadow:0 20px 70px #000e!important;backdrop-filter:blur(18px)!important}.live-result{min-height:76px}.live-result img,.live-poster-fallback{width:44px;height:62px}}';
 document.head.appendChild(mobileSearchStyle);
 document.addEventListener('click',e=>{if(e.target.closest('.live-result'))return;if(!e.target.closest('.search-wrap'))panel.classList.remove('open')});
 })();
