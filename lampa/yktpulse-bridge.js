@@ -49,6 +49,43 @@
         delete card.original_name;
     }
 
+    // Capture every plugin manifest assignment. Lampa exposes only the last
+    // assigned Manifest.plugins value, so earlier video extensions disappear
+    // unless we retain their callable launch handlers.
+    var pluginManifests = window.__YKTPULSE_LAMPA_PLUGIN_MANIFESTS ||
+        (window.__YKTPULSE_LAMPA_PLUGIN_MANIFESTS = []);
+    function rememberPluginManifest(value) {
+        var items = Array.isArray(value) ? value : (value && typeof value === 'object' ? [value] : []);
+        items.forEach(function (plugin) {
+            if (!plugin || (typeof plugin.onContextLauch !== 'function' && typeof plugin.onContextLaunch !== 'function')) return;
+            if (pluginManifests.indexOf(plugin) < 0) pluginManifests.push(plugin);
+        });
+    }
+    function installManifestCapture() {
+        var manifest = window.Lampa && Lampa.Manifest;
+        if (!manifest) return false;
+        if (window.__yktpulseManifestCaptureInstalled) return true;
+        var descriptor = Object.getOwnPropertyDescriptor(manifest, 'plugins');
+        var current = manifest.plugins;
+        rememberPluginManifest(current);
+        if (!descriptor || descriptor.configurable !== false) {
+            Object.defineProperty(manifest, 'plugins', {
+                configurable: true,
+                enumerable: true,
+                get: function () { return current; },
+                set: function (value) {
+                    current = value;
+                    rememberPluginManifest(value);
+                }
+            });
+        }
+        window.__yktpulseManifestCaptureInstalled = true;
+        window.__yktpulseBridgeReady = true;
+        console.info('YKTPULSE: plugin manifest capture installed', pluginManifests.length);
+        return true;
+    }
+    installManifestCapture();
+
     var launched = false;
     var playerWrapped = false;
     var readySent = false;
@@ -221,14 +258,20 @@
     }
 
     function getAvailableVideoPlugins() {
+        installManifestCapture();
         var manifestValue = window.Lampa && Lampa.Manifest && Lampa.Manifest.plugins;
-        // Online Mod 06.12.2026 registers one manifest object, not an array.
-        // Treating it as an array silently drops its only callable search source.
-        var manifestPlugins = Array.isArray(manifestValue)
-            ? manifestValue
-            : (manifestValue && typeof manifestValue === 'object' ? [manifestValue] : []);
+        var manifestPlugins = pluginManifests.slice();
+        (Array.isArray(manifestValue) ? manifestValue : (manifestValue && typeof manifestValue === 'object' ? [manifestValue] : []))
+            .forEach(function (plugin) {
+                if (plugin && manifestPlugins.indexOf(plugin) < 0) manifestPlugins.push(plugin);
+            });
+        var seenPlugins = {};
         var plugins = manifestPlugins.filter(function (plugin) {
-            return plugin && (typeof plugin.onContextLauch === 'function' || typeof plugin.onContextLaunch === 'function');
+            if (!plugin || (typeof plugin.onContextLauch !== 'function' && typeof plugin.onContextLaunch !== 'function')) return false;
+            var key = String(plugin.component || plugin.name || plugin.title || '');
+            if (key && seenPlugins[key]) return false;
+            if (key) seenPlugins[key] = true;
+            return true;
         });
 
         // MOD's and Online Mod are different components. Keep MOD's available only
