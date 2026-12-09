@@ -9,6 +9,7 @@ on:
       - "live-search.js"
       - "title.js"
       - "player-core.js"
+      - "lampa/yktpulse-bridge.js"
       - "tests/**"
       - ".github/workflows/browser-smoke-cinema.yml"
   workflow_dispatch:
@@ -32,3 +33,5 @@ jobs:
         run: node tests/smoke-cinema.mjs
       - name: Test Online Mod on mobile WebKit (Safari engine)
         run: node tests/safari-online-mod.mjs
+      - name: Test Online Mod on desktop Chromium
+        run: node tests/desktop-online-mod.mjs
