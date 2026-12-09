@@ -54,7 +54,7 @@ try {
   const capernaumResult = mobile.locator(".live-result").filter({ hasText: "Капернаум" }).first();
   await capernaumResult.waitFor({ timeout: 20000 });
   await capernaumResult.click();
-  await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { timeout: 15000 });
+  await mobile.waitForURL(/title\.html\?type=movie&id=517814/, { waitUntil: "domcontentloaded", timeout: 15000 });
   console.log("MOBILE_CAPERNAUM_NAVIGATION_OK");
   await mobile.close();
 
