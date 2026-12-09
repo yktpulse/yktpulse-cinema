@@ -114,8 +114,11 @@ function ensureLampa(context){
  if(context.episode)params.set('episode',String(context.episode));
  const frame=document.createElement('iframe');
  frame.title='YKTPULSE source runtime';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
- frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=25&yktpulse_build=20261209v2';
+ frame.setAttribute('allowfullscreen','');frame.allow='autoplay; fullscreen; picture-in-picture';
+ // Keep the provider runtime rendered on iOS Safari. A visibility:hidden iframe
+ // can be suspended by WebKit, leaving Online Mod stuck at its launch screen.
+ frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:visible;opacity:0.001;pointer-events:none;z-index:-1;';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=26&yktpulse_build=20261209v3';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 45 секунд. Обнови страницу и повтори попытку.'))}},45000);
@@ -208,7 +211,7 @@ let currentArtPlayer=null,lampaCloseButton=null,lampaPreviousOverflow='';
 function hideLampaRuntime(){
  if(lampaFrame){
   if(lampaFrame.parentNode!==document.body)document.body.appendChild(lampaFrame);
-  lampaFrame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:hidden;opacity:0;pointer-events:none;z-index:-1;';
+  lampaFrame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:visible;opacity:0.001;pointer-events:none;z-index:-1;';
   lampaFrame.setAttribute('aria-hidden','true');
  }
  if(lampaCloseButton){lampaCloseButton.remove();lampaCloseButton=null;}
