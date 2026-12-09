@@ -76,7 +76,7 @@ async function loadCatalogFallback(){
  // search BEFORE starting the player. Starting playback with a Wikidata Q-id
  // leaves the source runtime without a TMDB id; the old global start guard then
  // prevented the corrected TMDB search from ever starting.
- const response=await fetch('./data/catalog.json',{cache:'force-cache'});
+ const response=await fetch('./data/catalog.json?v=20261209-capernaum',{cache:'no-store'});
  if(!response.ok)throw Error('Локальный каталог временно недоступен');
  const data=await response.json(),all=[...(data.movies||[]),...(data.series||[])];
  const item=all.find(x=>String(x.id)===q.get('catalog')&&(!q.get('source')||x.source===q.get('source'))) || all.find(x=>String(x.id)===q.get('catalog'));
