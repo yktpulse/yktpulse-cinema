@@ -7,7 +7,7 @@ let timer,seq=0,activeController=null;const resultCache=new Map();let localCatal
 const normalizeCatalogTitle=value=>String(value||'').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\([^)]*\)/g,' ').replace(/\b(фильм|сериал|телесериал|мультфильм|аниме|сезон|часть)\b/g,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim();
 async function findLocalCatalog(query){
  try{
-  if(!localCatalogPromise)localCatalogPromise=fetch('./data/catalog.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()});
+  if(!localCatalogPromise)localCatalogPromise=fetch('./data/catalog.json?v=20261209-capernaum',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()});
   const data=await localCatalogPromise,needle=normalizeCatalogTitle(query);
   if(!needle)return [];
   const all=[...(data.movies||[]),...(data.series||[])],aliases={tt8267604:['Capernaum','Capharnaüm']};
@@ -70,7 +70,10 @@ async function search(q,n,controller){
  const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),terms=[q];
  if(converted&&converted.toLocaleLowerCase('ru')!==q.toLocaleLowerCase('ru'))terms.push(converted);
  if(koreanSubstitute)terms.push('Daerisuneung','The Substitute','대리수능','Вступительный экзамен');
- msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
+ const localItems=await localPromise;
+ if(n!==seq)return;
+ if(localItems.length)renderSearchResults([],q,n,localItems);
+ else msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
  const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
@@ -84,7 +87,6 @@ async function search(q,n,controller){
    responses.push(...fallback);
   }
   if(n!==seq)return;
-  const localItems=await localPromise;
   resultCache.set(cacheKey,{time:Date.now(),data:{responses,localItems}});if(resultCache.size>40)resultCache.delete(resultCache.keys().next().value);
   renderSearchResults(responses,q,n,localItems);
  }catch(e){
