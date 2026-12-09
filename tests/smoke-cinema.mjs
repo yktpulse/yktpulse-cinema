@@ -26,6 +26,16 @@ try {
   await mobile.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
   const mobileSearch = mobile.locator("#search");
   await mobileSearch.waitFor();
+  const searchBox = await mobileSearch.boundingBox();
+  const quicknavBox = await mobile.locator(".quicknav").boundingBox();
+  const portalBox = await mobile.locator(".portal-value").boundingBox();
+  if (!searchBox || !quicknavBox || !portalBox) throw new Error("Mobile homepage search/navigation layout is missing.");
+  const searchToNavGap = quicknavBox.y - (searchBox.y + searchBox.height);
+  const navToSectionGap = portalBox.y - (quicknavBox.y + quicknavBox.height);
+  console.log("MOBILE_LAYOUT_GAPS", JSON.stringify({ searchToNavGap, navToSectionGap }));
+  if (searchToNavGap > 14 || navToSectionGap > 16) {
+    throw new Error("Mobile homepage has excessive vertical spacing around navigation: " + JSON.stringify({ searchToNavGap, navToSectionGap }));
+  }
   await mobileSearch.fill("Генерал");
   await mobileSearch.press("Enter");
   const mobileResult = mobile.locator(".live-result").first();
