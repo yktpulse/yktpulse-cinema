@@ -118,7 +118,7 @@ function ensureLampa(context){
  // Keep the provider runtime rendered on iOS Safari. A visibility:hidden iframe
  // can be suspended by WebKit, leaving Online Mod stuck at its launch screen.
  frame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#050b13;visibility:visible;opacity:0.001;pointer-events:none;z-index:0;transform:translateZ(0);will-change:transform;';
- frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=29&yktpulse_build=20261209v6';
+ frame.src=LAMPA_BASE+'index.html?'+params.toString()+'&yktpulse_bridge=3&runtimeVersion=30&yktpulse_build=20261209v7';
  lampaFrame=frame;
  if(!window.__yktLampaMessageHandler){window.addEventListener('message',handleLampaMessage);window.__yktLampaMessageHandler=true}
  lampaReadyTimer=setTimeout(()=>{if(lampaReject){const reject=lampaReject;lampaResolve=null;lampaReject=null;lampaReadyPromise=null;if(lampaFrame){try{lampaFrame.remove()}catch(e){}lampaFrame=null}reject(Error('Не удалось подготовить источники за 25 секунд. Можно повторить подключение.'))}},25000);
