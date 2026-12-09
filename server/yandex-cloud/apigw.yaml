@@ -1,0 +1,32 @@
+openapi: 3.0.0
+info:
+  title: YKTPULSE TMDB API
+  version: 1.0.0
+paths:
+  /:
+    get:
+      operationId: healthRoot
+      responses:
+        '200':
+          description: Health check
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_WITH_FUNCTION_ID
+        service_account_id: REPLACE_WITH_INVOKER_SERVICE_ACCOUNT_ID
+        payload_format_version: '0.1'
+  /{proxy+}:
+    x-yc-apigateway-any-method:
+      parameters:
+        - name: proxy
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Proxied TMDB response
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_WITH_FUNCTION_ID
+        service_account_id: REPLACE_WITH_INVOKER_SERVICE_ACCOUNT_ID
+        payload_format_version: '0.1'
