@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const STORAGE_KEY='yktpulseCinemaProvidersV2';
-const OPEN_VIDEO_API='https://yktpulse-cinema-open-video.sakhagorniy.workers.dev/search';
+const OPEN_VIDEO_API='https://yktpulse-cinema.vercel.app/api/open-video/search';
 const $=id=>document.getElementById(id);
 const LAMPA_ORIGIN='https://yktpulse.github.io';
 const LAMPA_BASE=new URL('./lampa/',document.baseURI).href;
