@@ -506,16 +506,30 @@
             }
 
             if (!card.imdb_id && Lampa.TMDB && typeof Lampa.TMDB.external_imdb_id === 'function') {
+                // Do not let a stalled TMDB IMDb lookup block the actual provider search.
+                // On mobile networks the callback may never arrive; title/original-title
+                // search still works, so continue without IMDb after a short grace period.
+                var imdbLookupFinished = false;
+                var imdbFallbackTimer = setTimeout(function () {
+                    if (imdbLookupFinished) return;
+                    imdbLookupFinished = true;
+                    console.warn('YKTPULSE: IMDb lookup timed out; continuing by title');
+                    run('');
+                }, 4500);
                 try {
                     Lampa.TMDB.external_imdb_id({ type: type, id: card.id }, function (imdbId) {
+                        if (imdbLookupFinished) return;
+                        imdbLookupFinished = true;
+                        clearTimeout(imdbFallbackTimer);
                         run(imdbId);
                     });
                 } catch (error) {
-                    launched = false;
-                    send('YKT_LAMPA_ERROR', {
-                        message: 'Не удалось подготовить данные фильма для поиска.',
-                        reason: String(error && error.message || error).slice(0, 240)
-                    });
+                    if (!imdbLookupFinished) {
+                        imdbLookupFinished = true;
+                        clearTimeout(imdbFallbackTimer);
+                        console.warn('YKTPULSE: IMDb lookup failed; continuing by title', error);
+                        run('');
+                    }
                 }
             } else run(card.imdb_id);
         }).catch(function (error) {
