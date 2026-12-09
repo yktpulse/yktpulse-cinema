@@ -3,13 +3,14 @@
 const API='https://yktpulse-cinema.vercel.app/api/3';
 const input=document.getElementById('search'),panel=document.getElementById('liveResults'),modal=document.getElementById('modal'),detail=document.getElementById('detail');
 if(!input||!panel||!modal||!detail)return;
-// Search results are a floating layer, not part of the hero's layout.
-// Move the panel to body so it can overlay the quick-navigation pills.
+// Search results are a floating layer on mobile, but retain their original desktop anchor.
 const panelHome=panel.parentElement;
-document.body.appendChild(panel);
 function positionResults(){
+ const mobile=matchMedia('(max-width:700px)').matches;
+ if(mobile&&panel.parentElement!==document.body)document.body.appendChild(panel);
+ if(!mobile&&panel.parentElement!==panelHome)panelHome.appendChild(panel);
  if(!panel.classList.contains('open'))return;
- const rect=input.getBoundingClientRect(),mobile=matchMedia('(max-width:700px)').matches;
+ const rect=input.getBoundingClientRect();
  if(mobile){
   const top=Math.min(rect.bottom+8,window.innerHeight-110);
   panel.style.setProperty('position','fixed','important');
