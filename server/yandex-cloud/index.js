@@ -48,7 +48,7 @@ module.exports.handler = async function (event) {
   if (method === 'OPTIONS') return response(204, '');
   if (method !== 'GET') return json(405, { error: 'Method not allowed' });
 
-  if (path === '/health') {
+  if (path === '/' || path === '/health') {
     return json(200, {
       ok: true,
       service: 'YKTPULSE TMDB gateway',
