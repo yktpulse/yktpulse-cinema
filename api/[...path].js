@@ -17,8 +17,9 @@ function allowedPath(path) {
     path === "/3/discover/movie" ||
     path === "/3/discover/tv" ||
     /^\/3\/(movie|tv)\/\d+$/.test(path) ||
-    /^\/3\/(movie|tv)\/\d+\/(credits|external_ids|watch\/providers)$/.test(path) ||
+    /^\/3\/(movie|tv)\/\d+\/(credits|external_ids|watch\/providers|reviews)$/.test(path) ||
     /^\/3\/(movie|tv)\/\d+\/videos$/.test(path) ||
+    /^\/3\/person\/\d+\/combined_credits$/.test(path) ||
     /^\/3\/tv\/\d+\/(season|episode)\/\d+$/.test(path);
 }
 
@@ -29,11 +30,20 @@ export default async function handler(req, res) {
   if (origin && origin !== ALLOWED_ORIGIN) return res.status(403).send("Origin not allowed");
   if (req.method !== "GET") return res.status(405).send("Method not allowed");
 
-  const rawPath = Array.isArray(req.query.path) ? req.query.path.join("/") : String(req.query.path || "");
-  const path = "/" + rawPath.replace(/^\/+/, "");
+  // Read the URL path directly. Vercel's req.query.path shape can vary
+  // between catch-all routing and preview/production requests.
+  const requestUrl = new URL(req.url || "/", "https://" + (req.headers.host || "localhost"));
+  let path = requestUrl.pathname.replace(/^\/api(?=\/|$)/, "");
+  if (!path) path = "/";
+
   if (path === "/health") {
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ ok: true, service: "YKTPULSE TMDB proxy", imageProxy: true, tmdbConfigured: Boolean(process.env.TMDB_TOKEN) });
+    return res.status(200).json({
+      ok: true,
+      service: "YKTPULSE TMDB proxy",
+      imageProxy: true,
+      tmdbConfigured: Boolean(process.env.TMDB_TOKEN)
+    });
   }
 
   if (path.startsWith("/image/t/p/")) {
@@ -58,9 +68,9 @@ export default async function handler(req, res) {
 
   try {
     const target = new URL("https://api.themoviedb.org" + path);
-    for (const [key, value] of Object.entries(req.query)) {
-      if (key !== "path" && typeof value === "string") target.searchParams.set(key, value);
-    }
+    requestUrl.searchParams.forEach((value, key) => {
+      target.searchParams.append(key, value);
+    });
     const upstream = await fetch(target, {
       headers: { Authorization: "Bearer " + process.env.TMDB_TOKEN, Accept: "application/json" }
     });
