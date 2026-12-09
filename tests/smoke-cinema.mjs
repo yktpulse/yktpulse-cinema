@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = "https://yktpulse.github.io/yktpulse-cinema/";
+const EXPECTED_BUILD = "20261209c";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.setDefaultTimeout(30000);
@@ -10,7 +11,10 @@ try {
   for (let attempt = 0; attempt < 18; attempt++) {
     try {
       const response = await page.request.get(BASE, { timeout: 10000 });
-      if (response.ok()) { deployed = true; break; }
+      if (response.ok()) {
+        const html = await response.text();
+        if (html.includes("live-search.js?v=" + EXPECTED_BUILD)) { deployed = true; break; }
+      }
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 5000));
   }
@@ -25,7 +29,7 @@ try {
   });
   const mobilePageErrors = [];
   mobile.on("pageerror", error => mobilePageErrors.push(error.message));
-  await mobile.goto(BASE + "?ci=20261208n", { waitUntil: "domcontentloaded" });
+  await mobile.goto(BASE + "?ci=20261209c", { waitUntil: "domcontentloaded" });
   const mobileSearch = mobile.locator("#search");
   await mobileSearch.waitFor();
   const searchBox = await mobileSearch.boundingBox();
