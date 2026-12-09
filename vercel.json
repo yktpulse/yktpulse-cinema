@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/image/:path*",
+      "destination": "/api/proxy?path=image/:path*"
+    },
+    {
       "source": "/api/health",
       "destination": "/api/proxy?path=health"
     },
