@@ -249,6 +249,32 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
  .hero-search .live-results{position:absolute;max-height:62vh}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Desktop hero refinement — deliberately isolated from the mobile layout. */
+@media (min-width:701px){
+ .search-hero{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;min-height:calc(100svh - 62px)!important;height:auto!important;
+  margin:0!important;padding:64px 32px 86px!important;gap:0!important;
+  grid-template-columns:1fr!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:radial-gradient(ellipse at 50% 42%,#142b43 0%,#0b1727 48%,#071321 82%)!important;
+ }
+ .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{display:none!important}
+ .search-hero .welcome-copy,.search-hero .hero-copy{
+  display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
+  width:min(100%,1000px)!important;max-width:1000px!important;margin:0 auto!important;
+ }
+ .search-hero .eyebrow{margin:0 0 18px!important}
+ .search-hero h1{font-size:clamp(54px,5.2vw,78px)!important;line-height:1.04!important;letter-spacing:-2.8px!important;margin:0 0 20px!important}
+ .search-hero h1:after,.search-hero h1 em:after,.search-hero .hero-copy:after,.search-hero .welcome-copy:after{content:none!important;display:none!important;background:none!important}
+ .search-hero h1 em{font-style:normal!important;color:#ffbd45!important}
+ .search-hero p{max-width:720px!important;margin:0 auto 28px!important;font-size:17px!important;line-height:1.65!important;color:#aebfd0!important}
+ .search-hero .hero-search{width:min(720px,75vw)!important;max-width:720px!important;margin:0 auto!important}
+ .search-hero .hero-search .search{height:66px!important;padding:0 26px 0 58px!important;border-radius:16px!important;font-size:17px!important;background:rgba(5,14,25,.92)!important}
+ .search-hero .hero-search .search-icon{left:22px!important;top:17px!important;font-size:26px!important}
+ .search-hero .hero-search .search::placeholder{font-size:16px!important;letter-spacing:0!important;opacity:.8}
+}
+
 </style>
 <style id="yktpulse-mobile-navigation">
 .movie-credits{display:grid;gap:3px;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.35}
