@@ -83,11 +83,28 @@ function addRow(x){
  panel.appendChild(b)
 }
 async function openPerson(person){
- const data=await api('/person/'+encodeURIComponent(person.id)+'/combined_credits?'+new URLSearchParams({language:'ru-RU'}));
- const items=(data.cast||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv').sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,30);
- const markup='<div class="detail-section"><h2>'+esc(person.name||'Фильмография')+'</h2><p class="note">Фильмы и сериалы с участием. Выбери название, чтобы открыть подробную карточку.</p><div class="person-film-list">'+items.map(x=>'<button class="live-result" type="button" data-person-type="'+x.media_type+'" data-person-id="'+x.id+'" style="width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit"><span><b>'+esc(x.title||x.name||'Без названия')+'</b><small>'+(x.media_type==='tv'?'Сериал':'Фильм')+' · '+esc((x.release_date||x.first_air_date||'').slice(0,4)||'Год не указан')+(x.character?' · '+esc(x.character):'')+'</small></span></button>').join('')+'</div></div>';
+ const [profile,credits]=await Promise.all([
+  api('/person/'+encodeURIComponent(person.id)+'?'+new URLSearchParams({language:'ru-RU'})),
+  api('/person/'+encodeURIComponent(person.id)+'/combined_credits?'+new URLSearchParams({language:'ru-RU'}))
+ ]);
+ const items=(credits.cast||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv')
+  .sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,30);
+ const knownFor=(person.known_for||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv').slice(0,4);
+ const portrait=profile.profile_path?IMAGE_PROXY+'/w342'+profile.profile_path:'';
+ const biography=String(profile.biography||'').trim();
+ const markup='<div class="detail-section person-profile">'+
+  '<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
+   (portrait?'<img src="'+esc(portrait)+'" alt="'+esc(profile.name||person.name||'')+'" style="width:116px;max-width:32%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid #31516b">':'')+
+   '<div style="flex:1;min-width:180px"><span class="kicker">АКТЁР / СОЗДАТЕЛЬ</span><h2 style="margin:5px 0 8px">'+esc(profile.name||person.name||'Фильмография')+'</h2>'+
+   (profile.known_for_department?'<p class="note">'+esc(profile.known_for_department)+'</p>':'')+
+   (profile.birthday?'<p class="note">Дата рождения: '+esc(profile.birthday)+(profile.place_of_birth?' · '+esc(profile.place_of_birth):'')+'</p>':'')+
+   '</div></div>'+
+  (biography?'<p style="white-space:pre-line;line-height:1.6;color:#c5d3e1;margin:16px 0">'+esc(biography.length>1400?biography.slice(0,1400)+'…':biography)+'</p>':'<p class="note">Биография пока не предоставлена TMDB.</p>')+
+  (knownFor.length?'<h3>Известен по</h3><div class="person-film-list">'+knownFor.map(x=>'<button class="live-result" type="button" data-person-type="'+x.media_type+'" data-person-id="'+x.id+'" style="width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit"><span><b>'+esc(x.title||x.name||'Без названия')+'</b><small>'+(x.media_type==='tv'?'Сериал':'Фильм')+' · '+esc((x.release_date||x.first_air_date||'').slice(0,4)||'Год не указан')+'</small></span></button>').join('')+'</div>':'')+
+  '<h3>Фильмография</h3><p class="note">Выбери фильм или сериал, чтобы открыть его карточку.</p>'+
+  '<div class="person-film-list">'+(items.length?items.map(x=>'<button class="live-result" type="button" data-person-type="'+x.media_type+'" data-person-id="'+x.id+'" style="width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit"><span><b>'+esc(x.title||x.name||'Без названия')+'</b><small>'+(x.media_type==='tv'?'Сериал':'Фильм')+' · '+esc((x.release_date||x.first_air_date||'').slice(0,4)||'Год не указан')+(x.character?' · '+esc(x.character):'')+'</small></span></button>').join(''):'<p class="note">Фильмография пока не найдена.</p>')+'</div></div>';
  open(markup);
- detail.querySelectorAll('[data-person-id]').forEach(b=>b.addEventListener('click',()=>location.href='title.html?type='+b.dataset.personType+'&id='+encodeURIComponent(b.dataset.personId)))
+ detail.querySelectorAll('[data-person-id]').forEach(b=>b.addEventListener('click',()=>location.href='title.html?type='+b.dataset.personType+'&id='+encodeURIComponent(b.dataset.personId)));
 }
 const enToRu={q:'й',w:'ц',e:'у',r:'к',t:'е',y:'н',u:'г',i:'ш',o:'щ',p:'з','[':'х',']':'ъ',a:'ф',s:'ы',d:'в',f:'а',g:'п',h:'р',j:'о',k:'л',l:'д',';':'ж',"'":'э',z:'я',x:'ч',c:'с',v:'м',b:'и',n:'т',m:'ь',',':'б','.':'ю'}; 
 function russianLayout(q){
