@@ -3,29 +3,26 @@
 const API='https://yktpulse-cinema.vercel.app/api/3';
 const input=document.getElementById('search'),panel=document.getElementById('liveResults'),modal=document.getElementById('modal'),detail=document.getElementById('detail');
 if(!input||!panel||!modal||!detail)return;
-// Search results are a floating layer on mobile, but retain their original desktop anchor.
+// Search results always render in a centered floating layer above page sections.
 const panelHome=panel.parentElement;
 function positionResults(){
- const mobile=matchMedia('(max-width:700px)').matches;
- if(mobile&&panel.parentElement!==document.body)document.body.appendChild(panel);
- if(!mobile&&panel.parentElement!==panelHome)panelHome.appendChild(panel);
+ if(panel.parentElement!==document.body)document.body.appendChild(panel);
  if(!panel.classList.contains('open'))return;
  const rect=input.getBoundingClientRect();
- if(mobile){
-  const top=Math.min(rect.bottom+8,window.innerHeight-110);
-  const panelWidth=Math.min(window.innerWidth-28,480);
-  panel.style.setProperty('position','fixed','important');
-  panel.style.setProperty('top',top+'px','important');
-  panel.style.setProperty('left','50%','important');
-  panel.style.setProperty('right','auto','important');
-  panel.style.setProperty('width',panelWidth+'px','important');
-  panel.style.setProperty('transform','translateX(-50%)','important');
-  panel.style.setProperty('max-height',Math.max(150,window.innerHeight-top-12)+'px','important');
-  panel.style.setProperty('z-index','9999','important');
- }else{
-  panel.style.removeProperty('position');panel.style.removeProperty('top');panel.style.removeProperty('left');
-  panel.style.removeProperty('right');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('z-index');panel.style.removeProperty('transform');
- }
+ const mobile=matchMedia('(max-width:700px)').matches;
+ const panelWidth=Math.min(window.innerWidth-(mobile?28:48),mobile?480:720);
+ const top=Math.max(8,Math.min(rect.bottom+10,window.innerHeight-180));
+ panel.style.setProperty('position','fixed','important');
+ panel.style.setProperty('top',top+'px','important');
+ panel.style.setProperty('left',(rect.left+rect.width/2)+'px','important');
+ panel.style.setProperty('right','auto','important');
+ panel.style.setProperty('width',panelWidth+'px','important');
+ panel.style.setProperty('max-width','calc(100vw - 28px)','important');
+ panel.style.setProperty('transform','translateX(-50%)','important');
+ panel.style.setProperty('max-height',Math.max(150,window.innerHeight-top-16)+'px','important');
+ panel.style.setProperty('overflow-y','auto','important');
+ panel.style.setProperty('z-index','2147483000','important');
+ panel.style.setProperty('margin','0','important');
 }
 const resultsObserver=new MutationObserver(positionResults);
 resultsObserver.observe(panel,{attributes:true,attributeFilter:['class'],childList:true});
