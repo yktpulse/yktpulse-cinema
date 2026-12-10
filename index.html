@@ -339,6 +339,27 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
  }
 }
 
+
+/* Desktop alignment: hero and quick navigation share the same content rail as sections. */
+@media (min-width:701px){
+ .search-hero{
+  width:calc(100% - 48px)!important;max-width:1164px!important;
+  min-height:430px!important;height:430px!important;
+  margin:0 auto!important;padding:44px 24px 48px!important;
+  border-radius:0 0 18px 18px!important;
+ }
+ .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{
+  border-radius:0 0 18px 18px!important;
+ }
+ .quicknav{
+  width:calc(100% - 48px)!important;max-width:1164px!important;
+  margin:0 auto!important;padding:14px 0 18px!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;
+ }
+ .quicknav a,.quicknav button{min-height:54px!important;padding:10px 12px!important}
+}
+
 </style>
 <style id="yktpulse-mobile-navigation">
 .movie-credits{display:grid;gap:3px;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.35}
