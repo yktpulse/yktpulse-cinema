@@ -19,6 +19,7 @@ function allowedPath(path) {
     /^\/3\/(movie|tv)\/\d+$/.test(path) ||
     /^\/3\/(movie|tv)\/\d+\/(credits|external_ids|watch\/providers|reviews)$/.test(path) ||
     /^\/3\/(movie|tv)\/\d+\/videos$/.test(path) ||
+    /^\/3\/person\/\d+$/.test(path) ||
     /^\/3\/person\/\d+\/combined_credits$/.test(path) ||
     /^\/3\/tv\/\d+\/(season|episode)\/\d+$/.test(path);
 }
