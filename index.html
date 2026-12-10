@@ -250,6 +250,20 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Desktop content rail: hero and legal note must match the mood panel width. */
+@media (min-width:701px){
+ .search-hero{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;
+ }
+ .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{width:100%!important;left:0!important;right:0!important}
+ body>main>p.note{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:28px 0 24px!important;
+ }
+}
+
 /* Desktop hero refinement — deliberately isolated from the mobile layout. */
 @media (min-width:701px){
  .search-hero{
