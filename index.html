@@ -343,9 +343,9 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
 /* Desktop alignment: hero and quick navigation share the same content rail as sections. */
 @media (min-width:701px){
  .search-hero{
-  width:calc(100% - 48px)!important;max-width:1164px!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
   min-height:430px!important;height:430px!important;
-  margin:0 auto!important;padding:44px 24px 48px!important;
+  margin:0!important;padding:44px 24px 48px!important;
   border-radius:0 0 18px 18px!important;
  }
  .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{
@@ -353,7 +353,7 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
  }
  .quicknav{
   width:calc(100% - 48px)!important;max-width:1164px!important;
-  margin:0 auto!important;padding:14px 0 18px!important;
+  margin:0!important;padding:14px 0 18px!important;
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
   gap:12px!important;
  }
@@ -375,8 +375,8 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
   gap:clamp(18px,2.2vw,30px)!important;margin-left:auto!important;
  }
  body>main>p.note{
-  width:calc(100% - 48px)!important;max-width:1200px!important;
-  margin:28px auto 24px!important;padding:14px 18px!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:28px 0 24px!important;padding:14px 18px!important;
   border:1px solid rgba(95,139,174,.24)!important;border-radius:12px!important;
   background:rgba(13,27,43,.62)!important;color:#aebfd0!important;
   font-size:12px!important;line-height:1.7!important;text-align:center!important;
