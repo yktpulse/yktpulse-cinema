@@ -173,6 +173,9 @@ input.addEventListener('keydown',e=>{
   scheduleSearch(true);
  }
 });
+const updateResponsivePlaceholder=()=>{input.placeholder=matchMedia('(min-width:701px)').matches?'Поиск фильма, сериала или актёра':'Название фильма, сериала или актёр…'};
+updateResponsivePlaceholder();
+window.addEventListener('resize',updateResponsivePlaceholder,{passive:true});
 input.setAttribute('autocomplete','off');
 input.setAttribute('autocorrect','off');
 input.setAttribute('autocapitalize','none');
