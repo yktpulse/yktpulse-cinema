@@ -119,7 +119,7 @@ async function search(q,n,controller){
  const localItems=await Promise.race([localPromise,new Promise(resolve=>setTimeout(()=>resolve([]),2500))]);
  if(n!==seq)return;
  if(localItems.length)renderSearchResults([],q,n,localItems);
- else msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы, сериалы и актёров…');
+ else msg(converted?'Ищем запрос и проверяем русскую раскладку…':'Ищем фильмы и сериалы…');
  const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const params=term=>new URLSearchParams({query:term,language:'ru-RU',include_adult:'false',page:'1'});
@@ -127,7 +127,7 @@ async function search(q,n,controller){
   // Fast path: one request for the exact query. Alternate keyboard layouts
   // and title aliases are queried only when the primary search has no hits.
   responses.push(await api('/search/multi?'+params(uniqueTerms[0]),controller.signal));
-  const hasPrimaryHits=(responses[0]?.results||[]).some(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path));
+  const hasPrimaryHits=(responses[0]?.results||[]).some(x=>x.media_type==='movie'||x.media_type==='tv'||false);
   if(!hasPrimaryHits&&uniqueTerms.length>1){
    const fallback=await Promise.all(uniqueTerms.slice(1).map(term=>api('/search/multi?'+params(term),controller.signal)));
    responses.push(...fallback);
@@ -142,7 +142,7 @@ async function search(q,n,controller){
  }finally{clearTimeout(timeout);if(activeController===controller)activeController=null}
 }
 function renderSearchResults(responses,q,n,localItems=[]){
- const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||(x.media_type==='person'&&x.profile_path)),merged=[],seen=new Set(),seenTitles=new Set();
+ const converted=russianLayout(q),normalized=q.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),koreanSubstitute=/подмен|вступительн|daelisuneung|the substitute/i.test(normalized),unpack=d=>(d?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv'||false),merged=[],seen=new Set(),seenTitles=new Set();
  const addUnique=item=>{const key=item.media_type+':'+item.id,titleKey=item.media_type+':'+normalizeCatalogTitle(item.title||item.name);if(seen.has(key)||seenTitles.has(titleKey))return;seen.add(key);seenTitles.add(titleKey);merged.push(item)};
  localItems.forEach(addUnique);responses.forEach(response=>unpack(response).forEach(addUnique));if(koreanSubstitute){const korean=merged.filter(x=>x.media_type==='tv'&&(x.origin_country||[]).includes('KR'));merged.splice(0,merged.length,...korean.sort((a,b)=>(b.popularity||0)-(a.popularity||0)),...merged.filter(x=>!korean.includes(x)))}const items=merged.filter(x=>x.media_type==='movie'||x.media_type==='tv'),people=merged.filter(x=>x.media_type==='person');panel.innerHTML='';if(converted&&items.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Также проверили русскую раскладку: '+converted;panel.appendChild(h)}if(items.length){const h=document.createElement('div');h.className='live-heading';h.textContent=koreanSubstitute?'Южнокорейские дорамы и другие совпадения':'Фильмы и сериалы';panel.appendChild(h);items.slice(0,14).forEach(addRow)}if(people.length){const h=document.createElement('div');h.className='live-heading';h.textContent='Актёры и создатели';panel.appendChild(h);people.slice(0,6).forEach(addRow)}if(!items.length&&!people.length){msg(responses.some(Boolean)?'Ничего не найдено. Попробуй другое название.':'Поиск временно недоступен. Попробуй ещё раз.');return}panel.classList.add('open')
 }
@@ -170,7 +170,7 @@ input.addEventListener('keydown',e=>{
   scheduleSearch(true);
  }
 });
-const updateResponsivePlaceholder=()=>{input.placeholder=matchMedia('(min-width:701px)').matches?'Поиск фильма, сериала или актёра':'Название фильма, сериала или актёр…'};
+const updateResponsivePlaceholder=()=>{input.placeholder=matchMedia('(min-width:701px)').matches?'Поиск фильма или сериала':'Название фильма или сериала…'};
 updateResponsivePlaceholder();
 window.addEventListener('resize',updateResponsivePlaceholder,{passive:true});
 input.setAttribute('autocomplete','off');
