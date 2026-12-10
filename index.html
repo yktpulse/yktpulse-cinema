@@ -254,12 +254,12 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
 @media (min-width:701px){
  .search-hero{
   display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
-  width:100%!important;min-height:calc(100svh - 62px)!important;height:auto!important;
-  margin:0!important;padding:64px 32px 86px!important;gap:0!important;
+  width:calc(100% - 48px)!important;max-width:1200px!important;min-height:430px!important;height:430px!important;box-sizing:border-box!important;
+  margin:0 auto!important;padding:44px 24px 48px!important;gap:0!important;
   grid-template-columns:1fr!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-  background:radial-gradient(ellipse at 50% 42%,#142b43 0%,#0b1727 48%,#071321 82%)!important;
+  background:linear-gradient(180deg,rgba(5,13,24,.34),rgba(5,13,24,.72))!important;
  }
- .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{display:none!important}
+ .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;overflow:hidden!important;opacity:1!important;pointer-events:none!important}.search-hero .hero-poster-shade{display:block!important;z-index:1!important;background:linear-gradient(180deg,rgba(4,10,19,.48),rgba(4,10,19,.64) 58%,rgba(4,10,19,.82))!important}
  .search-hero .welcome-copy,.search-hero .hero-copy{
   display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
   width:min(100%,1000px)!important;max-width:1000px!important;margin:0 auto!important;
@@ -343,17 +343,17 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
 /* Desktop alignment: hero and quick navigation share the same content rail as sections. */
 @media (min-width:701px){
  .search-hero{
-  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  width:calc(100% - 48px)!important;max-width:1200px!important;box-sizing:border-box!important;
   min-height:430px!important;height:430px!important;
-  margin:0!important;padding:44px 24px 48px!important;
+  margin:0 auto!important;padding:44px 24px 48px!important;
   border-radius:0 0 18px 18px!important;
  }
  .search-hero .hero-poster-wall,.search-hero .hero-poster-shade{
   border-radius:0 0 18px 18px!important;
  }
  .quicknav{
-  width:calc(100% - 48px)!important;max-width:1164px!important;
-  margin:0!important;padding:14px 0 18px!important;
+  width:calc(100% - 48px)!important;max-width:1200px!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:calc(100% - 48px)!important;max-width:1200px!important;margin:0 auto!important;padding:14px 0 18px!important;
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
   gap:12px!important;
  }
@@ -375,8 +375,8 @@ footer{border-top:1px solid #ffffff12;color:#8294a9;letter-spacing:1px}footer sp
   gap:clamp(18px,2.2vw,30px)!important;margin-left:auto!important;
  }
  body>main>p.note{
-  width:100%!important;max-width:none!important;box-sizing:border-box!important;
-  margin:28px 0 24px!important;padding:14px 18px!important;
+  width:calc(100% - 48px)!important;max-width:1200px!important;box-sizing:border-box!important;
+  margin:28px auto 24px!important;padding:14px 18px!important;
   border:1px solid rgba(95,139,174,.24)!important;border-radius:12px!important;
   background:rgba(13,27,43,.62)!important;color:#aebfd0!important;
   font-size:12px!important;line-height:1.7!important;text-align:center!important;
