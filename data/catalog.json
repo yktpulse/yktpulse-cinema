@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T05:55:05.226792+00:00",
+  "updated_at": "2026-12-12T05:45:42.467878+00:00",
   "language": "ru",
   "region": "RU",
   "movies": [
@@ -2465,6 +2465,31 @@
       "rating_source": "IMDb"
     },
     {
+      "id": "Q4515045",
+      "source": "Wikidata",
+      "media_type": "movie",
+      "title": "Четвёртый (фильм)",
+      "overview": "«Четвёртый» — советский фильм 1972 года режиссёра Александра Столпера, по одноимённой пьесе К. Симонова, датируемой 1961 годом.",
+      "poster": "",
+      "year": "1972",
+      "genres": [
+        "драматический фильм"
+      ],
+      "rating": 6.5,
+      "directors": [
+        "Александр Столпер"
+      ],
+      "cast": [
+        "Владимир Высоцкий",
+        "Маргарита Борисовна Терехова",
+        "Сергей Каюмович Шакуров"
+      ],
+      "imdb_id": "tt0068366",
+      "url": "https://ru.wikipedia.org/wiki/%D0%A7%D0%B5%D1%82%D0%B2%D1%91%D1%80%D1%82%D1%8B%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
+      "category_hint": "",
+      "rating_source": "IMDb"
+    },
+    {
       "id": "Q4347438",
       "source": "Wikidata",
       "media_type": "movie",
@@ -4635,22 +4660,6 @@
       "cast": [],
       "imdb_id": "",
       "url": "https://ru.wikipedia.org/wiki/%D0%A0%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%D0%B8_%D0%B8_%D1%81%D0%B8%D0%BA%D0%B2%D0%B5%D0%BB%D1%8B_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2",
-      "category_hint": ""
-    },
-    {
-      "id": "659322",
-      "source": "Русская Википедия",
-      "media_type": "movie",
-      "title": "Четвёртый (фильм)",
-      "overview": "«Четвёртый» — советский фильм 1972 года режиссёра Александра Столпера, по одноимённой пьесе К. Симонова, датируемой 1961 годом.",
-      "poster": "",
-      "year": "",
-      "genres": [],
-      "rating": null,
-      "directors": [],
-      "cast": [],
-      "imdb_id": "",
-      "url": "https://ru.wikipedia.org/wiki/%D0%A7%D0%B5%D1%82%D0%B2%D1%91%D1%80%D1%82%D1%8B%D0%B9_(%D1%84%D0%B8%D0%BB%D1%8C%D0%BC)",
       "category_hint": ""
     },
     {
