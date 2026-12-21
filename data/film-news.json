@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T19:00:57.330309+00:00",
+  "updated_at": "2026-12-21T01:44:03.681543+00:00",
   "items": [
     {
       "title": "\"Дюна: Часть третья\" стартовала хуже всех прогнозов",
@@ -489,7 +489,7 @@
     }
   ],
   "warnings": [
-    "ВКИНО.РУ · Статьи и интервью: <urlopen error [Errno 101] Network is unreachable>",
-    "ВКИНО.РУ · Рецензии: <urlopen error [Errno 101] Network is unreachable>"
+    "ВКИНО.РУ · Статьи и интервью: HTTP Error 502: Bad Gateway",
+    "ВКИНО.РУ · Рецензии: HTTP Error 502: Bad Gateway"
   ]
 }
